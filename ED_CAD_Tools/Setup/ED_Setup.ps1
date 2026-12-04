@@ -1,5 +1,5 @@
 ﻿# ==========================================================================
-# ED CAD Tools 0.1.4 - 설치·제거 (Windows, AutoCAD LT) (UTF-8 BOM, ED CAD TOOLS License 1.0)
+# ED CAD Tools 0.1.5 - 설치·제거 (Windows, AutoCAD·AutoCAD LT 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
 #  설치.bat / 제거.bat 이 부른다. 직접 실행하지 않아도 된다.
 #
 #  설치가 하는 일
@@ -7,34 +7,43 @@
 #      모두 Y 를 직접 입력해야 진행 (Enter = 아니오, 아니오면 아무것도 바꾸지 않음). 확인 기록은 install_record.json 의 consent
 #   1) 파일을 C:\ED_CAD_Tools 에 복사 (이전 판이 있으면 C:\ED_CAD_Tools_이전판_<날짜> 로 옮겨 두고,
 #      이전 판의 사용자 기능 Modules\Community 는 새 폴더로 복사)
-#   2) (물어본 뒤) AutoCAD LT 사용자 설정(HKCU)에 자동 등록 — 모든 LT 판·모든 프로파일
+#   2) (물어본 뒤) AutoCAD LT·AutoCAD 사용자 설정(HKCU)에 자동 등록 — 찾은 모든 판·모든 프로파일 (12-04 공용)
 #      - 신뢰할 수 있는 위치에 C:\ED_CAD_Tools\... 추가
 #      - 시작하기 세트에 ED_BOOTSTRAP.lsp 추가 (이전 ED_BOOTSTRAP 항목은 바꿈)
 #      - ED_TOOLS_HOME(설치 경로)·ED_AUTOSTART_PENDING(첫 시작 확인)
 #   3) (물어본 뒤) ED_MENU_PENDING — CAD 를 처음 켤 때 ED_BOOTSTRAP 이 ED 메뉴를 한 번 넣음
-#   4) (물어본 뒤) 단축키 — %APPDATA%\Autodesk\AutoCAD LT *\R*\<언어>\Support\acadlt.pgp 끝에
+#   4) (물어본 뒤) 단축키 — %APPDATA%\Autodesk\AutoCAD LT *\R*\<언어>\Support\acadlt.pgp,
+#      %APPDATA%\Autodesk\AutoCAD *\R*\<언어>\Support\acad.pgp 끝에
 #      'ED Commands … End of ED' 구간(PGP\ED_단축키.pgp)을 넣음. 이미 있던 ED 구간은 바꾸고,
 #      사용자가 이미 쓰는 단축키는 넣지 않고 알림. 파일 인코딩은 그대로. 바꾸기 전 파일은 setup 폴더에 복사
 #   바꾸기 전 값은 %APPDATA%\ED_CAD_Tools\setup\reg_backup_<날짜>.json 에 남긴다.
 #  제거가 하는 일: 위 등록을 빼고, 사용자 기능은 문서 폴더에 옮겨 둔 뒤 설치 폴더를 지운다.
-#  하지 않는 일: 관리자 권한, HKLM·주 메뉴 파일 수정, acadlt.pgp 의 ED 구간 밖 수정, CAD 가 켜져 있을 때 설정 바꾸기
-#  결정: Docs/DECISIONS.md [11-09] 설치 파일
+#  하지 않는 일: 관리자 권한, HKLM·주 메뉴 파일 수정, acadlt.pgp·acad.pgp 의 ED 구간 밖 수정, CAD 가 켜져 있을 때 설정 바꾸기
+#  결정: Docs/DECISIONS.md [11-09] 설치 파일, [12-04] AutoCAD·AutoCAD LT 공용
 # ==========================================================================
 param(
   [ValidateSet('Install', 'Uninstall')] [string]$Mode = 'Install',
   [string]$Payload = '',                                   # 설치할 ED_CAD_Tools 폴더 (기본: 이 파일의 위 폴더)
   [string]$Target = 'C:\ED_CAD_Tools',
   [string]$RegRoot = 'HKCU:\Software\Autodesk\AutoCAD LT', # 시험 때만 바꿈
+  [string]$RegRootAcad = 'HKCU:\Software\Autodesk\AutoCAD',  # AutoCAD (LT 아닌 것) — 시험 때만 바꿈
   [string]$DataDir = (Join-Path $env:APPDATA 'ED_CAD_Tools'),
   [string]$DocsDir = [Environment]::GetFolderPath('MyDocuments'),
-  [string]$PgpRoot = (Join-Path $env:APPDATA 'Autodesk'),         # acadlt.pgp 찾는 곳 (시험 때만 바꿈)
+  [string]$PgpRoot = (Join-Path $env:APPDATA 'Autodesk'),         # acadlt.pgp·acad.pgp 찾는 곳 (시험 때만 바꿈)
   [string]$Answers = '',                                   # 시험용: 'Y,Y,N' 처럼 물음 답을 차례로
   [switch]$SkipCadCheck,                                   # 시험용
   [switch]$NoPause
 )
 
 $ErrorActionPreference = 'Stop'
-$ED_VERSION = '0.1.4'
+$ED_VERSION = '0.1.5'
+# 시험이 -RegRoot(LT 가짜 설정)만 넘기면 실제 AutoCAD 설정은 건드리지 않음
+if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('RegRootAcad')) { $RegRootAcad = '' }
+# 대상 CAD (12-04 AutoCAD·AutoCAD LT 공용): 설정 위치·프로그램 이름·단축키 파일·설정 폴더 이름
+$CadKinds = @(
+  @{ Name = 'AutoCAD LT'; Reg = $RegRoot; Exe = 'acadlt'; Pgp = 'acadlt.pgp'; IsDir = { param($n) $n -like 'AutoCAD LT*' } },
+  @{ Name = 'AutoCAD'; Reg = $RegRootAcad; Exe = 'acad'; Pgp = 'acad.pgp'; IsDir = { param($n) ($n -like 'AutoCAD *') -and ($n -notlike 'AutoCAD LT*') } }
+)
 $script:answerQueue = @()
 if ($Answers -ne '') { $script:answerQueue = @($Answers -split ',') }
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
@@ -83,8 +92,8 @@ function Test-GaRoot([string]$root) {
 
 function Wait-CadClosed {
   if ($SkipCadCheck) { return $true }
-  while (Get-Process -Name 'acadlt' -ErrorAction SilentlyContinue) {
-    Warn '[ED 설치] AutoCAD LT 가 켜져 있습니다. CAD 를 모두 닫아 주세요.'
+  while (Get-Process -Name @($CadKinds | ForEach-Object { $_.Exe }) -ErrorAction SilentlyContinue) {
+    Warn '[ED 설치] AutoCAD 또는 AutoCAD LT 가 켜져 있습니다. CAD 를 모두 닫아 주세요.'
     Warn '          (켜져 있으면 CAD 가 끌 때 설정을 덮어써서 등록이 사라집니다)'
     $a = Read-Host '          닫은 뒤 Enter, 그만두려면 X'
     if ($a -and $a.Trim().ToUpper() -eq 'X') { return $false }
@@ -92,25 +101,28 @@ function Wait-CadClosed {
   return $true
 }
 
-# ---------- AutoCAD LT 사용자 설정 (HKCU) ----------
-# 판마다: @{ Key; Name; Title; Profiles = @(@{ Name; Key }) }
-function Get-LtReleases {
+# ---------- AutoCAD LT·AutoCAD 사용자 설정 (HKCU) ----------
+# 판마다: @{ Key; Name; Title; Cad; Profiles = @(@{ Name; Key }) }
+function Get-CadReleases {
   $out = @()
-  if (-not (Test-Path -LiteralPath $RegRoot)) { return $out }
-  foreach ($r in Get-ChildItem -LiteralPath $RegRoot -ErrorAction SilentlyContinue) {
-    foreach ($p in Get-ChildItem -LiteralPath $r.PSPath -ErrorAction SilentlyContinue) {
-      $pk = Join-Path $p.PSPath 'Profiles'
-      if (-not (Test-Path -LiteralPath $pk)) { continue }
-      $profiles = @(Get-ChildItem -LiteralPath $pk -ErrorAction SilentlyContinue |
-                    ForEach-Object { @{ Name = $_.PSChildName; Key = $_.PSPath } })
-      $name = "$($r.PSChildName)\$($p.PSChildName)"
-      $title = $null
-      if ($RegRoot -like 'HKCU:\Software\Autodesk\*') {
-        $lm = 'HKLM:\SOFTWARE\Autodesk\AutoCAD LT\' + $name
-        try { $title = (Get-ItemProperty -LiteralPath $lm -Name ProductName -ErrorAction Stop).ProductName } catch { }
+  foreach ($k in $CadKinds) {
+    $root = $k.Reg
+    if ($root -eq '' -or -not (Test-Path -LiteralPath $root)) { continue }
+    foreach ($r in Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue) {
+      foreach ($p in Get-ChildItem -LiteralPath $r.PSPath -ErrorAction SilentlyContinue) {
+        $pk = Join-Path $p.PSPath 'Profiles'
+        if (-not (Test-Path -LiteralPath $pk)) { continue }
+        $profiles = @(Get-ChildItem -LiteralPath $pk -ErrorAction SilentlyContinue |
+                      ForEach-Object { @{ Name = $_.PSChildName; Key = $_.PSPath } })
+        $name = "$($r.PSChildName)\$($p.PSChildName)"
+        $title = $null
+        if ($root -like 'HKCU:\Software\Autodesk\*') {
+          $lm = 'HKLM:\SOFTWARE\Autodesk\' + $k.Name + '\' + $name
+          try { $title = (Get-ItemProperty -LiteralPath $lm -Name ProductName -ErrorAction Stop).ProductName } catch { }
+        }
+        if (-not $title) { $title = "$($k.Name) ($name)" }
+        $out += @{ Key = $p.PSPath; Name = $name; Title = $title; Cad = $k.Name; Profiles = $profiles }
       }
-      if (-not $title) { $title = "AutoCAD LT ($name)" }
-      $out += @{ Key = $p.PSPath; Name = $name; Title = $title; Profiles = $profiles }
     }
   }
   return $out
@@ -173,23 +185,31 @@ function Test-TrustedCovers([string[]]$items, [string]$root) {
   return $false
 }
 
-# ---------- 단축키 (acadlt.pgp) ----------
+# ---------- 단축키 (acadlt.pgp·acad.pgp) ----------
 $PGP_BEGIN = 'ED Commands : 이 주석은 삭제하지 마십시오'
 $PGP_END = 'End of ED : 이 주석은 삭제하지 마십시오'
 
-# %APPDATA%\Autodesk\AutoCAD LT <판>\R<nn>\<언어>\Support\acadlt.pgp (CAD 를 한 번 켜야 생김)
+# %APPDATA%\Autodesk\AutoCAD LT <판>\R<nn>\<언어>\Support\acadlt.pgp
+# %APPDATA%\Autodesk\AutoCAD <판>\R<nn>\<언어>\Support\acad.pgp  (CAD 를 한 번 켜야 생김)
 function Get-PgpFiles {
   $out = @()
   if (-not (Test-Path -LiteralPath $PgpRoot)) { return $out }
-  foreach ($a in Get-ChildItem -LiteralPath $PgpRoot -Directory -Filter 'AutoCAD LT*' -ErrorAction SilentlyContinue) {
-    foreach ($r in Get-ChildItem -LiteralPath $a.FullName -Directory -Filter 'R*' -ErrorAction SilentlyContinue) {
-      foreach ($l in Get-ChildItem -LiteralPath $r.FullName -Directory -ErrorAction SilentlyContinue) {
-        $f = Join-Path $l.FullName 'Support\acadlt.pgp'
-        if (Test-Path -LiteralPath $f) { $out += $f }
+  foreach ($a in Get-ChildItem -LiteralPath $PgpRoot -Directory -Filter 'AutoCAD*' -ErrorAction SilentlyContinue) {
+    foreach ($k in $CadKinds) {
+      if (-not (& $k.IsDir $a.Name)) { continue }
+      foreach ($r in Get-ChildItem -LiteralPath $a.FullName -Directory -Filter 'R*' -ErrorAction SilentlyContinue) {
+        foreach ($l in Get-ChildItem -LiteralPath $r.FullName -Directory -ErrorAction SilentlyContinue) {
+          $f = Join-Path $l.FullName ('Support\' + $k.Pgp)
+          if (Test-Path -LiteralPath $f) { $out += $f }
+        }
       }
     }
   }
   return $out
+}
+# 바꾸기 전 사본 이름 앞부분: acadlt.pgp → acadlt_pgp, acad.pgp → acad_pgp
+function Get-PgpTag([string]$f) {
+  return ([IO.Path]::GetFileNameWithoutExtension($f) + '_pgp_' + ($f.Substring($PgpRoot.Length).Trim('\') -replace '[\\: ]', '_'))
 }
 # 인코딩을 알아내 읽음: UTF-8(BOM 있음/없음)·UTF-16, 아니면 시스템 기본(한글 윈도우 = CP949)
 function Read-Pgp([string]$path) {
@@ -255,8 +275,7 @@ function Install-Pgp([string]$root, [string]$setupDir) {
         $out += $x
       }
     }
-    $tag = ($f.Substring($PgpRoot.Length).Trim('\') -replace '[\\: ]', '_')
-    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "acadlt_pgp_${tag}_$stamp.pgp")
+    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "$(Get-PgpTag $f)_$stamp.pgp")
     Write-Pgp $f (@($rest | ForEach-Object { $_ }) + '' + $out) $p.Enc
     $res.files += $f; $res.added = $added
     foreach ($s in $skip) { if ($res.skipped -notcontains $s) { $res.skipped += $s } }
@@ -269,8 +288,7 @@ function Uninstall-Pgp([string]$setupDir) {
     $p = Read-Pgp $f
     if (-not (Test-HasGaBlock $p.Lines)) { continue }
     Ensure-Dir $setupDir
-    $tag = ($f.Substring($PgpRoot.Length).Trim('\') -replace '[\\: ]', '_')
-    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "acadlt_pgp_${tag}_${stamp}_제거전.pgp")
+    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "$(Get-PgpTag $f)_${stamp}_제거전.pgp")
     Write-Pgp $f (Remove-GaBlock $p.Lines) $p.Enc
     $n++
   }
@@ -284,7 +302,7 @@ function Do-Install {
   $dst = Win $Target
 
   Say '=================================================='
-  Say " ED CAD Tools $ED_VERSION 설치 (AutoCAD LT)"
+  Say " ED CAD Tools $ED_VERSION 설치 (AutoCAD·AutoCAD LT)"
   Say '=================================================='
   if (-not (Test-GaRoot $src)) {
     Warn "[ED 설치] 설치할 파일을 찾지 못했습니다: $src"
@@ -341,7 +359,7 @@ function Do-Install {
   Say ''
   if (-not (Wait-CadClosed)) { Say '[ED 설치] 그만두었습니다. 아무것도 바꾸지 않았습니다.'; Finish 1 }
 
-  $releases = @(Get-LtReleases)
+  $releases = @(Get-CadReleases)
   $old = $null
   if (Test-Path -LiteralPath $dst) {
     if (Test-GaRoot $dst) { $old = Get-GaVersion $dst }
@@ -358,7 +376,7 @@ function Do-Install {
   if ($releases.Count -gt 0) {
     foreach ($r in $releases) { Say "찾은 CAD    : $($r.Title)  (프로파일 $($r.Profiles.Count)개)" }
   } else {
-    Warn '찾은 CAD    : 없음 — AutoCAD LT 를 한 번도 켜지 않은 계정입니다.'
+    Warn '찾은 CAD    : 없음 — AutoCAD·AutoCAD LT 를 한 번도 켜지 않은 계정입니다.'
   }
   Say ''
   if (-not (Ask-YN '설치할까요?')) { Say '[ED 설치] 그만두었습니다. 아무것도 바꾸지 않았습니다.'; Finish 1 }
@@ -425,7 +443,7 @@ function Do-Install {
   $menuDone = $false
   if ($releases.Count -eq 0) {
     Warn '[ED 설치] ③ CAD 설정을 찾지 못해 자동 등록을 건너뜁니다.'
-    Warn '           AutoCAD LT 를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 등록됩니다.'
+    Warn '           CAD(AutoCAD 또는 AutoCAD LT)를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 등록됩니다.'
   } else {
     Say ''
     Say '[ED 설치] ③ CAD 를 켤 때 ED 가 자동으로 시작되게 CAD 설정에 등록합니다.'
@@ -436,7 +454,7 @@ function Do-Install {
       $backup = @()
       foreach ($r in $releases) {
         $gen = Join-Path $r.Key 'FixedProfile\General'
-        $b = [ordered]@{ release = $r.Name; general = [ordered]@{}; profiles = @() }
+        $b = [ordered]@{ cad = $r.Cad; release = $r.Name; general = [ordered]@{}; profiles = @() }
         foreach ($n in 'ED_TOOLS_HOME', 'ED_AUTOSTART_PENDING', 'ED_AUTOSTART_OK', 'ED_MENU_PENDING') { $b.general[$n] = Get-Val $gen $n }
         foreach ($p in $r.Profiles) {
           $b.profiles += [ordered]@{
@@ -455,7 +473,7 @@ function Do-Install {
       $boot = Join-Path $dst 'ED_BOOTSTRAP.lsp'
       $trustItem = "$dst\..."
       foreach ($r in $releases) {
-        $rr = [ordered]@{ release = $r.Name; profiles = @() }
+        $rr = [ordered]@{ cad = $r.Cad; release = $r.Name; profiles = @() }
         foreach ($p in $r.Profiles) {
           # 신뢰할 수 있는 위치
           $items = @(Get-Trusted $p.Key)
@@ -500,7 +518,7 @@ function Do-Install {
     }
   }
 
-  # ---------- 4) 단축키 (acadlt.pgp) ----------
+  # ---------- 4) 단축키 (acadlt.pgp·acad.pgp) ----------
   $setupDir = Join-Path $DataDir 'setup'
   Ensure-Dir $setupDir
   $pgpFiles = @(Get-PgpFiles)
@@ -511,11 +529,11 @@ function Do-Install {
   if (-not (Test-Path -LiteralPath $scSrc)) {
     Warn "[ED 설치] ⑤ 단축키 파일이 없어 건너뜁니다: $scSrc"
   } elseif ($pgpFiles.Count -eq 0) {
-    Warn '[ED 설치] ⑤ 단축키: CAD 단축 명령 파일(acadlt.pgp)을 찾지 못했습니다.'
-    Warn '           AutoCAD LT 를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 넣습니다.'
+    Warn '[ED 설치] ⑤ 단축키: CAD 단축 명령 파일(acadlt.pgp·acad.pgp)을 찾지 못했습니다.'
+    Warn '           CAD 를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 넣습니다.'
   } else {
     $nSc = @(Get-Content -LiteralPath $scSrc -Encoding UTF8 | Where-Object { $_ -match '^\s*[^;,\s]+\s*,\s*\*' }).Count
-    Say "[ED 설치] ⑤ 단축키 ${nSc}개(예: LFF = ED_LFF)를 CAD 단축 명령 파일(acadlt.pgp) 끝에 넣습니다."
+    Say "[ED 설치] ⑤ 단축키 ${nSc}개(예: LFF = ED_LFF)를 CAD 단축 명령 파일(acadlt.pgp·acad.pgp) 끝에 넣습니다."
     Say '           (이미 쓰고 있는 단축키는 넣지 않고 그대로 둡니다. 바꾸기 전 파일은 따로 저장해 둡니다)'
     if (Ask-YN '           넣을까요?') {
       $r = Install-Pgp $dst $setupDir
@@ -537,7 +555,7 @@ function Do-Install {
   Say ''
   Say '--------------------------------------------------'
   if ($regDone) {
-    Good ' 설치가 끝났습니다. 이제 AutoCAD LT 를 켜세요.'
+    Good ' 설치가 끝났습니다. 이제 CAD(AutoCAD LT 또는 AutoCAD)를 켜세요.'
     Say  "  · 명령창에 '[ED Tools] 자동 시작 확인 완료' 가 한 번 나오면 정상입니다."
     if ($menuDone) { Say "  · 리본에 'ED Tools' 탭이 생깁니다. (풀다운 'ED_Tools' 가 안 보이면 명령 ED_SHOW_MENUBAR)" }
     Say  '  · 기능 찾기: 명령 ED_TOOLS  /  설치 상태: ED_SETUP_STATUS'
@@ -545,7 +563,7 @@ function Do-Install {
     Say  '  · 처음 켤 때 보안 경고가 나오면 [항상 로드] 를 누르세요.'
   } else {
     Good ' 파일 복사가 끝났습니다. 남은 일 (CAD 안에서):'
-    Say  "  · AutoCAD LT 를 켜고 $dst\ED_INSTALL.lsp 를 도면 위로 끌어다 놓은 뒤 안내를 따라가세요."
+    Say  "  · CAD 를 켜고 $dst\ED_INSTALL.lsp 를 도면 위로 끌어다 놓은 뒤 안내를 따라가세요."
   }
   Say  "  · 지우려면: $dst\제거.bat"
   Say '--------------------------------------------------'
@@ -573,7 +591,7 @@ function Do-Uninstall {
   # 1) CAD 설정에서 ED 등록 빼기 (이 폴더를 가리키는 것만)
   $n = 0
   $trustItem = "$dst\..."
-  foreach ($r in @(Get-LtReleases)) {
+  foreach ($r in @(Get-CadReleases)) {
     foreach ($p in $r.Profiles) {
       $st = @(Get-Startup $p.Key)
       $keep = @($st | Where-Object { -not ((Test-GaBoot $_) -and ((Win (Split-Path -Parent $_)) -ieq $dst)) })
@@ -590,11 +608,11 @@ function Do-Uninstall {
   }
   Good "[ED 제거] ① CAD 설정에서 ED 등록을 뺐습니다 (${n}곳)"
   $np = Uninstall-Pgp (Join-Path $DataDir 'setup')
-  if ($np -gt 0) { Good "[ED 제거]    단축키(acadlt.pgp 의 ED 구간)를 뺐습니다 (파일 ${np}개, 나머지 단축키는 그대로)" }
+  if ($np -gt 0) { Good "[ED 제거]    단축키(acadlt.pgp·acad.pgp 의 ED 구간)를 뺐습니다 (파일 ${np}개, 나머지 단축키는 그대로)" }
 
   # 2) ED 설정 (출력 설정 등) — 기본은 남김
   if (Ask-YN '[ED 제거] ② ED 가 기억한 설정(출력 설정·마지막 값 등)도 지울까요?' 'N') {
-    foreach ($r in @(Get-LtReleases)) {
+    foreach ($r in @(Get-CadReleases)) {
       $gen = Join-Path $r.Key 'FixedProfile\General'
       if (Test-Path -LiteralPath $gen) {
         $it = Get-ItemProperty -LiteralPath $gen
