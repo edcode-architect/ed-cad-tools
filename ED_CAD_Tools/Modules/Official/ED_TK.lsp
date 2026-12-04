@@ -1,0 +1,422 @@
+;;;@ID        ED_TK
+;;;@이름      천단위 표기/삭제
+;;;@분류      Text
+;;;@명령      ED_TK
+;;;@유형      A
+;;;@버전      0.1.3
+;;;@기준버전  0.1.2
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-10-28)
+;;;@시험CAD   AutoCAD LT 2027 한글판
+;;;@수정자    ED CAD Tools 관리자
+;;;@AI        Claude
+;;;@변경      0.1.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 4자리 이상 숫자에 쉼표 표기/삭제, 표기·삭제는 이번 실행에만
+;;;@인코딩    UTF-8
+;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
+;;;
+;;; 문자 안의 4자리 이상 숫자에 천 단위 쉼표를 넣거나 지웁니다.
+;;; 사용법 : ED_TK → 문자 선택 (미리 골라 두어도 됨) → 바로 바뀜 → 계속 선택 …
+;;;          바꾼 뒤 빈 상태 Enter = 끝. 바꾸기 전 Enter → [설정 변경(S)/종료(X)] 메뉴
+;;; 동작   : 표기(기본) 1000 → 1,000 / 12345.678 → 12,345.678 / L=1500m → L=1,500m
+;;;          삭제 1,000 → 1000.  ※ 표기·삭제는 이번 실행에만 — 실행마다 '표기'로 시작
+;;; 주의   : 4자리 이상이면 연도·번호도 바뀝니다 (2026년 → 2,026년). 그런 문자는 고르지 마세요.
+;;; 안 바꾸는 것: 소수점 뒤 자리, 0으로 시작하는 숫자(0012), MTEXT 서식 코드 안 숫자, 특수 기호 코드
+;;; 대상   : TEXT, MTEXT, 다중지시선 문자, 블록 속성(블록을 하나씩 클릭하면 그 블록의 모든 속성)
+;;; 되돌리기: U 한 번으로 이번 실행 전체가 되돌아갑니다.
+;;;
+;;; ─── AI로 이 파일을 고치는 분께 ───────────────────────────────────────────
+;;;  1. [공통 구역 ed:c1]은 고치지 마세요. [기능 구역]만 고칩니다.
+;;;  2. 새 함수 이름은 반드시 ed:TK: 로 시작합니다. (다른 파일과 충돌 방지)
+;;;  3. 모든 변수는 함수의 / 뒤에 지역 변수로 적습니다.
+;;;  4. 머리말의 @버전을 올리고, @기준버전·@수정자·@변경을 적습니다.
+;;;  5. 고정값(거리, 높이 등)은 기능 구역 맨 위 기본 설정에 모읍니다.
+;;;  6. 파일은 UTF-8(BOM 없음)로 저장합니다.
+;;;  7. AI에게는 이 파일과 AI_개발지침.md를 함께 주고
+;;;     "AI_개발지침.md에 따라 고쳐줘"라고 요청하세요.
+;;; ─────────────────────────────────────────────────────────────────────────
+
+;;; ==========================================================================
+;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
+;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
+;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 제공 함수
+;;;   ed:c1:say        명령창에 한 줄 출력
+;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
+;;;   ed:c1:cancel-p   ESC 취소인지 판별
+;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
+;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
+;;; ==========================================================================
+(vl-load-com)
+
+(defun ed:c1:say (s) (prompt (strcat "\n" s)))
+
+(defun ed:c1:begin (vars / doc saved)
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
+  (setq saved (mapcar '(lambda (v) (cons v (getvar v))) vars))
+  (vla-StartUndoMark doc)
+  (list doc saved)
+)
+
+(defun ed:c1:end (state)
+  (if state
+    (progn
+      (foreach p (cadr state)
+        (vl-catch-all-apply 'setvar (list (car p) (cdr p))))
+      (vl-catch-all-apply 'vla-EndUndoMark (list (car state)))))
+  nil
+)
+
+(defun ed:c1:cancel-p (msg)
+  ;; 영문판: Function cancelled / quit / exit abort
+  ;; 한글판: 기능을 취소함 등 (LT 2027 한글판에서 확인)
+  (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*,*취소*,*나가기*")
+)
+
+(defun ed:c1:locked-p (ename / lay)
+  (setq lay (tblsearch "LAYER" (cdr (assoc 8 (entget ename)))))
+  (and lay (= 4 (logand 4 (cdr (assoc 70 lay)))))
+)
+
+(defun ed:c1:report (title done skip fail)
+  (ed:c1:say (strcat "[" title "] 처리 " (itoa done)
+                     " / 건너뜀(잠긴 레이어) " (itoa skip)
+                     " / 실패 " (itoa fail)))
+)
+
+(defun ed:c1:cfg-file (id / base dir)
+  (setq base (getenv "APPDATA"))
+  (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
+  (setq dir (strcat (vl-string-right-trim "\\/" base) "\\ED_CAD_Tools"))
+  (vl-mkdir dir)
+  (setq dir (strcat dir "\\settings"))
+  (vl-mkdir dir)
+  (strcat dir "\\" id ".txt")
+)
+
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+  (setq out defaults f (ed:c1:cfg-file id))
+  (if (and (findfile f) (setq h (open f "r" "utf8")))
+    (progn
+      (while (setq ln (read-line h))
+        (if (setq pos (vl-string-search "=" ln))
+          (progn
+            (setq key (substr ln 1 pos))
+            (if (assoc key out)
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
+      (close h)))
+  out
+)
+
+(defun ed:c1:cfg-save (id alist / h)
+  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+    (progn
+      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+      (close h)
+      T))
+)
+
+(defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
+
+(defun ed:c1:cfg-set (alist key val)
+  (if (assoc key alist)
+    (subst (cons key val) (assoc key alist) alist)
+    (append alist (list (cons key val))))
+)
+
+(defun ed:c1:dcl-write (lines / path h)
+  (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
+  (if (setq h (open path "w" "utf8-bom"))
+    (progn
+      (foreach ln lines (write-line ln h))
+      (close h)
+      path))
+)
+
+(defun ed:c1:dcl-delete (path)
+  (if (and path (findfile path)) (vl-file-delete path))
+  nil
+)
+;;; ===================== [공통 구역 ed:c1 끝] =====================
+;;; ==========================================================================
+;;; [기능 구역] ED_TK — 이 아래만 수정합니다
+;;; ==========================================================================
+
+;;; 기본 설정 (키 . 문자열 값) — 기억하지 않음
+;;;  mode : add = 쉼표 표기 / del = 쉼표 삭제
+(setq ed:TK:*defaults* '(("mode" . "add")))
+
+;;; 대상 선택 필터: 문자·다중행 문자·다중지시선, 그리고 속성이 있는 블록
+(setq ed:TK:*filter*
+  '((-4 . "<OR")
+      (0 . "TEXT,MTEXT,MULTILEADER")
+      (-4 . "<AND") (0 . "INSERT") (66 . 1) (-4 . "AND>")
+    (-4 . "OR>")))
+;;; ---------- 글자 나누기 (ED_TN에서 복사, 접두사만 바꿈) ----------
+;;; 결과: ((종류 . 글자) ...)  CH=보이는 글자, SP=공백, BR=줄바꿈, CODE=서식 코드
+
+;;; 한 줄 문자(TEXT·한 줄 속성): %%c·%%d·%%p·%%nnn, \U+XXXX 는 한 덩어리
+(defun ed:TK:tok-single (s / out i n c len)
+  (setq out nil i 1 n (strlen s))
+  (while (<= i n)
+    (setq c (substr s i 1))
+    (setq len
+      (cond
+        ((and (= c "%") (= (substr s (1+ i) 1) "%") (< (1+ i) n))
+          (if (wcmatch (substr s (+ i 2) 3) "###") 5 3))
+        ((and (= c "\\") (= (strcase (substr s (1+ i) 2)) "U+")) 7)
+        ((and (= c "\\") (= (strcase (substr s (1+ i) 2)) "M+")) 8)
+        (T 1)))
+    (setq out (cons (cons (if (member c '(" " "　")) 'SP 'CH) (substr s i len)) out)
+          i (+ i len)))
+  (reverse out)
+)
+
+;;; ; 까지의 길이 (i 위치의 \ 부터). 없으면 끝까지
+(defun ed:TK:to-semi (s i / j)
+  (setq j (vl-string-search ";" s i))
+  (if j (- (+ j 2) i) (- (1+ (strlen s)) i))
+)
+
+;;; MTEXT·다중지시선: 서식 코드는 CODE 한 덩어리
+(defun ed:TK:tok-mtext (s / out i n c d len kind)
+  (setq out nil i 1 n (strlen s))
+  (while (<= i n)
+    (setq c (substr s i 1) d (substr s (1+ i) 1))
+    (cond
+      ((and (= c "\\") (< i n))
+        (cond
+          ((= d "P") (setq kind 'BR len 2))
+          ((= d "~") (setq kind 'SP len 2))
+          ((member d '("\\" "{" "}")) (setq kind 'CH len 2))
+          ((= (strcase (substr s (1+ i) 2)) "U+") (setq kind 'CH len 7))
+          ((= (strcase (substr s (1+ i) 2)) "M+") (setq kind 'CH len 8))
+          ((member d '("S" "F" "f" "H" "h" "C" "c" "T" "t" "Q" "q" "W" "w" "A" "a" "p"))
+            (setq kind 'CODE len (ed:TK:to-semi s i)))
+          (T (setq kind 'CODE len 2))))
+      ((member c '("{" "}")) (setq kind 'CODE len 1))
+      ((member c '(" " "　")) (setq kind 'SP len 1))
+      ((and (= c "%") (= d "%") (< (1+ i) n))
+        (setq kind 'CH len (if (wcmatch (substr s (+ i 2) 3) "###") 5 3)))
+      (T (setq kind 'CH len 1)))
+    (setq out (cons (cons kind (substr s i len)) out) i (+ i len)))
+  (reverse out)
+)
+
+(defun ed:TK:join (toks / s)
+  (setq s "")
+  (foreach tk toks (setq s (strcat s (cdr tk))))
+  s
+)
+
+;;; ---------- 숫자 찾기 (ED_TN에서 복사) ----------
+
+;;; k번째 토큰이 숫자 한 글자인가
+(defun ed:TK:dig-p (v k / tk)
+  (setq tk (if (< k (length v)) (nth k v)))
+  (and tk (eq (car tk) 'CH) (= (strlen (cdr tk)) 1) (wcmatch (cdr tk) "#"))
+)
+
+;;; 토큰 목록에서 숫자 구간 찾기 → ((시작 끝 숫자문자열) ...)  끝은 포함하지 않음
+;;;  천 단위 쉼표: ',' 뒤에 숫자가 정확히 3개일 때만 / 소수점: '.' 뒤에 숫자가 있을 때 한 번만
+(defun ed:TK:scan (v / out i j n dot go)
+  (setq out nil i 0 n (length v))
+  (while (< i n)
+    (if (ed:TK:dig-p v i)
+      (progn
+        (setq j i dot nil go T)
+        (while go
+          (cond
+            ((ed:TK:dig-p v j) (setq j (1+ j)))
+            ((and (< j n) (= (cdr (nth j v)) ",") (not dot)
+                  (ed:TK:dig-p v (+ j 1)) (ed:TK:dig-p v (+ j 2)) (ed:TK:dig-p v (+ j 3))
+                  (not (ed:TK:dig-p v (+ j 4))))
+              (setq j (+ j 4)))
+            ((and (< j n) (= (cdr (nth j v)) ".") (not dot) (ed:TK:dig-p v (1+ j)))
+              (setq dot T j (1+ j)))
+            (T (setq go nil))))
+        (setq out (cons (list i j (ed:TK:join (ed:TK:sub v i j))) out) i j))
+      (setq i (1+ i))))
+  (reverse out)
+)
+
+;;; 목록의 i ~ j-1 번째
+(defun ed:TK:sub (v i j / out k)
+  (setq out nil k i)
+  (while (< k j) (setq out (cons (nth k v) out) k (1+ k)))
+  (reverse out)
+)
+
+;;; 정수 부분에 천 단위 쉼표 넣기 (ED_TN에서 복사)
+(defun ed:TK:commas (s / out n)
+  (setq out "")
+  (while (> (setq n (strlen s)) 3)
+    (setq out (strcat "," (substr s (- n 2)) out) s (substr s 1 (- n 3))))
+  (strcat s out)
+)
+
+
+;;; ---------- 쉼표 ----------
+;;; 숫자 문자열 하나 → 표기/삭제한 문자열
+(defun ed:TK:fix (ns add / s p ip fp)
+  (setq s (vl-list->string (vl-remove 44 (vl-string->list ns)))
+        p (vl-string-search "." s)
+        ip (if p (substr s 1 p) s)
+        fp (if p (substr s (1+ p)) ""))
+  (if (and add (>= (strlen ip) 4) (/= (substr ip 1 1) "0"))
+    (strcat (ed:TK:commas ip) fp)
+    (if add ns s))
+)
+
+;;; 문자 내용 s 의 숫자 쉼표를 바꾼 문자열 (숫자가 없으면 nil)
+(defun ed:TK:change (s mt cfg / v nums out k add)
+  (setq v (if mt (ed:TK:tok-mtext s) (ed:TK:tok-single s))
+        nums (ed:TK:scan v) out "" k 0
+        add (= (ed:c1:cfg-get cfg "mode") "add"))
+  (if nums
+    (progn
+      (foreach nm nums
+        (setq out (strcat out (ed:TK:join (ed:TK:sub v k (car nm)))
+                          ;; 바로 앞이 '.' 이면 소수점 뒤 자리 (.12345) — 그대로
+                          (if (and (> (car nm) 0) (= (cdr (nth (1- (car nm)) v)) "."))
+                            (caddr nm)
+                            (ed:TK:fix (caddr nm) add)))
+              k (cadr nm)))
+      (strcat out (ed:TK:join (ed:TK:sub v k (length v))))))
+)
+;;; ---------- 객체 보조 (ED_TN과 같은 방식) ----------
+
+(defun ed:TK:obj (e / o)
+  (setq o (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+  (if (vl-catch-all-error-p o) nil o)
+)
+
+(defun ed:TK:mtext-attrib-p (obj)
+  (and obj (eq (vl-catch-all-apply 'vla-get-MTextAttribute (list obj)) :vlax-true))
+)
+
+(defun ed:TK:mleader-text-p (obj / r)
+  (setq r (if obj (vl-catch-all-apply 'vla-get-ContentType (list obj))))
+  (and r (not (vl-catch-all-error-p r)) (= r 2))
+)
+
+(defun ed:TK:picked-p (ss i / info)
+  (setq info (car (ssnamex ss i)))
+  (and info (= (car info) 1))
+)
+
+;;; ---------- 처리 ----------
+
+;;; 객체 1개: 'done / 'none(바꿀 것 없음) / 'bare(숫자만 + 덧붙이기) / 'skip(잠긴 레이어) / 'fail
+(defun ed:TK:apply-one (e owner cfg / obj typ old new mt)
+  (setq typ (cdr (assoc 0 (entget e))) obj (ed:TK:obj e))
+  (cond
+    ((or (ed:c1:locked-p e) (and owner (ed:c1:locked-p owner))) 'skip)
+    ((null obj) 'fail)
+    ((and (= typ "MULTILEADER") (not (ed:TK:mleader-text-p obj))) 'none)
+    (T
+      (setq old (vl-catch-all-apply 'vla-get-TextString (list obj)))
+      (if (or (vl-catch-all-error-p old) (/= (type old) 'STR))
+        'fail
+        (progn
+          (setq mt (or (member typ '("MTEXT" "MULTILEADER"))
+                       (and (= typ "ATTRIB") (ed:TK:mtext-attrib-p obj)))
+                new (ed:TK:change old mt cfg))
+          (cond
+            ((null new) 'none)
+            ((= new old) 'none)
+            ((vl-catch-all-error-p (vl-catch-all-apply 'vla-put-TextString (list obj new))) 'fail)
+            (T
+              (if owner (vl-catch-all-apply 'vla-Update (list (ed:TK:obj owner))))
+              'done))))))
+)
+
+;;; 건수 더하기: cnt = (처리 건너뜀 실패 바꿀것없음 제외 숫자만덧붙이기)
+(defun ed:TK:count (cnt r)
+  (mapcar '+ cnt
+    (cond ((eq r 'done) '(1 0 0 0 0 0))
+          ((eq r 'skip) '(0 1 0 0 0 0))
+          ((eq r 'fail) '(0 0 1 0 0 0))
+          ((eq r 'none) '(0 0 0 1 0 0))
+          ((eq r 'bare) '(0 0 0 0 0 1))
+          (T '(0 0 0 0 1 0))))
+)
+
+(defun ed:TK:apply-ss (ss cfg / i e cnt atts)
+  (setq i 0 cnt (list 0 0 0 0 0 0))
+  (repeat (sslength ss)
+    (setq e (ssname ss i))
+    (if (= (cdr (assoc 0 (entget e))) "INSERT")
+      (if (ed:TK:picked-p ss i)
+        (progn
+          (setq atts (vl-catch-all-apply 'vlax-invoke (list (ed:TK:obj e) 'GetAttributes)))
+          (if (vl-catch-all-error-p atts) (setq atts nil))
+          (foreach a atts
+            (setq cnt (ed:TK:count cnt (ed:TK:apply-one (vlax-vla-object->ename a) e cfg)))))
+        (setq cnt (ed:TK:count cnt 'out)))
+      (setq cnt (ed:TK:count cnt (ed:TK:apply-one e nil cfg))))
+    (setq i (1+ i)))
+  cnt
+)
+
+
+;;; ---------- 설정 (기억하지 않음) ----------
+(defun ed:TK:load () ed:TK:*defaults*)
+
+(defun ed:TK:key (cfg)
+  (if (= (ed:c1:cfg-get cfg "mode") "del") "천단위 삭제" "천단위 표기")
+)
+
+(defun ed:TK:label (cfg) (strcat (ed:TK:key cfg) " ※ 이번 실행에만"))
+
+(defun ed:TK:settings (cfg / v)
+  (initget "A D")
+  (setq v (getkword (strcat "\n천단위 [표기(A)/삭제(D)] <" (ed:TK:key cfg) ">: ")))
+  (if v (setq cfg (ed:c1:cfg-set cfg "mode" (if (= v "D") "del" "add"))))
+  (ed:c1:say (strcat "  " (ed:TK:label cfg)))
+  cfg
+)
+
+;;; ---------- 명령 ----------
+(defun c:ED_TK (/ *error* st cfg run ss first kw cnt tot)
+  (defun *error* (msg)
+    (setq st (ed:c1:end st))
+    (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_TK] 오류: " msg)))
+    (princ))
+  (setq cfg (ed:TK:load))
+  (setq st (ed:c1:begin '("CMDECHO")))
+  (setvar "CMDECHO" 0)
+  (setq tot (list 0 0 0 0 0 0) run T first T)
+  (ed:c1:say (strcat "[ED_TK] 천단위 표기/삭제 — " (ed:TK:label cfg)))
+  (while run
+    (setq ss (if first (ssget "_I" ed:TK:*filter*)))
+    (if ss
+      (sssetfirst nil nil)
+      (progn
+        (ed:c1:say (strcat "[ED_TK] 숫자가 든 문자 선택 (" (ed:TK:key cfg)
+                           ") — 블록 속성은 블록을 하나씩 클릭 (빈 상태 Enter = "
+                           (if (> (car tot) 0) "끝내기" "설정·종료 메뉴") ")"))
+        (setq ss (ssget ed:TK:*filter*))))
+    (setq first nil)
+    (cond
+      (ss
+        (setq cnt (ed:TK:apply-ss ss cfg) tot (mapcar '+ tot cnt))
+        (ed:c1:say (strcat "  → 바꿈 " (itoa (car cnt))
+                           (if (> (nth 3 cnt) 0) (strcat ", 바꿀 숫자 없음 " (itoa (nth 3 cnt))) "")
+                           (if (> (cadr cnt) 0) (strcat ", 잠긴 레이어 " (itoa (cadr cnt))) "")
+                           (if (> (caddr cnt) 0) (strcat ", 실패 " (itoa (caddr cnt))) "")))
+        (if (> (nth 4 cnt) 0)
+          (ed:c1:say (strcat "  창 선택에 걸린 블록 " (itoa (nth 4 cnt))
+                             "개는 제외했습니다 (속성은 블록을 하나씩 클릭)"))))
+      ((> (car tot) 0) (setq run nil))
+      (T
+        (initget "S X")
+        (setq kw (getkword "\n[설정 변경(S)/종료(X)] <종료>: "))
+        (if (= kw "S") (setq cfg (ed:TK:settings cfg)) (setq run nil)))))
+  (ed:c1:report "ED_TK" (car tot) (cadr tot) (caddr tot))
+  (setq st (ed:c1:end st))
+  (princ)
+)
+
+(prompt "\n[ED] 천단위 표기/삭제 로드 완료 — 명령: ED_TK")
+(princ)

@@ -1,0 +1,389 @@
+;;;@ID        ED_EN
+;;;@이름      길이 변경 (좌/우/가운데 기준)
+;;;@분류      Modify
+;;;@명령      ED_EN
+;;;@유형      A
+;;;@버전      0.1.3
+;;;@기준버전  0.1.2
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-10-31)
+;;;@시험CAD   AutoCAD LT 2027 한글판
+;;;@수정자    ED CAD Tools 관리자
+;;;@AI        Claude
+;;;@변경      0.1.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성
+;;;@인코딩    UTF-8
+;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
+;;;
+;;; 고른 선들을 지정한 길이로 바꿉니다. 왼쪽·오른쪽 끝 또는 가운데를 고정합니다.
+;;; 사용법 : ED_EN → 선 선택 → 새 길이 [기준 L/R/C] 입력 → 계속 선택 …  빈 상태 Enter = 끝
+;;; 기준   : 왼쪽 = X가 작은 끝 (수직선은 아래 끝) / 오른쪽 = 반대 끝 / 가운데 = 중점 고정
+;;; 대상   : 선, 정점 2개인 곧은 폴리선
+;;; 기억   : 새 길이, 기준
+;;; 되돌리기: U 한 번으로 이번 실행 전체
+;;;
+;;; [선 공통 LN]은 ED_EA·EI·EB·EN·PD·FM이 같은 코드입니다. 고칠 때는 함께 고칩니다.
+;;;
+;;; ─── AI로 이 파일을 고치는 분께 ───────────────────────────────────────────
+;;;  1. [공통 구역 ed:c1]은 고치지 마세요. [기능 구역]만 고칩니다.
+;;;  2. 새 함수 이름은 반드시 ed:EN: 로 시작합니다. (다른 파일과 충돌 방지)
+;;;  3. 모든 변수는 함수의 / 뒤에 지역 변수로 적습니다.
+;;;  4. 머리말의 @버전을 올리고, @기준버전·@수정자·@변경을 적습니다.
+;;;  5. 고정값(거리, 높이 등)은 기능 구역 맨 위 기본 설정에 모읍니다.
+;;;  6. 파일은 UTF-8(BOM 없음)로 저장합니다.
+;;;  7. AI에게는 이 파일과 AI_개발지침.md를 함께 주고
+;;;     "AI_개발지침.md에 따라 고쳐줘"라고 요청하세요.
+;;; ─────────────────────────────────────────────────────────────────────────
+
+;;; ==========================================================================
+;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
+;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
+;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 제공 함수
+;;;   ed:c1:say        명령창에 한 줄 출력
+;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
+;;;   ed:c1:cancel-p   ESC 취소인지 판별
+;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
+;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
+;;; ==========================================================================
+(vl-load-com)
+
+(defun ed:c1:say (s) (prompt (strcat "\n" s)))
+
+(defun ed:c1:begin (vars / doc saved)
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
+  (setq saved (mapcar '(lambda (v) (cons v (getvar v))) vars))
+  (vla-StartUndoMark doc)
+  (list doc saved)
+)
+
+(defun ed:c1:end (state)
+  (if state
+    (progn
+      (foreach p (cadr state)
+        (vl-catch-all-apply 'setvar (list (car p) (cdr p))))
+      (vl-catch-all-apply 'vla-EndUndoMark (list (car state)))))
+  nil
+)
+
+(defun ed:c1:cancel-p (msg)
+  ;; 영문판: Function cancelled / quit / exit abort
+  ;; 한글판: 기능을 취소함 등 (LT 2027 한글판에서 확인)
+  (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*,*취소*,*나가기*")
+)
+
+(defun ed:c1:locked-p (ename / lay)
+  (setq lay (tblsearch "LAYER" (cdr (assoc 8 (entget ename)))))
+  (and lay (= 4 (logand 4 (cdr (assoc 70 lay)))))
+)
+
+(defun ed:c1:report (title done skip fail)
+  (ed:c1:say (strcat "[" title "] 처리 " (itoa done)
+                     " / 건너뜀(잠긴 레이어) " (itoa skip)
+                     " / 실패 " (itoa fail)))
+)
+
+(defun ed:c1:cfg-file (id / base dir)
+  (setq base (getenv "APPDATA"))
+  (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
+  (setq dir (strcat (vl-string-right-trim "\\/" base) "\\ED_CAD_Tools"))
+  (vl-mkdir dir)
+  (setq dir (strcat dir "\\settings"))
+  (vl-mkdir dir)
+  (strcat dir "\\" id ".txt")
+)
+
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+  (setq out defaults f (ed:c1:cfg-file id))
+  (if (and (findfile f) (setq h (open f "r" "utf8")))
+    (progn
+      (while (setq ln (read-line h))
+        (if (setq pos (vl-string-search "=" ln))
+          (progn
+            (setq key (substr ln 1 pos))
+            (if (assoc key out)
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
+      (close h)))
+  out
+)
+
+(defun ed:c1:cfg-save (id alist / h)
+  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+    (progn
+      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+      (close h)
+      T))
+)
+
+(defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
+
+(defun ed:c1:cfg-set (alist key val)
+  (if (assoc key alist)
+    (subst (cons key val) (assoc key alist) alist)
+    (append alist (list (cons key val))))
+)
+
+(defun ed:c1:dcl-write (lines / path h)
+  (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
+  (if (setq h (open path "w" "utf8-bom"))
+    (progn
+      (foreach ln lines (write-line ln h))
+      (close h)
+      path))
+)
+
+(defun ed:c1:dcl-delete (path)
+  (if (and path (findfile path)) (vl-file-delete path))
+  nil
+)
+;;; ===================== [공통 구역 ed:c1 끝] =====================
+;;; ==========================================================================
+;;; [기능 구역] ED_EN — 이 아래만 수정합니다
+;;; ==========================================================================
+
+;;; 끝을 옮긴 뒤 남아야 하는 최소 길이 (도면 단위)
+(setq ed:EN:*min-len* 1e-6)
+
+;;; ---------- 선 공통 (LN — 그룹 4 묶음 1, 접두사만 바꿈) ----------
+;;; 고칠 때는 이 블록을 쓰는 파일(ED_EA·EI·EB·EN·PD·FM)을 함께 고칩니다.
+
+(defun ed:EN:obj (e / o)
+  (setq o (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+  (if (vl-catch-all-error-p o) nil o)
+)
+
+;;; 함수 실행이 오류 없이 끝나면 T
+(defun ed:EN:try (f args) (not (vl-catch-all-error-p (vl-catch-all-apply f args))))
+
+;;; 2차원 벡터 계산 (z 는 버림)
+(defun ed:EN:sub (a b) (list (- (car a) (car b)) (- (cadr a) (cadr b))))
+(defun ed:EN:addv (a b) (list (+ (car a) (car b)) (+ (cadr a) (cadr b))))
+(defun ed:EN:scl (v k) (list (* (car v) k) (* (cadr v) k)))
+(defun ed:EN:dot (a b) (+ (* (car a) (car b)) (* (cadr a) (cadr b))))
+(defun ed:EN:vlen (v) (sqrt (ed:EN:dot v v)))
+(defun ed:EN:unit (v / l)
+  (setq l (ed:EN:vlen v))
+  (if (> l 1e-9) (ed:EN:scl v (/ 1.0 l)))
+)
+(defun ed:EN:p2 (p) (list (car p) (cadr p)))
+
+;;; 점 p 에서 무한 직선 a-b 에 내린 수선의 발 (2차원)
+(defun ed:EN:proj (p a b / d u)
+  (setq d (ed:EN:sub b a) u (ed:EN:unit d))
+  (if u (ed:EN:addv (ed:EN:p2 a) (ed:EN:scl u (ed:EN:dot (ed:EN:sub p a) u))))
+)
+
+;;; 사용자 좌표 점 → 월드 좌표
+(defun ed:EN:wcs (p) (if p (trans p 1 0)))
+
+;;; 폴리선의 정점 목록 ((x y) …)과 볼록 값 목록
+(defun ed:EN:pl-data (ed / pts bs x)
+  (foreach x ed
+    (cond ((= (car x) 10) (setq pts (cons (list (cadr x) (caddr x)) pts) bs (cons 0.0 bs)))
+          ((and (= (car x) 42) bs) (setq bs (cons (cdr x) (cdr bs))))))
+  (list (reverse pts) (reverse bs))
+)
+
+;;; 평면(돌출 방향 0,0,1)에 놓인 객체인가
+(defun ed:EN:flat-p (ed / z)
+  (setq z (cdr (assoc 210 ed)))
+  (or (null z) (equal z '(0.0 0.0 1.0) 1e-9))
+)
+
+;;; 선 정보: (list 시작점 끝점 시작쪽이웃점 끝쪽이웃점 시작가능 끝가능)
+;;;  선(LINE)은 두 끝, 열린 폴리선은 첫·마지막 구간이 곧은 선일 때 그 끝만
+;;;  다룰 수 없으면 nil (닫힌 폴리선, 기울어진 평면, 정점 1개)
+(defun ed:EN:info (e / ed tp d pts bs n z)
+  (setq ed (entget e) tp (cdr (assoc 0 ed)))
+  (cond
+    ((= tp "LINE")
+      (list (cdr (assoc 10 ed)) (cdr (assoc 11 ed)) (cdr (assoc 11 ed)) (cdr (assoc 10 ed)) T T))
+    ((and (= tp "LWPOLYLINE") (ed:EN:flat-p ed)
+          (= 0 (logand 1 (cdr (assoc 70 ed)))))
+      (setq d (ed:EN:pl-data ed) pts (car d) bs (cadr d) n (length pts)
+            z (cond ((cdr (assoc 38 ed))) (0.0)))
+      (if (>= n 2)
+        (list (append (car pts) (list z)) (append (last pts) (list z))
+              (append (cadr pts) (list z)) (append (nth (- n 2) pts) (list z))
+              (equal (car bs) 0.0 1e-9) (equal (nth (- n 2) bs) 0.0 1e-9)))))
+)
+
+;;; 끝점 바꾸기: which 0 = 시작, 1 = 끝. 성공하면 T
+(defun ed:EN:set-end (e which p / ed tp old new k cnt idx x)
+  (setq ed (entget e) tp (cdr (assoc 0 ed)))
+  (cond
+    ((= tp "LINE")
+      (setq k (if (= which 0) 10 11)
+            old (cdr (assoc k ed))
+            new (list (car p) (cadr p) (caddr old)))
+      (if (entmod (subst (cons k new) (assoc k ed) ed)) T))
+    ((= tp "LWPOLYLINE")
+      ;; 몇 번째 10 을 바꿀지: 시작 = 첫째, 끝 = 마지막
+      (setq cnt 0)
+      (foreach x ed (if (= (car x) 10) (setq cnt (1+ cnt))))
+      (setq idx (if (= which 0) 1 cnt) cnt 0)
+      (setq new (mapcar '(lambda (x)
+                           (if (= (car x) 10)
+                             (progn (setq cnt (1+ cnt))
+                                    (if (= cnt idx) (list 10 (car p) (cadr p)) x))
+                             x))
+                        ed))
+      (if (entmod new) (progn (entupd e) T))))
+)
+
+;;; 선의 끝 which 가 있는 구간 (끝점 . 이웃점)
+(defun ed:EN:end-seg (inf which)
+  (if (= which 0) (cons (car inf) (caddr inf)) (cons (cadr inf) (nth 3 inf)))
+)
+(defun ed:EN:end-ok (inf which) (if (= which 0) (nth 4 inf) (nth 5 inf)))
+
+;;; 고른 객체 점선 표시 켜기·끄기
+(defun ed:EN:hl (lst on / e)
+  (foreach e lst (vl-catch-all-apply 'redraw (list e (if on 3 4))))
+)
+
+;;; 설정 값(문자열) → 숫자, 읽지 못하면 def
+(defun ed:EN:num (cfg key def / v)
+  (setq v (distof (ed:c1:cfg-get cfg key) 2))
+  (if (and v (>= v 0.0)) v def)
+)
+
+;;; 숫자 → 설정용 문자열 (DIMZIN 영향 없이 소수 6자리 후 끝 0 제거)
+(defun ed:EN:str (v / s)
+  (setq s (rtos v 2 6))
+  (if (vl-string-search "." s)
+    (progn
+      (setq s (vl-string-right-trim "0" s))
+      (setq s (vl-string-right-trim "." s))))
+  s
+)
+
+;;; 선택 집합 → 객체 목록과 잠긴 레이어 개수: (목록 . 잠김수)
+(defun ed:EN:unlocked (ss / i e lst n)
+  (setq i 0 n 0)
+  (if ss
+    (repeat (sslength ss)
+      (setq e (ssname ss i) i (1+ i))
+      (if (ed:c1:locked-p e) (setq n (1+ n)) (setq lst (cons e lst)))))
+  (cons (reverse lst) n)
+)
+
+;;; 결과 안내 한 줄
+(defun ed:EN:msg (done label skip fail kind / s)
+  (setq s (strcat "  → " label " " (itoa done)))
+  (if (> kind 0) (setq s (strcat s ", 다룰 수 없는 객체 " (itoa kind))))
+  (if (> skip 0) (setq s (strcat s ", 잠긴 레이어 " (itoa skip))))
+  (if (> fail 0) (setq s (strcat s ", 실패 " (itoa fail))))
+  (ed:c1:say s)
+)
+;;; ---------- 선 공통 끝 ----------
+
+;;; 기본 설정 (키 . 문자열 값)
+;;;   len  : 마지막으로 넣은 새 길이 — 기억함
+;;;   base : L = 왼쪽(수직선은 아래) 끝 고정 / R = 오른쪽(위) 끝 고정 / C = 가운데 고정 — 기억함
+(setq ed:EN:*defaults* '(("len" . "1000") ("base" . "L")))
+(setq ed:EN:*filter* '((0 . "LINE,LWPOLYLINE")))
+(setq ed:EN:*hl* nil)
+
+(defun ed:EN:base-name (b)
+  (cond ((= b "R") "오른쪽·위 끝 고정") ((= b "C") "가운데 고정") (T "왼쪽·아래 끝 고정"))
+)
+
+;;; 길이를 바꿀 수 있는 곧은 선인가: 선, 또는 정점 2개·곧은 폴리선
+(defun ed:EN:ok-p (e / ed inf)
+  (setq ed (entget e) inf (ed:EN:info e))
+  (and inf
+       (or (= (cdr (assoc 0 ed)) "LINE")
+           (and (= (cdr (assoc 90 ed)) 2) (nth 4 inf))))
+)
+
+;;; 선 하나의 새 두 끝 (원본 좌표로 계산) → (새시작 새끝) / nil
+;;;  왼쪽 = X가 작은 끝, X가 같으면(수직선) Y가 작은 끝
+(defun ed:EN:plan (e len base / inf p0 p1 lt rt u mid h q0 q1 left-is-0)
+  (setq inf (ed:EN:info e) p0 (ed:EN:p2 (car inf)) p1 (ed:EN:p2 (cadr inf)))
+  (setq left-is-0 (or (< (car p0) (- (car p1) 1e-8))
+                      (and (equal (car p0) (car p1) 1e-8) (< (cadr p0) (cadr p1)))))
+  (if left-is-0 (setq lt p0 rt p1) (setq lt p1 rt p0))
+  (setq u (ed:EN:unit (ed:EN:sub rt lt)))
+  (if u
+    (progn
+      (cond
+        ((= base "R") (setq q1 rt q0 (ed:EN:sub rt (ed:EN:scl u len))))
+        ((= base "C") (setq mid (ed:EN:scl (ed:EN:addv lt rt) 0.5) h (/ len 2.0)
+                            q0 (ed:EN:sub mid (ed:EN:scl u h)) q1 (ed:EN:addv mid (ed:EN:scl u h))))
+        (T (setq q0 lt q1 (ed:EN:addv lt (ed:EN:scl u len)))))
+      ;; q0 = 새 왼쪽, q1 = 새 오른쪽 → 원래 시작·끝 순서로
+      (if left-is-0 (list q0 q1) (list q1 q0))))
+)
+
+;;; ---------- 명령 ----------
+(defun c:ED_EN (/ *error* st cfg run ss first r lst bad len base cur kw plans pl e
+                  done skip fail kind n0 n2 worked)
+  (defun *error* (msg)
+    (ed:EN:hl ed:EN:*hl* nil)
+    (setq ed:EN:*hl* nil)
+    (setq st (ed:c1:end st))
+    (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_EN] 오류: " msg)))
+    (princ))
+  (setq cfg (ed:c1:cfg-load "ED_EN" ed:EN:*defaults*))
+  (setq st (ed:c1:begin '("CMDECHO")))
+  (setvar "CMDECHO" 0)
+  (setq done 0 skip 0 fail 0 kind 0 run T first T worked nil)
+  (ed:c1:say "[ED_EN] 길이 변경 — 선 선택 → 새 길이 입력 (기준: 왼쪽·오른쪽 끝 또는 가운데 고정)")
+  (while run
+    (setq base (ed:c1:cfg-get cfg "base") len (ed:EN:num cfg "len" 1000.0))
+    (setq ss (if first (ssget "_I" ed:EN:*filter*)))
+    (if ss
+      (sssetfirst nil nil)
+      (progn
+        (ed:c1:say (strcat "[ED_EN] " (ed:EN:base-name base)
+                           " — 길이를 바꿀 선 선택 (빈 상태 Enter = 끝)"))
+        (setq ss (ssget ed:EN:*filter*))))
+    (setq first nil)
+    (if ss
+      (progn
+        (setq r (ed:EN:unlocked ss) lst nil bad 0 n0 0 n2 0)
+        (setq skip (+ skip (cdr r)))
+        (foreach e (car r) (if (ed:EN:ok-p e) (setq lst (cons e lst)) (setq bad (1+ bad))))
+        (if lst
+          (progn
+            (ed:EN:hl lst T)
+            (setq ed:EN:*hl* lst)
+            ;; 선 하나면 지금 길이를 보여 줌
+            (if (= (length lst) 1)
+              (setq cur (strcat " (지금 " (rtos (distance (car (ed:EN:info (car lst))) (cadr (ed:EN:info (car lst)))) 2 2) ")"))
+              (setq cur (strcat " (선 " (itoa (length lst)) "개)")))
+            (setq kw T)
+            (while (and kw (not (numberp kw)))
+              (initget 6 "L R C")
+              (setq kw (getdist (strcat "\n새 길이" cur " [기준: 왼쪽·아래(L)/오른쪽·위(R)/가운데(C)] — 지금 "
+                                        (ed:EN:base-name base) " <" (ed:EN:str len) ">: ")))
+              (cond
+                ((null kw) (setq kw len))
+                ((member kw '("L" "R" "C"))
+                  (setq base kw cfg (ed:c1:cfg-set cfg "base" kw))
+                  (ed:c1:cfg-save "ED_EN" cfg))))
+            (ed:EN:hl lst nil)
+            (setq ed:EN:*hl* nil len kw
+                  cfg (ed:c1:cfg-set cfg "len" (ed:EN:str len)))
+            (ed:c1:cfg-save "ED_EN" cfg)
+            ;; 모두 계산한 뒤 고침
+            (setq plans nil)
+            (foreach e lst (setq plans (cons (cons e (ed:EN:plan e len base)) plans)))
+            (foreach pl plans
+              (if (and (cdr pl)
+                       (ed:EN:set-end (car pl) 0 (cadr pl))
+                       (ed:EN:set-end (car pl) 1 (caddr pl)))
+                (setq n0 (1+ n0))
+                (setq n2 (1+ n2))))))
+        (setq done (+ done n0) fail (+ fail n2) kind (+ kind bad) worked T)
+        (ed:EN:msg n0 "길이 변경" (cdr r) n2 bad))
+      (setq run nil)))
+  (if worked (ed:c1:report "ED_EN" done skip fail))
+  (if (> kind 0) (ed:c1:say "[ED_EN] 정점이 3개 이상인 폴리선·곡선은 다루지 않습니다."))
+  (setq st (ed:c1:end st))
+  (princ)
+)
+
+(prompt "\n[ED] 길이 변경 (좌/우/가운데 기준) 로드 완료 — 명령: ED_EN")
+(princ)

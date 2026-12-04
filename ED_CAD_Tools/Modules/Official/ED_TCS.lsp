@@ -1,0 +1,386 @@
+;;;@ID        ED_TCS
+;;;@이름      대소문자 변환
+;;;@분류      Text
+;;;@명령      ED_TCS
+;;;@유형      A
+;;;@버전      0.1.4
+;;;@기준버전  0.1.3
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-10-28)
+;;;@시험CAD   AutoCAD LT 2027 한글판
+;;;@수정자    ED CAD Tools 관리자
+;;;@AI        Claude
+;;;@변경      0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 설명 문구만 바꿈 - 보기 글자 바꿈 (동작 같음, 관리자 2026-11-09) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 대문자로·소문자로·단어 첫 글자만 대문자, 변환 종류 기억
+;;;@인코딩    UTF-8
+;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
+;;;
+;;; 문자 안의 영문을 대문자·소문자·단어 첫 글자만 대문자로 바꿉니다.
+;;; 사용법 : ED_TCS → 문자 선택 (미리 골라 두어도 됨) → 바로 바뀜 → 계속 선택 …
+;;;          바꾼 뒤 빈 상태 Enter = 끝. 바꾸기 전 Enter → [설정 변경(S)/종료(X)] 메뉴
+;;; 설정   : 대문자로(기본) plan → PLAN / 소문자로 / 첫 글자만 대문자 floor plan → Floor Plan
+;;;          (첫 글자만: 단어 안의 나머지는 소문자 — NASA → Nasa)
+;;; 안 바꾸는 것: 한글·숫자·기호, MTEXT 서식 코드(\fArial; 등), 특수 기호 코드(%%c, \U+00B2)
+;;; 대상   : TEXT, MTEXT, 다중지시선 문자, 블록 속성(블록을 하나씩 클릭하면 그 블록의 모든 속성)
+;;; 기억   : 변환 종류는 다음 실행 때도 유지되고, 선택 질문에 항상 보입니다.
+;;; 되돌리기: U 한 번으로 이번 실행 전체가 되돌아갑니다.
+;;;
+;;; ─── AI로 이 파일을 고치는 분께 ───────────────────────────────────────────
+;;;  1. [공통 구역 ed:c1]은 고치지 마세요. [기능 구역]만 고칩니다.
+;;;  2. 새 함수 이름은 반드시 ed:TCS: 로 시작합니다. (다른 파일과 충돌 방지)
+;;;  3. 모든 변수는 함수의 / 뒤에 지역 변수로 적습니다.
+;;;  4. 머리말의 @버전을 올리고, @기준버전·@수정자·@변경을 적습니다.
+;;;  5. 고정값(거리, 높이 등)은 기능 구역 맨 위 기본 설정에 모읍니다.
+;;;  6. 파일은 UTF-8(BOM 없음)로 저장합니다.
+;;;  7. AI에게는 이 파일과 AI_개발지침.md를 함께 주고
+;;;     "AI_개발지침.md에 따라 고쳐줘"라고 요청하세요.
+;;; ─────────────────────────────────────────────────────────────────────────
+
+;;; ==========================================================================
+;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
+;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
+;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 제공 함수
+;;;   ed:c1:say        명령창에 한 줄 출력
+;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
+;;;   ed:c1:cancel-p   ESC 취소인지 판별
+;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
+;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
+;;; ==========================================================================
+(vl-load-com)
+
+(defun ed:c1:say (s) (prompt (strcat "\n" s)))
+
+(defun ed:c1:begin (vars / doc saved)
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
+  (setq saved (mapcar '(lambda (v) (cons v (getvar v))) vars))
+  (vla-StartUndoMark doc)
+  (list doc saved)
+)
+
+(defun ed:c1:end (state)
+  (if state
+    (progn
+      (foreach p (cadr state)
+        (vl-catch-all-apply 'setvar (list (car p) (cdr p))))
+      (vl-catch-all-apply 'vla-EndUndoMark (list (car state)))))
+  nil
+)
+
+(defun ed:c1:cancel-p (msg)
+  ;; 영문판: Function cancelled / quit / exit abort
+  ;; 한글판: 기능을 취소함 등 (LT 2027 한글판에서 확인)
+  (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*,*취소*,*나가기*")
+)
+
+(defun ed:c1:locked-p (ename / lay)
+  (setq lay (tblsearch "LAYER" (cdr (assoc 8 (entget ename)))))
+  (and lay (= 4 (logand 4 (cdr (assoc 70 lay)))))
+)
+
+(defun ed:c1:report (title done skip fail)
+  (ed:c1:say (strcat "[" title "] 처리 " (itoa done)
+                     " / 건너뜀(잠긴 레이어) " (itoa skip)
+                     " / 실패 " (itoa fail)))
+)
+
+(defun ed:c1:cfg-file (id / base dir)
+  (setq base (getenv "APPDATA"))
+  (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
+  (setq dir (strcat (vl-string-right-trim "\\/" base) "\\ED_CAD_Tools"))
+  (vl-mkdir dir)
+  (setq dir (strcat dir "\\settings"))
+  (vl-mkdir dir)
+  (strcat dir "\\" id ".txt")
+)
+
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+  (setq out defaults f (ed:c1:cfg-file id))
+  (if (and (findfile f) (setq h (open f "r" "utf8")))
+    (progn
+      (while (setq ln (read-line h))
+        (if (setq pos (vl-string-search "=" ln))
+          (progn
+            (setq key (substr ln 1 pos))
+            (if (assoc key out)
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
+      (close h)))
+  out
+)
+
+(defun ed:c1:cfg-save (id alist / h)
+  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+    (progn
+      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+      (close h)
+      T))
+)
+
+(defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
+
+(defun ed:c1:cfg-set (alist key val)
+  (if (assoc key alist)
+    (subst (cons key val) (assoc key alist) alist)
+    (append alist (list (cons key val))))
+)
+
+(defun ed:c1:dcl-write (lines / path h)
+  (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
+  (if (setq h (open path "w" "utf8-bom"))
+    (progn
+      (foreach ln lines (write-line ln h))
+      (close h)
+      path))
+)
+
+(defun ed:c1:dcl-delete (path)
+  (if (and path (findfile path)) (vl-file-delete path))
+  nil
+)
+;;; ===================== [공통 구역 ed:c1 끝] =====================
+;;; ==========================================================================
+;;; [기능 구역] ED_TCS — 이 아래만 수정합니다
+;;; ==========================================================================
+
+;;; 기본 설정 (키 . 문자열 값)
+;;;  kind : upper = 대문자로 / lower = 소문자로 / title = 단어 첫 글자만 대문자
+(setq ed:TCS:*defaults* '(("kind" . "upper")))
+
+;;; 대상 선택 필터: 문자·다중행 문자·다중지시선, 그리고 속성이 있는 블록
+(setq ed:TCS:*filter*
+  '((-4 . "<OR")
+      (0 . "TEXT,MTEXT,MULTILEADER")
+      (-4 . "<AND") (0 . "INSERT") (66 . 1) (-4 . "AND>")
+    (-4 . "OR>")))
+;;; ---------- 글자 나누기 (ED_TN에서 복사, 접두사만 바꿈) ----------
+;;; 결과: ((종류 . 글자) ...)  CH=보이는 글자, SP=공백, BR=줄바꿈, CODE=서식 코드
+
+;;; 한 줄 문자(TEXT·한 줄 속성): %%c·%%d·%%p·%%nnn, \U+XXXX 는 한 덩어리
+(defun ed:TCS:tok-single (s / out i n c len)
+  (setq out nil i 1 n (strlen s))
+  (while (<= i n)
+    (setq c (substr s i 1))
+    (setq len
+      (cond
+        ((and (= c "%") (= (substr s (1+ i) 1) "%") (< (1+ i) n))
+          (if (wcmatch (substr s (+ i 2) 3) "###") 5 3))
+        ((and (= c "\\") (= (strcase (substr s (1+ i) 2)) "U+")) 7)
+        ((and (= c "\\") (= (strcase (substr s (1+ i) 2)) "M+")) 8)
+        (T 1)))
+    (setq out (cons (cons (if (member c '(" " "　")) 'SP 'CH) (substr s i len)) out)
+          i (+ i len)))
+  (reverse out)
+)
+
+;;; ; 까지의 길이 (i 위치의 \ 부터). 없으면 끝까지
+(defun ed:TCS:to-semi (s i / j)
+  (setq j (vl-string-search ";" s i))
+  (if j (- (+ j 2) i) (- (1+ (strlen s)) i))
+)
+
+;;; MTEXT·다중지시선: 서식 코드는 CODE 한 덩어리
+(defun ed:TCS:tok-mtext (s / out i n c d len kind)
+  (setq out nil i 1 n (strlen s))
+  (while (<= i n)
+    (setq c (substr s i 1) d (substr s (1+ i) 1))
+    (cond
+      ((and (= c "\\") (< i n))
+        (cond
+          ((= d "P") (setq kind 'BR len 2))
+          ((= d "~") (setq kind 'SP len 2))
+          ((member d '("\\" "{" "}")) (setq kind 'CH len 2))
+          ((= (strcase (substr s (1+ i) 2)) "U+") (setq kind 'CH len 7))
+          ((= (strcase (substr s (1+ i) 2)) "M+") (setq kind 'CH len 8))
+          ((member d '("S" "F" "f" "H" "h" "C" "c" "T" "t" "Q" "q" "W" "w" "A" "a" "p"))
+            (setq kind 'CODE len (ed:TCS:to-semi s i)))
+          (T (setq kind 'CODE len 2))))
+      ((member c '("{" "}")) (setq kind 'CODE len 1))
+      ((member c '(" " "　")) (setq kind 'SP len 1))
+      ((and (= c "%") (= d "%") (< (1+ i) n))
+        (setq kind 'CH len (if (wcmatch (substr s (+ i 2) 3) "###") 5 3)))
+      (T (setq kind 'CH len 1)))
+    (setq out (cons (cons kind (substr s i len)) out) i (+ i len)))
+  (reverse out)
+)
+
+(defun ed:TCS:join (toks / s)
+  (setq s "")
+  (foreach tk toks (setq s (strcat s (cdr tk))))
+  s
+)
+
+
+;;; ---------- 바꾸기 ----------
+;;; 영문 한 글자인가 (A~Z, a~z)
+(defun ed:TCS:alpha-p (c / a)
+  (setq a (ascii c))
+  (or (<= 65 a 90) (<= 97 a 122))
+)
+
+;;; 단어 안 글자로 볼 것 (영문·숫자·작은따옴표) — 첫 글자 판정용
+(defun ed:TCS:word-p (c)
+  (or (ed:TCS:alpha-p c) (wcmatch c "#") (= c "'"))
+)
+
+;;; 문자 내용 s 의 영문을 바꾼 문자열
+(defun ed:TCS:change (s mt cfg / v kind out inword c)
+  (setq v (if mt (ed:TCS:tok-mtext s) (ed:TCS:tok-single s))
+        kind (ed:c1:cfg-get cfg "kind") out "" inword nil)
+  (foreach tk v
+    (setq c (cdr tk))
+    (cond
+      ;; 한 글자짜리 보이는 글자만 다룸 (특수 기호 코드·서식 코드는 그대로)
+      ((and (eq (car tk) 'CH) (= (strlen c) 1))
+        (if (ed:TCS:alpha-p c)
+          (setq c (cond ((= kind "lower") (strcase c T))
+                        ((= kind "title") (if inword (strcase c T) (strcase c)))
+                        (T (strcase c)))))
+        (setq inword (ed:TCS:word-p c)))
+      ((member (car tk) '(SP BR)) (setq inword nil))
+      ((eq (car tk) 'CH) (setq inword nil)))
+    (setq out (strcat out c)))
+  out
+)
+;;; ---------- 객체 보조 (ED_TN과 같은 방식) ----------
+
+(defun ed:TCS:obj (e / o)
+  (setq o (vl-catch-all-apply 'vlax-ename->vla-object (list e)))
+  (if (vl-catch-all-error-p o) nil o)
+)
+
+(defun ed:TCS:mtext-attrib-p (obj)
+  (and obj (eq (vl-catch-all-apply 'vla-get-MTextAttribute (list obj)) :vlax-true))
+)
+
+(defun ed:TCS:mleader-text-p (obj / r)
+  (setq r (if obj (vl-catch-all-apply 'vla-get-ContentType (list obj))))
+  (and r (not (vl-catch-all-error-p r)) (= r 2))
+)
+
+(defun ed:TCS:picked-p (ss i / info)
+  (setq info (car (ssnamex ss i)))
+  (and info (= (car info) 1))
+)
+
+;;; ---------- 처리 ----------
+
+;;; 객체 1개: 'done / 'none(바꿀 것 없음) / 'bare(숫자만 + 덧붙이기) / 'skip(잠긴 레이어) / 'fail
+(defun ed:TCS:apply-one (e owner cfg / obj typ old new mt)
+  (setq typ (cdr (assoc 0 (entget e))) obj (ed:TCS:obj e))
+  (cond
+    ((or (ed:c1:locked-p e) (and owner (ed:c1:locked-p owner))) 'skip)
+    ((null obj) 'fail)
+    ((and (= typ "MULTILEADER") (not (ed:TCS:mleader-text-p obj))) 'none)
+    (T
+      (setq old (vl-catch-all-apply 'vla-get-TextString (list obj)))
+      (if (or (vl-catch-all-error-p old) (/= (type old) 'STR))
+        'fail
+        (progn
+          (setq mt (or (member typ '("MTEXT" "MULTILEADER"))
+                       (and (= typ "ATTRIB") (ed:TCS:mtext-attrib-p obj)))
+                new (ed:TCS:change old mt cfg))
+          (cond
+            ((null new) 'none)
+            ((= new old) 'none)
+            ((vl-catch-all-error-p (vl-catch-all-apply 'vla-put-TextString (list obj new))) 'fail)
+            (T
+              (if owner (vl-catch-all-apply 'vla-Update (list (ed:TCS:obj owner))))
+              'done))))))
+)
+
+;;; 건수 더하기: cnt = (처리 건너뜀 실패 바꿀것없음 제외 숫자만덧붙이기)
+(defun ed:TCS:count (cnt r)
+  (mapcar '+ cnt
+    (cond ((eq r 'done) '(1 0 0 0 0 0))
+          ((eq r 'skip) '(0 1 0 0 0 0))
+          ((eq r 'fail) '(0 0 1 0 0 0))
+          ((eq r 'none) '(0 0 0 1 0 0))
+          ((eq r 'bare) '(0 0 0 0 0 1))
+          (T '(0 0 0 0 1 0))))
+)
+
+(defun ed:TCS:apply-ss (ss cfg / i e cnt atts)
+  (setq i 0 cnt (list 0 0 0 0 0 0))
+  (repeat (sslength ss)
+    (setq e (ssname ss i))
+    (if (= (cdr (assoc 0 (entget e))) "INSERT")
+      (if (ed:TCS:picked-p ss i)
+        (progn
+          (setq atts (vl-catch-all-apply 'vlax-invoke (list (ed:TCS:obj e) 'GetAttributes)))
+          (if (vl-catch-all-error-p atts) (setq atts nil))
+          (foreach a atts
+            (setq cnt (ed:TCS:count cnt (ed:TCS:apply-one (vlax-vla-object->ename a) e cfg)))))
+        (setq cnt (ed:TCS:count cnt 'out)))
+      (setq cnt (ed:TCS:count cnt (ed:TCS:apply-one e nil cfg))))
+    (setq i (1+ i)))
+  cnt
+)
+
+
+;;; ---------- 설정 ----------
+(defun ed:TCS:load (/ cfg)
+  (setq cfg (ed:c1:cfg-load "ED_TCS" ed:TCS:*defaults*))
+  (if (not (member (ed:c1:cfg-get cfg "kind") '("upper" "lower" "title")))
+    (setq cfg (ed:c1:cfg-set cfg "kind" "upper")))
+  cfg
+)
+
+(defun ed:TCS:key (cfg / k)
+  (setq k (ed:c1:cfg-get cfg "kind"))
+  (cond ((= k "lower") "소문자로") ((= k "title") "첫 글자만 대문자") (T "대문자로"))
+)
+
+(defun ed:TCS:label (cfg) (ed:TCS:key cfg))
+
+(defun ed:TCS:settings (cfg / v)
+  (initget "U L T")
+  (setq v (getkword (strcat "\n변환 [대문자로(U)/소문자로(L)/첫 글자만 대문자(T)] <" (ed:TCS:key cfg) ">: ")))
+  (if v (setq cfg (ed:c1:cfg-set cfg "kind" (cond ((= v "L") "lower") ((= v "T") "title") (T "upper")))))
+  (ed:c1:cfg-save "ED_TCS" cfg)
+  (ed:c1:say (strcat "  " (ed:TCS:label cfg)))
+  cfg
+)
+
+;;; ---------- 명령 ----------
+(defun c:ED_TCS (/ *error* st cfg run ss first kw cnt tot)
+  (defun *error* (msg)
+    (setq st (ed:c1:end st))
+    (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_TCS] 오류: " msg)))
+    (princ))
+  (setq cfg (ed:TCS:load))
+  (setq st (ed:c1:begin '("CMDECHO")))
+  (setvar "CMDECHO" 0)
+  (setq tot (list 0 0 0 0 0 0) run T first T)
+  (ed:c1:say (strcat "[ED_TCS] 대소문자 변환 — " (ed:TCS:label cfg)))
+  (while run
+    (setq ss (if first (ssget "_I" ed:TCS:*filter*)))
+    (if ss
+      (sssetfirst nil nil)
+      (progn
+        (ed:c1:say (strcat "[ED_TCS] 영문 문자 선택 (" (ed:TCS:key cfg)
+                           ") — 블록 속성은 블록을 하나씩 클릭 (빈 상태 Enter = "
+                           (if (> (car tot) 0) "끝내기" "설정·종료 메뉴") ")"))
+        (setq ss (ssget ed:TCS:*filter*))))
+    (setq first nil)
+    (cond
+      (ss
+        (setq cnt (ed:TCS:apply-ss ss cfg) tot (mapcar '+ tot cnt))
+        (ed:c1:say (strcat "  → 바꿈 " (itoa (car cnt))
+                           (if (> (nth 3 cnt) 0) (strcat ", 바꿀 영문 없음 " (itoa (nth 3 cnt))) "")
+                           (if (> (cadr cnt) 0) (strcat ", 잠긴 레이어 " (itoa (cadr cnt))) "")
+                           (if (> (caddr cnt) 0) (strcat ", 실패 " (itoa (caddr cnt))) "")))
+        (if (> (nth 4 cnt) 0)
+          (ed:c1:say (strcat "  창 선택에 걸린 블록 " (itoa (nth 4 cnt))
+                             "개는 제외했습니다 (속성은 블록을 하나씩 클릭)"))))
+      ((> (car tot) 0) (setq run nil))
+      (T
+        (initget "S X")
+        (setq kw (getkword "\n[설정 변경(S)/종료(X)] <종료>: "))
+        (if (= kw "S") (setq cfg (ed:TCS:settings cfg)) (setq run nil)))))
+  (ed:c1:report "ED_TCS" (car tot) (cadr tot) (caddr tot))
+  (setq st (ed:c1:end st))
+  (princ)
+)
+
+(prompt "\n[ED] 대소문자 변환 로드 완료 — 명령: ED_TCS")
+(princ)

@@ -1,0 +1,4 @@
+# v0.4부터는 이 파일을 쓰지 않아도 됩니다.
+# 기능 파일 맨 위 머리말(;;;@ID ...)을 읽어 자동 등록합니다.
+# 머리말이 없는 v0.3 방식 기능만 아래 형식으로 적으면 호환용으로 등록됩니다.
+# id|display_name|category|relative_lsp|entry_command|distribution|version|description

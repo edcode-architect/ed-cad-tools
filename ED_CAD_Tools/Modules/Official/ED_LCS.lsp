@@ -1,0 +1,200 @@
+;;;@ID        ED_LCS
+;;;@이름      현재 레이어로 설정
+;;;@분류      Layer
+;;;@명령      ED_LCS
+;;;@유형      A
+;;;@버전      0.3.5
+;;;@기준버전  0.3.4
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-11-07)
+;;;@시험CAD   AutoCAD LT 2027 한글판
+;;;@수정자    ED CAD Tools 관리자
+;;;@AI        Claude
+;;;@변경      0.3.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.3 안내 문구만 바꿈 - 선택 안내·설명 다시 씀, 변경 기록의 다른 도구 이름 빼기 (동작 같음, 관리자 2026-11-09) / 0.3.2 주석만 바꿈 - ED_LX → ED_LFF (기능 ID 변경, 동작 같음, 관리자 2026-11-08) / 0.3.1 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인: 약어·메뉴 버튼·아이콘, 동작 같음) / 0.3.0 기능 ID·명령 변경 ED_GLS → ED_LCS (약어 LCS, 동작 같음, 관리자 2026-11-07) / 0.2.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.2.0 기능 ID 변경 ED_SCL → ED_GLS (다른 도구 명령 이름과 겹치지 않게, 동작 동일)
+;;;@인코딩    UTF-8
+;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
+;;;
+;;; 선택한 객체가 놓인 레이어를 현재 레이어로 바꿉니다.
+;;; 사용법 : ED_LCS → 객체 선택 (한 번 고르면 끝)
+;;;   블록 안 객체: 고를 수 있습니다. 0 레이어이면 감싼 블록의 레이어를 씁니다.
+;;;   0 입력      : 객체 선택 없이 0 레이어를 현재 레이어로.
+;;; 되돌리기: U 한 번으로 되돌아갑니다.
+;;;
+;;; ─── AI로 이 파일을 고치는 분께 ───────────────────────────────────────────
+;;;  1. [공통 구역 ed:c1]은 고치지 마세요. [기능 구역]만 고칩니다.
+;;;  2. 새 함수 이름은 반드시 ed:LCS: 로 시작합니다. (다른 파일과 충돌 방지)
+;;;  3. 모든 변수는 함수의 / 뒤에 지역 변수로 적습니다.
+;;;  4. 머리말의 @버전을 올리고, @기준버전·@수정자·@변경을 적습니다.
+;;;  5. 고정값(거리, 높이 등)은 기능 구역 맨 위 기본 설정에 모읍니다.
+;;;  6. 파일은 UTF-8(BOM 없음)로 저장합니다.
+;;;  7. AI에게는 이 파일과 AI_개발지침.md를 함께 주고
+;;;     "AI_개발지침.md에 따라 고쳐줘"라고 요청하세요.
+;;; ─────────────────────────────────────────────────────────────────────────
+
+;;; ==========================================================================
+;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
+;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
+;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 제공 함수
+;;;   ed:c1:say        명령창에 한 줄 출력
+;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
+;;;   ed:c1:cancel-p   ESC 취소인지 판별
+;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
+;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
+;;; ==========================================================================
+(vl-load-com)
+
+(defun ed:c1:say (s) (prompt (strcat "\n" s)))
+
+(defun ed:c1:begin (vars / doc saved)
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))
+  (setq saved (mapcar '(lambda (v) (cons v (getvar v))) vars))
+  (vla-StartUndoMark doc)
+  (list doc saved)
+)
+
+(defun ed:c1:end (state)
+  (if state
+    (progn
+      (foreach p (cadr state)
+        (vl-catch-all-apply 'setvar (list (car p) (cdr p))))
+      (vl-catch-all-apply 'vla-EndUndoMark (list (car state)))))
+  nil
+)
+
+(defun ed:c1:cancel-p (msg)
+  ;; 영문판: Function cancelled / quit / exit abort
+  ;; 한글판: 기능을 취소함 등 (LT 2027 한글판에서 확인)
+  (wcmatch (strcase msg) "*BREAK*,*CANCEL*,*EXIT*,*취소*,*나가기*")
+)
+
+(defun ed:c1:locked-p (ename / lay)
+  (setq lay (tblsearch "LAYER" (cdr (assoc 8 (entget ename)))))
+  (and lay (= 4 (logand 4 (cdr (assoc 70 lay)))))
+)
+
+(defun ed:c1:report (title done skip fail)
+  (ed:c1:say (strcat "[" title "] 처리 " (itoa done)
+                     " / 건너뜀(잠긴 레이어) " (itoa skip)
+                     " / 실패 " (itoa fail)))
+)
+
+(defun ed:c1:cfg-file (id / base dir)
+  (setq base (getenv "APPDATA"))
+  (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
+  (setq dir (strcat (vl-string-right-trim "\\/" base) "\\ED_CAD_Tools"))
+  (vl-mkdir dir)
+  (setq dir (strcat dir "\\settings"))
+  (vl-mkdir dir)
+  (strcat dir "\\" id ".txt")
+)
+
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+  (setq out defaults f (ed:c1:cfg-file id))
+  (if (and (findfile f) (setq h (open f "r" "utf8")))
+    (progn
+      (while (setq ln (read-line h))
+        (if (setq pos (vl-string-search "=" ln))
+          (progn
+            (setq key (substr ln 1 pos))
+            (if (assoc key out)
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
+      (close h)))
+  out
+)
+
+(defun ed:c1:cfg-save (id alist / h)
+  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+    (progn
+      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+      (close h)
+      T))
+)
+
+(defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
+
+(defun ed:c1:cfg-set (alist key val)
+  (if (assoc key alist)
+    (subst (cons key val) (assoc key alist) alist)
+    (append alist (list (cons key val))))
+)
+
+(defun ed:c1:dcl-write (lines / path h)
+  (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
+  (if (setq h (open path "w" "utf8-bom"))
+    (progn
+      (foreach ln lines (write-line ln h))
+      (close h)
+      path))
+)
+
+(defun ed:c1:dcl-delete (path)
+  (if (and path (findfile path)) (vl-file-delete path))
+  nil
+)
+;;; ===================== [공통 구역 ed:c1 끝] =====================
+
+;;; ==========================================================================
+;;; [기능 구역] ED_LCS — 이 아래만 수정합니다
+;;; ==========================================================================
+
+;;; 객체의 레이어 이름
+(defun ed:LCS:ent-layer (e) (cdr (assoc 8 (entget e))))
+
+;;; 개별 선택(nentsel) 결과에서 레이어 이름을 정합니다. (ED_LFF와 같은 규칙)
+;;;  블록 안 객체가 0 레이어이면 바깥쪽으로 올라가며 0 이 아닌 첫 레이어를 씁니다.
+(defun ed:LCS:pick-layer (p / lay parents)
+  (setq lay (ed:LCS:ent-layer (car p))
+        parents (if (= (length p) 4) (nth 3 p)))
+  (while (and (= lay "0") parents)
+    (setq lay (ed:LCS:ent-layer (car parents))
+          parents (cdr parents)))
+  lay
+)
+
+;;; ==========================================================================
+;;; [기능별 처리부] — LCS: 현재 레이어로 설정
+;;; ==========================================================================
+
+;;; 레이어를 현재 레이어로. 성공하면 T
+;;;  (setvar 대신 vla-put-ActiveLayer — ed:c1:end 가 되돌리지 않도록)
+(defun ed:LCS:set-current (name / doc obj)
+  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
+        obj (vl-catch-all-apply 'vla-item (list (vla-get-Layers doc) name)))
+  (cond
+    ((vl-catch-all-error-p obj) (ed:c1:say (strcat "[ED_LCS] 레이어를 찾지 못했습니다: " name)) nil)
+    ((eq (vla-get-Freeze obj) :vlax-true)
+      (ed:c1:say (strcat "[ED_LCS] 동결된 레이어는 현재 레이어로 할 수 없습니다: " name)) nil)
+    ((vl-catch-all-error-p (vl-catch-all-apply 'vla-put-ActiveLayer (list doc obj)))
+      (ed:c1:say (strcat "[ED_LCS] 현재 레이어로 바꾸지 못했습니다: " name)) nil)
+    (T T))
+)
+
+;;; 명령 (한 번 고르면 끝)
+(defun c:ED_LCS (/ *error* st run p lay)
+  (defun *error* (msg)
+    (setq st (ed:c1:end st))
+    (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_LCS] 오류: " msg)))
+    (princ))
+  (setq st (ed:c1:begin '("CMDECHO" "ERRNO")))
+  (setvar "CMDECHO" 0)
+  (setq run T)
+  (while run
+    (setvar "ERRNO" 0)
+    (initget "0")
+    (setq p (nentsel (strcat "\n현재 레이어 [" (getvar "CLAYER") "] — 레이어를 현재로 할 객체 선택 또는 [0 레이어(0)] <종료>: ")))
+    (cond
+      ((= (type p) 'LIST) (setq lay (ed:LCS:pick-layer p) run nil))
+      ((= p "0") (setq lay "0" run nil))
+      ;; ERRNO 7 = 빈 곳을 찍음 → 다시 선택
+      ((= (getvar "ERRNO") 7) (ed:c1:say "[ED_LCS] 선택된 객체가 없습니다. 다시 선택하세요."))
+      (T (setq run nil))))
+  (if (and lay (ed:LCS:set-current lay))
+    (ed:c1:say (strcat "[ED_LCS] 현재 레이어: " lay)))
+  (setq st (ed:c1:end st))
+  (princ)
+)
+
+(prompt "\n[ED] 현재 레이어로 설정 로드 완료 — 명령: ED_LCS")
+(princ)

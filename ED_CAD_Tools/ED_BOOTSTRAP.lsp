@@ -1,0 +1,124 @@
+;;; ED CAD Tools v0.1.4 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04)
+;;; 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01)
+;;; 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24)
+;;; 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19)
+;;; 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14)
+;;; 0.1.1 (2026-11-11): 이름을 GA CAD Tools 에서 ED CAD Tools 로 바꿈 (사무실 내부용).
+;;; 0.1.0 (2026-11-09): 판 번호를 배포판 0.1.0 으로 새로 시작 (옛 0.4.3).
+;;;   설치 파일(설치.bat)이 메뉴를 넣기로 하면 ED_MENU_PENDING 에 설치 경로를 적어 둔다 →
+;;;   이 파일이 처음 불릴 때 ED 메뉴를 한 번 넣고 지운다 (옛 ED 메뉴 EDCADTOOLS 는 내림).
+;;; 파일 형식: UTF-8 (BOM 없음) / 라이선스: ED CAD TOOLS License 1.0 (LICENSE.txt)
+;;; v0.1.3에서 검증된 설치 경로 확인 방식을 그대로 유지한다.
+;;; Normalize Windows backslash paths to AutoLISP-safe forward slashes.
+
+(defun ed:normalize-path (value / i out ch)
+  (setq i 1 out "")
+  (if (= (type value) 'STR)
+    (while (<= i (strlen value))
+      (setq ch (substr value i 1))
+      (setq out (strcat out (if (= ch "\\") "/" ch)))
+      (setq i (1+ i))))
+  out
+)
+
+(defun ed:absolute-path-p (path)
+  (and (> (strlen path) 2)
+       (or (and (= (substr path 2 2) ":/")
+                (wcmatch (strcase (substr path 1 1)) "[A-Z]"))
+           (= (substr path 1 2) "//")))
+)
+
+(defun ed:join-path (root relative / directory filename)
+  (setq directory (ed:normalize-path root))
+  (setq filename (ed:normalize-path relative))
+  (while (and (> (strlen directory) 1)
+              (= (substr directory (strlen directory) 1) "/"))
+    (setq directory (substr directory 1 (1- (strlen directory)))))
+  (while (and (> (strlen filename) 0) (= (substr filename 1 1) "/"))
+    (setq filename (substr filename 2)))
+  (strcat directory "/" filename)
+)
+
+(defun ed:bootstrap-root (/ remembered chosen chosen-root)
+  (setq remembered (ed:normalize-path (getenv "ED_TOOLS_HOME")))
+  (cond
+    ((and (ed:absolute-path-p remembered)
+          (findfile (ed:join-path remembered "Core/ED_CORE.lsp")))
+      (setenv "ED_TOOLS_HOME" remembered)
+      remembered)
+    (T
+      (prompt "\nED Tools 설치: 설치 폴더의 ED_BOOTSTRAP.lsp를 선택하세요.")
+      (setq chosen (getfiled "설치 폴더의 ED_BOOTSTRAP.lsp 선택" "ED_BOOTSTRAP.lsp" "lsp" 0))
+      (if chosen
+        (progn
+          (setq chosen (ed:normalize-path chosen))
+          (setq chosen-root (ed:normalize-path (vl-filename-directory chosen)))))
+      (if (and chosen
+               (ed:absolute-path-p chosen-root)
+               (= (strcase (vl-filename-base chosen)) "ED_BOOTSTRAP")
+               (findfile (ed:join-path chosen-root "Core/ED_CORE.lsp")))
+        (progn
+          (setenv "ED_TOOLS_HOME" chosen-root)
+          chosen-root)
+        nil)))
+)
+
+;;; ---------- 처음 시작 때 메뉴 한 번 (v0.1.0) ----------
+;;; 설치 파일이 ED_MENU_PENDING = 설치 경로 로 적어 둔 경우에만. 설치 도우미(ED_INSTALL) 안에서는 하지 않음
+;;; 명령(CUILOAD) 대신 ActiveX MenuGroups 로 불러옴 — 시작하기 세트로 불리는 중에는 명령을 쓸 수 없음
+(defun ed:boot:group (name / out)
+  (vl-catch-all-apply
+    '(lambda ()
+       (vlax-for g (vla-get-MenuGroups (vlax-get-acad-object))
+         (if (= (strcase (vla-get-Name g)) (strcase name)) (setq out g)))))
+  out
+)
+
+(defun ed:boot:menu-pending (/ pend cuix g f r)
+  (setq pend (ed:normalize-path (getenv "ED_MENU_PENDING")))
+  (if (and ed:*root* (not ed:*installing*) (/= pend "")
+           (= (strcase pend) (strcase (ed:normalize-path ed:*root*))))
+    (progn
+      (setenv "ED_MENU_PENDING" "")
+      (setq cuix (vl-string-translate "/" "\\" (ed:join-path ed:*root* "Menu/ED_CAD_Tools.cuix")))
+      (cond
+        ((not (findfile cuix))
+          (prompt (strcat "\n[ED Tools] 메뉴 파일이 없어 메뉴를 넣지 못했습니다: " cuix)))
+        (T
+          ;; 옛 ED 메뉴, 그리고 다른 폴더(이전 판)에서 불러온 ED 메뉴는 먼저 내림
+          (if (setq g (ed:boot:group "EDCADTOOLS")) (vl-catch-all-apply 'vla-Unload (list g)))
+          (if (setq g (ed:boot:group "ED"))
+            (progn
+              (setq f (vl-catch-all-apply 'vla-get-MenuFileName (list g)))
+              (if (not (and (= (type f) 'STR) (= (strcase f) (strcase cuix))))
+                (vl-catch-all-apply 'vla-Unload (list g)))))
+          (if (not (ed:boot:group "ED"))
+            (setq r (vl-catch-all-apply 'vla-Load
+                      (list (vla-get-MenuGroups (vlax-get-acad-object)) cuix))))
+          (if (ed:boot:group "ED")
+            (prompt "\n[ED Tools] ED 메뉴를 넣었습니다 — 리본 'ED Tools' 탭, 풀다운 'ED_Tools' (풀다운이 안 보이면 ED_SHOW_MENUBAR)")
+            (progn
+              (prompt (strcat "\n[ED Tools] 메뉴를 자동으로 넣지 못했습니다"
+                              (if (vl-catch-all-error-p r) (strcat " (" (vl-catch-all-error-message r) ")") "")
+                              ". 손으로 넣기: CUILOAD → [찾아보기] → 아래 파일 → [로드]"))
+              (prompt (strcat "\n             " cuix))))))))
+  nil
+)
+
+(setq ed:*root* (ed:bootstrap-root))
+(if ed:*root*
+  (progn
+    (load (ed:join-path ed:*root* "Core/ED_CORE.lsp"))
+    (ed:core-init)
+    (if (findfile (ed:join-path ed:*root* "Core/ED_MENU_HELP.lsp"))
+      (progn
+        (setq ed:*menu-help-load-result*
+          (vl-catch-all-apply 'load (list (ed:join-path ed:*root* "Core/ED_MENU_HELP.lsp"))))
+        (if (vl-catch-all-error-p ed:*menu-help-load-result*)
+          (prompt (strcat "\n[ED Tools] 메뉴 도움말 로드 실패: "
+                          (vl-catch-all-error-message ed:*menu-help-load-result*)))))
+      (prompt "\n[ED Tools] 메뉴 도움말이 설치되지 않았습니다."))
+    (ed:boot:menu-pending))
+  (prompt "\n[ED Tools] 설치를 취소했거나 폴더가 올바르지 않습니다. APPLOAD를 다시 실행하세요."))
+(princ)
