@@ -1,0 +1,96 @@
+name: 오류 신고
+description: ED CAD TOOLS 공식 배포본의 실행 오류 및 호환성 문제를 신고합니다.
+title: "[오류] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이 신고는 공개됩니다. 개인정보, 실제 프로젝트 도면, 발주자 정보, 비공개 설계자료 및 인증 정보는 입력하거나 첨부하지 마세요.
+        보안 취약점은 [보안 정책](https://github.com/edcode-architect/ed-cad-tools/security/policy)을 확인하고 공개 Issue에 상세 내용을 올리지 마세요.
+        원본 도면이 아닌 사본 또는 재현용 시험 도면으로 확인하세요.
+  - type: dropdown
+    id: cad
+    attributes:
+      label: CAD 종류
+      options:
+        - AutoCAD
+        - AutoCAD LT
+        - ZWCAD (지원 준비 중)
+        - GstarCAD (지원 준비 중)
+        - BricsCAD (지원 준비 중)
+        - CADian (지원 준비 중)
+        - 기타
+    validations:
+      required: true
+  - type: input
+    id: cad_version
+    attributes:
+      label: CAD 버전 및 언어
+      placeholder: 예시 - AutoCAD LT 2027 한글판
+    validations:
+      required: true
+  - type: input
+    id: ed_version
+    attributes:
+      label: ED CAD TOOLS 버전
+      placeholder: 예시 - v0.1.5
+    validations:
+      required: true
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: 배포본 구분
+      options:
+        - 공식 배포본 (수정하지 않음)
+        - 사용자 수정본 또는 제3자 수정본
+        - 잘 모르겠음
+      description: 공식 기술지원은 공식 배포본을 중심으로 제공됩니다.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: 오류가 발생한 명령어 또는 기능
+      description: 설치 중 오류라면 설치라고 작성하세요.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 오류 현상
+      description: 실제로 발생한 현상과 오류 메시지를 작성하세요. 민감한 정보는 제거하세요.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 예상한 정상 동작
+    validations:
+      required: false
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 오류 재현 방법
+      description: 명령 실행부터 오류 발생까지 작업 순서와 필요한 조건을 작성하세요.
+      placeholder: |
+        1. 시험 도면을 엽니다.
+        2. 명령어를 실행합니다.
+        3. 오류가 발생합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 추가 정보 (선택)
+      description: Windows 버전, 다른 LISP와의 충돌 여부, 개인정보를 제거한 화면 캡처 등
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 제출 전 확인
+      options:
+        - label: 공개 게시물임을 이해하며 개인정보와 비공개 설계자료를 포함하지 않았습니다.
+          required: true
+        - label: 보안 취약점의 상세 내용을 공개 신고에 포함하지 않았습니다.
+          required: true
