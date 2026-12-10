@@ -3,7 +3,7 @@
 AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음입니다.
 **Free to Use · Source Available** — 무료로 쓰고, LISP 원본 소스를 보고 고칠 수 있습니다.
 
-- 판: **0.1.6** · 기능 143개 · 단축키 160개
+- 판: **0.1.6** · 기능 144개 · 단축키 161개
 - 운영: ED CODE · <https://www.edcode.kr>
 - 라이선스: ED CAD TOOLS License 1.0 — 전문 [LICENSE.txt](LICENSE.txt)
 
