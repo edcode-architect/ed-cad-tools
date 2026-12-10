@@ -3,13 +3,14 @@
 ;;;@분류      Layer
 ;;;@명령      ED_LRV
 ;;;@유형      B
-;;;@버전      0.3.6
-;;;@기준버전  0.3.5
+;;;@버전      0.3.10
+;;;@기준버전  0.3.9
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-11-18 '지금 모두 올림' — 자동 시험 통과, 화면은 쓰면서 확인)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 없음 — 로드 시험 LOAD 만)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.3.6 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.5 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.4 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.3 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.3.2 그룹이 0개인 분야에서 오류 수정 — 빈 목록 상자에 선택 번호를 넣지 않음 (오류 안내에 단계 이름 추가)
+;;;@변경      0.3.10 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.9 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.3.8 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.7 표준 선종류(HID·CEN·PHANTOM 등)가 도면에 없으면 선종류 파일(acadltiso.lin 등, BricsCAD iso.lin·default.lin)에서 불러옴, 그래도 없으면 HID → HIDDEN · CEN → CENTER 로 대신 쓰고 명령창에 알림 (2026-12-09)
+;;;           0.3.6 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.5 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.4 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.3 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.3.2 그룹이 0개인 분야에서 오류 수정 — 빈 목록 상자에 선택 번호를 넣지 않음 (오류 안내에 단계 이름 추가)
 ;;;           0.3.1 빈 분야(추가) 선택·추가 그룹 삭제 시 창이 닫히는 오류 수정 (acad_strlsort 대신 자체 정렬, 버튼 처리 오류는 창 안에 표시)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
@@ -44,12 +45,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -90,6 +96,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -100,22 +116,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -132,7 +153,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -157,6 +180,11 @@
 ;;; 표준 목록 정렬: std(지침 순서) / name(이름순) / color(색 번호순)
 (setq ed:LRV:*sorts* '("std" "name" "color"))
 (setq ed:LRV:*props* '("none" "keep" "bylayer" "byblock"))
+
+;;; 표준 선종류가 도면에 없을 때 불러올 선종류 파일 (Autodesk 파일 → BricsCAD 파일 순)
+(setq ed:LRV:*lin-files* (append '("acadltiso.lin" "acadlt.lin" "acadiso.lin" "acad.lin" "iso.lin" "default.lin") (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") '("gcadiso.lin" "gcad.lin"))))   ; GstarCAD 선종류 파일 (12-10, GstarCAD 만)
+;;; 도면에도 선종류 파일에도 없을 때 대신 쓸 선종류 (BricsCAD 선종류 파일에는 HID·CEN 이 없음)
+(setq ed:LRV:*lt-alt* '(("HID" "HIDDEN") ("CEN" "CENTER")))
 
 ;;; 기본 표준 레이어 — 전자설계도서 작성지침 2.3.4 레이어 목록 (11쪽 공통, 12쪽 건축·구조)
 ;;;   (이름 색번호 선종류 설명 분야)   0 레이어는 병합 대상이 아니므로 뺌
@@ -304,7 +332,7 @@
 )
 
 (defun ed:LRV:write-lines (f lines / h)
-  (if (setq h (open f "w" "utf8"))
+  (if (setq h (ed:c1:open f "w" "utf8"))
     (progn (foreach ln lines (write-line ln h)) (close h) T))
 )
 
@@ -740,23 +768,40 @@
   ok
 )
 
-;;; 표준 레이어 만들기(없을 때)와 표준 색·선종류 맞추기. 돌려주는 값: 선종류가 없어 못 맞춘 경우 그 이름
-(defun ed:LRV:prepare-std (layers g create / lay r)
+;;; 선종류 nm 을 도면에 있게 함: nm 을 도면 → 선종류 파일에서 찾고, 없으면 대신 쓸 이름(*lt-alt*)으로 같은 순서
+;;;   돌려주는 값: 쓸 선종류 이름 / nil (모두 못 찾음)
+(defun ed:LRV:ltype (nm / lts r)
+  (setq lts (vla-get-Linetypes (vla-get-ActiveDocument (vlax-get-acad-object))))
+  (foreach n (if (and (= (type nm) 'STR) (/= nm "")) (cons nm (cdr (assoc (strcase nm) ed:LRV:*lt-alt*))))
+    (if (null r)
+      (progn
+        (foreach f ed:LRV:*lin-files*
+          (if (and (not (tblsearch "LTYPE" n)) (findfile f))
+            (vl-catch-all-apply 'vla-Load (list lts n f))))
+        (if (tblsearch "LTYPE" n) (setq r n)))))
+  r
+)
+
+;;; 표준 레이어 만들기(없을 때)와 표준 색·선종류 맞추기
+;;;   돌려주는 값: nil (그대로 맞춤) / 선종류 이름 (못 찾아 못 맞춤) / ("HID" . "HIDDEN") (대신 쓴 선종류)
+(defun ed:LRV:prepare-std (layers g create / lay lt r)
   (if (and create (not (tblsearch "LAYER" (car g))))
     (ed:LRV:try 'vla-Add (list layers (car g))))
   (if (tblsearch "LAYER" (car g))
     (progn
       (setq lay (vla-item layers (car g)))
       (ed:LRV:set-color-idx lay (cadr g))
-      (if (tblsearch "LTYPE" (caddr g))
-        (progn (ed:LRV:try 'vla-put-Linetype (list lay (caddr g))) nil)
+      (if (setq lt (ed:LRV:ltype (caddr g)))
+        (progn
+          (ed:LRV:try 'vla-put-Linetype (list lay lt))
+          (if (/= (strcase lt) (strcase (caddr g))) (setq r (cons (strcase (caddr g)) lt))))
         (setq r (caddr g)))))
   r
 )
 
 ;;; 적용: 넣은 레이어의 객체를 표준 레이어로 옮기고 원래 레이어 삭제
 (defun ed:LRV:apply (S / doc layers mode asg grps tmap usel lps wasl tlocks moved fail
-                         nm o cnt lt-miss deleted delfail cur tgt r used aligned)
+                         nm o cnt lt-miss lt-sub deleted delfail cur tgt r used aligned)
   (setq doc (vla-get-ActiveDocument (vlax-get-acad-object))
         layers (vla-get-Layers doc)
         mode (ed:LRV:g S "props")
@@ -770,7 +815,9 @@
       (progn
         (setq aligned (1+ aligned))
         (if (setq r (ed:LRV:prepare-std layers g (member (strcase (car g)) used)))
-          (if (not (member r lt-miss)) (setq lt-miss (cons r lt-miss)))))))
+          (if (= (type r) 'STR)
+            (if (not (member r lt-miss)) (setq lt-miss (cons r lt-miss)))
+            (if (not (member (setq r (strcat (car r) " → " (cdr r))) lt-sub)) (setq lt-sub (cons r lt-sub))))))))
   ;; 2. 옮길 표: 원래 레이어(대문자) → 표준 레이어 실제 이름
   (foreach a asg
     (if (tblsearch "LAYER" (car a))
@@ -822,8 +869,10 @@
   (ed:c1:say (strcat "[ED_LRV] 도면의 표준 레이어 " (itoa aligned) "개를 표준 색·선종류로 맞췄습니다"))
   (if delfail
     (ed:c1:say (strcat "[ED_LRV] 삭제하지 못한 레이어: " (ed:LRV:join delfail) " (다른 곳에서 쓰이는 중 — 객체는 옮겨졌습니다)")))
+  (if lt-sub
+    (ed:c1:say (strcat "[ED_LRV] 도면과 선종류 파일에 없어 대신 쓴 선종류: " (ed:LRV:join (reverse lt-sub)))))
   (if lt-miss
-    (ed:c1:say (strcat "[ED_LRV] 도면에 없는 선종류: " (ed:LRV:join lt-miss)
+    (ed:c1:say (strcat "[ED_LRV] 도면과 선종류 파일에 없는 선종류: " (ed:LRV:join lt-miss)
                        " → 해당 표준 레이어의 선종류는 바꾸지 못했습니다. 선종류를 불러온 뒤 다시 실행하세요.")))
   (princ)
 )

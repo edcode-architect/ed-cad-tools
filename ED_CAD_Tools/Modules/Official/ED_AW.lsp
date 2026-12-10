@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_AW
 ;;;@유형      B
-;;;@버전      0.2.8
-;;;@기준버전  0.2.7
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-11-16)
+;;;@버전      0.2.13
+;;;@기준버전  0.2.12
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-12-06)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.2.8 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.7 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.6 [선 골라 그리기]에서 끝점이 맞닿은 선·열린 폴리선을 하나의 길로 이어 그림 - 전에는 선마다 따로 그려 선 방향에 따라 단열재가 실내 쪽에 생기고 모서리가 이어지지 않았음. 이은 길은 둘러싼 쪽이 실내(기준선 왼쪽 면 = 실내 면), 바깥은 자동, 한 점에 끝이 셋 이상이면 끊음 (관리자 2026-11-16) / 0.2.5 대화창의 'BATTING 축척 기준' 칸을 없앰 - BATTING 크기는 단열 두께·LTSCALE 로 자동(공통 값 0.05 그대로), 안내 한 줄로 (AI 0.2.5 와 함께, 관리자 2026-11-16) / 0.2.4 대화창에서 외벽 단열재 모양(곡선/BATTING)·BATTING 축척 기준을 선택 (AF·AI 와 같은 공통 설정 ED_WALL ins·bs), 칸 값이 잘못이면 창을 닫지 않고 안내 (관리자 2026-11-16, 0.2.3 화면 확인 뒤) / 0.2.3 외벽을 종류 구성대로 모두 그림 - 단열재(INS, 곡선/BATTING 공통 설정, 모서리는 AI 규칙)·단열 경계(ISL)·마감 안쪽 선(T−마감, 종류 레이어) 추가 (전에는 구조 양면과 최외부 선만 그려 단열·마감 두께가 보이지 않았음) · 내부 마감선(FIN) 옵션과 두께 칸 (외벽 실내 쪽 · 내벽 양쪽, 기본 끔·25) · '외벽 끝에서 최외부 마감선 닫기' → '벽 끝단 닫기': 구조벽 끝막음도 함께 닫고 열며 내벽에도 씀 (관리자 2026-11-16) / 0.2.2 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.2.1 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.2.0 대화창(B형)으로 바꿈 — 외벽/내벽 구분, 종류 목록 추가·수정·삭제, 내벽 종류(칸막이 포함), 중심선 기본 끔 (결정 31·42·45·46)
+;;;@변경      0.2.13 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.12 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SC 축척 설정 다시 쓰기(scl-set) / 0.2.11 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.10 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) · 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.2.9 외벽 종류에 구조 종류·구조 두께 칸 - 외벽 구조벽을 200 고정이 아니라 종류마다 지정(기본 콘크리트 200), 종류 목록 줄에 '콘크리트 200' 표시, 입력 칸을 두 줄로 놓아 대화창 가로를 줄임 (관리자 화면 검토 2026-12-06). 구조벽 레이어는 COL 그대로. 옛 종류 기록은 콘크리트 200 으로 읽음 (공통 벽 정의 WL 7칸 기록, AI·AF 와 함께, 관리자 2026-12-06) / 0.2.8 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.7 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.6 [선 골라 그리기]에서 끝점이 맞닿은 선·열린 폴리선을 하나의 길로 이어 그림 - 전에는 선마다 따로 그려 선 방향에 따라 단열재가 실내 쪽에 생기고 모서리가 이어지지 않았음. 이은 길은 둘러싼 쪽이 실내(기준선 왼쪽 면 = 실내 면), 바깥은 자동, 한 점에 끝이 셋 이상이면 끊음 (관리자 2026-11-16) / 0.2.5 대화창의 'BATTING 축척 기준' 칸을 없앰 - BATTING 크기는 단열 두께·LTSCALE 로 자동(공통 값 0.05 그대로), 안내 한 줄로 (AI 0.2.5 와 함께, 관리자 2026-11-16) / 0.2.4 대화창에서 외벽 단열재 모양(곡선/BATTING)·BATTING 축척 기준을 선택 (AF·AI 와 같은 공통 설정 ED_WALL ins·bs), 칸 값이 잘못이면 창을 닫지 않고 안내 (관리자 2026-11-16, 0.2.3 화면 확인 뒤) / 0.2.3 외벽을 종류 구성대로 모두 그림 - 단열재(INS, 곡선/BATTING 공통 설정, 모서리는 AI 규칙)·단열 경계(ISL)·마감 안쪽 선(T−마감, 종류 레이어) 추가 (전에는 구조 양면과 최외부 선만 그려 단열·마감 두께가 보이지 않았음) · 내부 마감선(FIN) 옵션과 두께 칸 (외벽 실내 쪽 · 내벽 양쪽, 기본 끔·25) · '외벽 끝에서 최외부 마감선 닫기' → '벽 끝단 닫기': 구조벽 끝막음도 함께 닫고 열며 내벽에도 씀 (관리자 2026-11-16) / 0.2.2 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.2.1 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.2.0 대화창(B형)으로 바꿈 — 외벽/내벽 구분, 종류 목록 추가·수정·삭제, 내벽 종류(칸막이 포함), 중심선 기본 끔 (결정 31·42·45·46)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -18,7 +18,7 @@
 ;;;          → 다음 시작점 또는 [설정(S) = 대화창 다시 / 선 고르기(L)] → Enter = 끝
 ;;;          [선 골라 그리기] = 고른 선·폴리선(직선만)을 기준선으로 같은 벽 (원본은 그대로)
 ;;;          끝점이 맞닿은 여러 선은 한 벽으로 이어 그림 (모서리 맞춤, 바깥 = 둘러싼 반대쪽 자동, 0.2.6)
-;;; 외벽   : 구조 양면(COL 200) + 콘크리트 바깥면에서 INS(단열재)·ISL(단열 i) · 마감 안쪽 선(T−마감, 종류 레이어) · 최외부 마감선(T, 종류 레이어)
+;;; 외벽   : 구조 양면(COL, 외벽 종류의 구조 두께 — 기본 콘크리트 200) + 구조벽 바깥면에서 INS(단열재)·ISL(단열 i) · 마감 안쪽 선(T−마감, 종류 레이어) · 최외부 마감선(T, 종류 레이어)
 ;;;          창 옆 마감 감기·창대선은 AF
 ;;; 내벽   : 종류(이름·두께·레이어)의 두 면 (+ 끝막음). 기본 종류 RC 200(COL) · 칸막이 100(WAL)
 ;;; 단열재 : 곡선 폴리선(기본) / BATTING 선종류 — 대화창에서 선택 (AF·AI 공통 설정). BATTING 크기는 단열 두께·LTSCALE 로 자동
@@ -51,12 +51,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -97,6 +102,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -107,22 +122,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -139,7 +159,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -169,7 +191,7 @@
 (defun ed:AW:3 (p) (list (float (car p)) (float (cadr p)) (if (caddr p) (float (caddr p)) 0.0)))
 (defun ed:AW:wcs (p) (if p (trans p 1 0)))
 ;;; CAD 명령 실행 → T / nil (command-s 를 vl-catch-all-apply 로 감쌈)
-(defun ed:AW:cmd (args) (not (vl-catch-all-error-p (vl-catch-all-apply 'command-s args))))
+(defun ed:AW:cmd (args) (not (vl-catch-all-error-p (vl-catch-all-apply 'ed:c1:cmd-s (list args)))))
 (defun ed:AW:ss (lst / s)
   (setq s (ssadd))
   (foreach x lst (if (and x (entget x)) (ssadd x s)))
@@ -204,14 +226,18 @@
 ;;; ---------- 도면 축척 (ED_QE.txt 의 scl) ----------
 (defun ed:AW:scl () (ed:AW:num (ed:c1:cfg-load "ED_QE" ed:AW:*scl-def*) "scl" 100.0))
 ;;; 축척만 바꿔 저장 — ED_QE.txt 의 다른 값(단위·소수 등)은 그대로 둠
-(defun ed:AW:scl-set (v / f h ln pos al)
+(defun ed:AW:scl-set (v / f h ln pos al ls)
   (setq f (ed:c1:cfg-file "ED_QE"))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일은 인코딩 없이 다시 읽음 (ed:c1:cfg-load 와 같음, 2026-12-10)
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
-          (setq al (cons (cons (substr ln 1 pos) (substr ln (+ pos 2))) al))))
-      (close h)))
+          (setq al (cons (cons (substr ln 1 pos) (substr ln (+ pos 2))) al))))))
   (ed:c1:cfg-save "ED_QE" (ed:c1:cfg-set (reverse al) "scl" (ed:AW:str v)))
 )
 
@@ -249,12 +275,14 @@
 
 ;;; ---------- [공통 벽 정의 WL] ED_AW·AI·AF 같은 코드 (고칠 때 함께) ----------
 ;;; 근거: 관리자 기록 ED_그룹6_건축그리기_진행현황.md 4-1 (결정 2·6·9·20)
-;;;  · 구조 두께 200(COL)·실내 마감 25(FIN)은 고정 (결정 2)
-;;;  · 외벽 종류(이름·전체 두께 T·단열 두께 i·최외부 마감 두께 f·외부 마감 레이어)를 여러 개 저장, 지금 쓰는 종류 하나
+;;;  · 실내 마감 25(FIN)은 고정 (결정 2). 구조벽 레이어는 COL
+;;;  · 외벽 종류(이름·전체 두께 T·단열 두께 i·최외부 마감 두께 f·외부 마감 레이어·구조 종류·구조 두께)를 여러 개 저장, 지금 쓰는 종류 하나
+;;;      구조 종류·두께 (2026-12-06): 이름은 글자(기본 콘크리트), 두께 기본 200. 옛 기록(5칸)은 콘크리트 200
+;;;      저장할 때 콘크리트 200 이면 옛 5칸 그대로 (구조 칸을 모르는 옛 판도 읽게), 다르면 7칸
 ;;;      콘크리트 바깥면 0 → INS ~ i: ISL → 공간 g = T−i−f → (f>0) T−f: 마감 안쪽 WAL → T: 최외부 마감선
 ;;;  · 단열 표현: 곡선 폴리선(기본, ISL.dxf 모양 — 묶음 5 검토 결정 8) / BATTING 선종류 (결정 9) + BATTING 축척 기준 설정
 ;;;  설정 파일 ED_WALL.txt (AW·AI·AF 가 함께 씀, 모두 기억함)
-;;;    types = 이름,T,i,f,레이어;이름,T,i,f,레이어…   cur = 지금 쓰는 종류 이름
+;;;    types = 이름,T,i,f,레이어[,구조종류,구조두께];…   cur = 지금 쓰는 종류 이름
 ;;;    itypes = 내벽 종류 이름,두께,레이어;…   icur = 지금 쓰는 내벽 종류 이름 (ED_AW 0.2.0, 결정 45)
 ;;;      비어 있으면 기본 RC 200(COL) · 칸막이(WAL, 두께 = part)
 ;;;    part = 칸막이 두께 (마감선 명령 AF 가 칸막이를 알아보는 값) · ins = c 곡선 / b BATTING
@@ -263,6 +291,8 @@
 (setq ed:AW:*wall-def* '(("types" . "기본,150,125,0,WAL") ("cur" . "기본") ("part" . "100") ("ins" . "c") ("bs" . "0.05") ("itypes" . "") ("icur" . "")))
 ;;; 고정값 (결정 2·6·16)
 (setq ed:AW:*st* 200.0)
+;;; 외벽 구조 종류 기본 이름 (구조 두께 기본은 *st*)
+(setq ed:AW:*sk* "콘크리트")
 (setq ed:AW:*fin* 25.0)
 ;;; 레이어 이름과 새로 만들 때의 색 (있으면 색을 건드리지 않음). WAL·FIN·CEN 은 색을 정하지 않음 → 7
 (setq ed:AW:*lays* '(("COL" . 2) ("WAL" . 7) ("CEN" . 7) ("INS" . 6) ("ISL" . 6) ("FIN" . 7)))
@@ -283,24 +313,42 @@
 (defun ed:AW:wsave (w) (ed:c1:cfg-save "ED_WALL" w) w)
 ;;; 숫자 문자열 → 0 이상 숫자 / nil
 (defun ed:AW:n0 (s / v) (setq v (if s (distof s 2))) (if (and v (>= v 0)) v))
-;;; 외벽 종류 목록 → ((이름 T i f 레이어) …), 잘못된 기록은 뺌
-(defun ed:AW:types (w / out rec fs)
+;;; 외벽 종류 목록 → ((이름 T i f 레이어 구조종류 구조두께) …), 잘못된 기록은 뺌
+;;;  5칸(옛 기록) = 구조 콘크리트 200 / 7칸 = 구조 종류(빈칸이면 콘크리트)·구조 두께(0 보다 큰 숫자, 아니면 기록을 뺌)
+(defun ed:AW:types (w / out rec fs sk ss)
   (foreach rec (ed:AW:split (ed:c1:cfg-get w "types") ";")
-    (setq fs (ed:AW:split rec ","))
-    (if (and (= (length fs) 5) (/= (car fs) "")
+    (setq fs (ed:AW:split rec ",")
+          sk (if (= (length fs) 7) (vl-string-trim " " (nth 5 fs)) "")
+          ss (if (= (length fs) 7) (ed:AW:n0 (nth 6 fs)) ed:AW:*st*))
+    (if (and (member (length fs) '(5 7)) (/= (car fs) "") ss (> ss 0)
              (ed:AW:type-ok (ed:AW:n0 (nth 1 fs)) (ed:AW:n0 (nth 2 fs)) (ed:AW:n0 (nth 3 fs))))
       (setq out (cons (list (car fs) (ed:AW:n0 (nth 1 fs)) (ed:AW:n0 (nth 2 fs)) (ed:AW:n0 (nth 3 fs))
-                            (if (= (nth 4 fs) "") "WAL" (nth 4 fs)))
+                            (if (= (nth 4 fs) "") "WAL" (nth 4 fs))
+                            (if (= sk "") ed:AW:*sk* sk) (float ss))
                       out))))
-  (if out (reverse out) (list (list "기본" 150.0 125.0 0.0 "WAL")))
+  (if out (reverse out) (list (list "기본" 150.0 125.0 0.0 "WAL" ed:AW:*sk* ed:AW:*st*)))
 )
 ;;; 외벽 구성 검사 (결정 20): T > 0, 단열 + 마감 ≤ T → 공간 g = T − i − f ≥ 0
 (defun ed:AW:type-ok (tt ii ff) (and tt ii ff (> tt 0) (<= (+ ii ff) (+ tt 1e-9))))
+;;;  구조가 기본(콘크리트 200)이면 옛 5칸, 아니면 7칸
 (defun ed:AW:types-str (lst)
   (ed:AW:join (mapcar '(lambda (x) (strcat (car x) "," (ed:AW:str (cadr x)) "," (ed:AW:str (caddr x)) ","
-                                          (ed:AW:str (cadddr x)) "," (nth 4 x)))
+                                          (ed:AW:str (cadddr x)) "," (nth 4 x)
+                                          (if (and (or (null (nth 5 x)) (= (nth 5 x) ed:AW:*sk*))
+                                                   (or (null (nth 6 x)) (equal (nth 6 x) ed:AW:*st* 1e-9)))
+                                            ""
+                                            (strcat "," (ed:AW:tsk x) "," (ed:AW:str (ed:AW:tss x))))))
                      lst)
              ";")
+)
+;;; 외벽 종류의 구조 종류 이름·구조 두께 (5칸 목록이면 기본)
+(defun ed:AW:tsk (ty) (cond ((nth 5 ty)) (T ed:AW:*sk*)))
+(defun ed:AW:tss (ty) (cond ((nth 6 ty)) (T ed:AW:*st*)))
+;;; 외벽 구조 두께 목록 (같은 값 한 번, 기본 200 늘 포함) — AF 가 콘크리트 띠·끝막음을 알아보는 두께
+(defun ed:AW:sts (w / out)
+  (foreach x (cons ed:AW:*st* (mapcar 'ed:AW:tss (ed:AW:types w)))
+    (if (not (vl-some '(lambda (y) (equal x y 1e-6)) out)) (setq out (cons x out))))
+  (reverse out)
 )
 ;;; 지금 쓰는 종류 (없으면 첫째)
 (defun ed:AW:cur (w / lst)
@@ -308,7 +356,8 @@
   (cond ((assoc (ed:c1:cfg-get w "cur") lst)) (T (car lst)))
 )
 (defun ed:AW:type-s (ty)
-  (strcat (car ty) " T" (ed:AW:str (cadr ty)) " 단열" (ed:AW:str (caddr ty)) " 마감" (ed:AW:str (cadddr ty)))
+  (strcat (car ty) " " (ed:AW:tsk ty) " " (ed:AW:str (ed:AW:tss ty))
+          " T" (ed:AW:str (cadr ty)) " 단열" (ed:AW:str (caddr ty)) " 마감" (ed:AW:str (cadddr ty)))
 )
 ;;; 내벽 종류 목록 → ((이름 두께 레이어) …), 잘못된 기록은 뺌. 하나도 없으면 기본 2종 (결정 45)
 (defun ed:AW:itypes (w / out rec fs th)
@@ -436,7 +485,8 @@
 (defun ed:AW:batt-load (/ f)
   (if (not (tblsearch "LTYPE" "BATTING"))
     (progn
-      (setq f (cond ((findfile "acadltiso.lin")) ((findfile "acadiso.lin")) ((findfile "acadlt.lin")) ((findfile "acad.lin"))))
+      (setq f (cond ((findfile "acadltiso.lin")) ((findfile "acadiso.lin")) ((findfile "acadlt.lin")) ((findfile "acad.lin")) ((findfile "iso.lin")) ((findfile "default.lin"))
+                    ((and (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (findfile "gcadiso.lin")))))   ; GstarCAD 선종류 파일 (12-10, GstarCAD 만)
       (if f (vl-catch-all-apply 'vla-Load (list (vla-get-Linetypes (ed:AW:doc)) "BATTING" f)))))
   (if (tblsearch "LTYPE" "BATTING") T)
 )
@@ -531,7 +581,7 @@
 ;;;  · 명령을 치면 대화창이 먼저 뜸 (결정 46). 창에서 구분·기준선·바깥·종류를 고르고
 ;;;      [점 찍어 그리기] → 명령창에서 점 / [선 골라 그리기] → 선·폴리선 선택
 ;;;  · 벽 구분 = 외벽 / 내벽 두 가지 (결정 45). 옛 '칸막이'는 내벽 종류의 하나
-;;;      외벽 = 구조 양면(COL, 200) + INS·ISL(단열) + 마감 안쪽 선(T−f) + 최외부 마감선(외벽 종류의 레이어, 콘크리트 바깥면에서 T) (0.2.3)
+;;;      외벽 = 구조 양면(COL, 외벽 종류의 구조 두께 — 기본 200, 0.2.9) + INS·ISL(단열) + 마감 안쪽 선(T−f) + 최외부 마감선(외벽 종류의 레이어, 콘크리트 바깥면에서 T) (0.2.3)
 ;;;      내벽 = 내벽 종류(이름·두께·레이어)의 두 면 + 끝막음 — 기본 RC 200(COL) · 칸막이 100(WAL)
 ;;;  · 중심선(CEN)은 기본으로 그리지 않음, 대화창에서 켬 (결정 31)
 ;;;  · 기준선: 중심 / 왼쪽 면 / 오른쪽 면 (진행 방향 기준)
@@ -597,7 +647,8 @@
 (defun ed:AW:titems (w kd)
   (if (= kd "i")
     (mapcar '(lambda (x) (strcat (car x) "\t두께 " (ed:AW:str (cadr x)) "\t" (caddr x))) (ed:AW:itypes w))
-    (mapcar '(lambda (x) (strcat (car x) "\tT " (ed:AW:str (cadr x)) "\t단열 " (ed:AW:str (caddr x))
+    (mapcar '(lambda (x) (strcat (car x) "\t" (ed:AW:tsk x) " " (ed:AW:str (ed:AW:tss x))
+                                 "\tT " (ed:AW:str (cadr x)) "\t단열 " (ed:AW:str (caddr x))
                                  "\t마감 " (ed:AW:str (cadddr x)) "\t공간 " (ed:AW:str (- (cadr x) (caddr x) (cadddr x)))
                                  "\t" (nth 4 x)))
             (ed:AW:types w)))
@@ -610,12 +661,17 @@
 )
 ;;; 빈 칸 = 0 (단열·마감), 아니면 0 이상 숫자 / nil
 (defun ed:AW:n0e (s) (if (= (vl-string-trim " " s) "") 0.0 (ed:AW:n0 (vl-string-trim " " s))))
-;;; 입력 칸 (이름 T 단열 마감 레이어 — 문자열) → 종류 한 개 / 안내 문자열
-;;;  외벽 = (이름 T 단열 마감 레이어), 내벽 = (이름 두께 레이어). 레이어 빈 칸 = 외벽 WAL / 내벽 COL
-(defun ed:AW:trec (kd rec / nm tt ii ff ly)
+;;; 입력 칸 (이름 T 단열 마감 레이어 [구조종류 구조두께] — 문자열) → 종류 한 개 / 안내 문자열
+;;;  외벽 = (이름 T 단열 마감 레이어 구조종류 구조두께), 내벽 = (이름 두께 레이어). 레이어 빈 칸 = 외벽 WAL / 내벽 COL
+;;;  구조 칸 (2026-12-06): 빈 칸(또는 칸 없음) = 콘크리트 · 200
+(defun ed:AW:trec (kd rec / nm tt ii ff ly sk ss)
   (setq nm (vl-string-trim " " (nth 0 rec)) tt (ed:AW:n0 (vl-string-trim " " (nth 1 rec)))
-        ii (ed:AW:n0e (nth 2 rec)) ff (ed:AW:n0e (nth 3 rec)) ly (vl-string-trim " " (nth 4 rec)))
+        ii (ed:AW:n0e (nth 2 rec)) ff (ed:AW:n0e (nth 3 rec)) ly (vl-string-trim " " (nth 4 rec))
+        sk (vl-string-trim " " (cond ((nth 5 rec)) (T "")))
+        ss (vl-string-trim " " (cond ((nth 6 rec)) (T ""))))
   (if (= ly "") (setq ly (if (= kd "i") ed:AW:*col* "WAL")))
+  (if (= sk "") (setq sk ed:AW:*sk*))
+  (setq ss (if (= ss "") ed:AW:*st* (ed:AW:n0 ss)))
   (cond
     ((= nm "") "이름을 적으세요.")
     ((or (vl-string-search "," nm) (vl-string-search ";" nm)) "이름에 쉼표(,)·쌍반점(;)은 쓸 수 없습니다.")
@@ -624,7 +680,9 @@
     ((and (= kd "x") (not (ed:AW:type-ok tt ii ff))) "단열 + 마감이 전체 두께 T 보다 큽니다 (공간이 0 미만).")
     ((or (vl-string-search "," ly) (vl-string-search ";" ly) (not (snvalid ly))) "레이어 이름으로 쓸 수 없는 글자가 있습니다.")
     ((= kd "i") (list nm tt ly))
-    (T (list nm tt ii ff ly)))
+    ((or (vl-string-search "," sk) (vl-string-search ";" sk)) "구조 종류에 쉼표(,)·쌍반점(;)은 쓸 수 없습니다.")
+    ((not (and ss (> ss 0))) "구조 두께는 0보다 큰 숫자로 적으세요 (빈 칸 = 200).")
+    (T (list nm tt ii ff ly sk (float ss))))
 )
 ;;; 종류 목록 고치기 → (성공 여부 새-w 안내)
 ;;;  op "C" 고르기 / "A" 추가 / "M" 고친 값으로 바꾸기 / "D" 지우기, idx = 목록에서 고른 번호, rec = 입력 칸
@@ -660,7 +718,7 @@
       (setq tt (ed:AW:n0 (vl-string-trim " " (nth 1 rec))) ii (ed:AW:n0e (nth 2 rec)) ff (ed:AW:n0e (nth 3 rec)))
       (if (and tt ii ff)
         (strcat "공간 = T − 단열 − 마감 = " (ed:AW:str (- tt ii ff)) (if (< (- tt ii ff) -1e-9) "  ← 0 미만, 저장 안 됨" ""))
-        "외벽: T = 콘크리트 바깥면 → 최외부 마감선, 그 안에 단열·마감 (빈 칸 = 0)")))
+        "외벽: T = 구조벽 바깥면 → 최외부 마감선, 그 안에 단열·마감 (빈 칸 = 0)")))
 )
 
 ;;; ---------- 대화창 ----------
@@ -681,26 +739,28 @@
     "    }"
     "  }"
     "  : boxed_radio_row {"
-    "    key = \"side\"; label = \"외벽 바깥 쪽 (열린 벽만 — 닫힌 벽은 자동으로 둘러싼 바깥)\";"
+    "    key = \"side\"; label = \"외벽 바깥 쪽 (열린 벽만 - 닫힌 벽은 자동으로 둘러싼 바깥)\";"
     "    : radio_button { key = \"sl\"; label = \"진행 방향 왼쪽\"; }"
     "    : radio_button { key = \"sr\"; label = \"진행 방향 오른쪽\"; }"
     "  }"
     "  : boxed_column {"
-    "    label = \"종류 목록 — 선택한 종류로 그립니다\";"
-    "    : list_box { key = \"lst\"; height = 7; width = 72; tabs = \"14 24 34 44 54\"; }"
+    "    label = \"종류 목록 - 선택한 종류로 그립니다\";"
+    "    : list_box { key = \"lst\"; height = 7; width = 66; tabs = \"13 26 33 42 50 59\"; }"
     "    : row {"
-    "      : edit_box { key = \"nm\"; label = \"이름\"; edit_width = 12; }"
-    "      : edit_box { key = \"tt\"; label = \"두께 T\"; edit_width = 6; }"
-    "      : edit_box { key = \"ii\"; label = \"단열\"; edit_width = 6; }"
-    "      : edit_box { key = \"ff\"; label = \"마감\"; edit_width = 6; }"
-    "      : edit_box { key = \"ly\"; label = \"레이어\"; edit_width = 8; }"
+    "      : edit_box { key = \"nm\"; label = \"이름\"; edit_width = 10; }"
+    "      : edit_box { key = \"sk\"; label = \"구조 종류\"; edit_width = 8; }"
+    "      : edit_box { key = \"ss\"; label = \"구조 두께\"; edit_width = 5; }"
+    "      : edit_box { key = \"ly\"; label = \"레이어\"; edit_width = 7; }"
     "    }"
     "    : row {"
-    "      : text { key = \"hint\"; width = 46; }"
+    "      : edit_box { key = \"tt\"; label = \"두께 T\"; edit_width = 5; }"
+    "      : edit_box { key = \"ii\"; label = \"단열\"; edit_width = 5; }"
+    "      : edit_box { key = \"ff\"; label = \"마감\"; edit_width = 5; }"
     "      : button { key = \"add\"; label = \"추가\"; width = 8; fixed_width = true; }"
     "      : button { key = \"mod\"; label = \"수정\"; width = 8; fixed_width = true; }"
     "      : button { key = \"del\"; label = \"삭제\"; width = 8; fixed_width = true; }"
     "    }"
+    "    : text { key = \"hint\"; width = 62; }"
     "  }"
     "  : row {"
     "    : toggle { key = \"cen\"; label = \"중심선(CEN) 그리기\"; }"
@@ -718,7 +778,7 @@
     "    : toggle { key = \"fin\"; label = \"내부 마감선(FIN) 그리기 (외벽 실내 쪽 · 내벽 양쪽)\"; }"
     "    : edit_box { key = \"fint\"; label = \"내부 마감 두께\"; edit_width = 6; }"
     "  }"
-    "  : text { key = \"msg\"; width = 72; }"
+    "  : text { key = \"msg\"; width = 66; }"
     "  : text { label = \"[취소]: 대화창에서 바꾼 내용(종류 목록 포함)을 저장하지 않습니다.\"; }"
     "  : row {"
     "    : button { key = \"pts\"; label = \"점 찍어 그리기\"; }"
@@ -743,7 +803,7 @@
   (if (setq v (ed:AW:n0p (get_tile "fint"))) (setq cfg (ed:c1:cfg-set cfg "fint" (ed:AW:str v))))
   cfg
 )
-(defun ed:AW:dlg-rec () (mapcar 'get_tile '("nm" "tt" "ii" "ff" "ly")))
+(defun ed:AW:dlg-rec () (mapcar 'get_tile '("nm" "tt" "ii" "ff" "ly" "sk" "ss")))
 ;;; 단열재 모양 칸(sty "sc"/"sb") → (새 w nil). 0.2.5 부터 BATTING 축척 기준 칸 없음 (크기는 두께·LTSCALE 로 자동, 공통 bs 그대로)
 (defun ed:AW:wvals (w sty)
   (list (ed:c1:cfg-set w "ins" (if (= sty "sb") "b" "c")) nil)
@@ -755,6 +815,8 @@
   (set_tile "ii" (if (= kd "i") "" (ed:AW:str (caddr it))))
   (set_tile "ff" (if (= kd "i") "" (ed:AW:str (cadddr it))))
   (set_tile "ly" (if (= kd "i") (caddr it) (nth 4 it)))
+  (set_tile "sk" (if (= kd "i") "" (ed:AW:tsk it)))
+  (set_tile "ss" (if (= kd "i") "" (ed:AW:str (ed:AW:tss it))))
 )
 ;;; 창 다시 그리기 (타일 값만 바꿈). fill = T 이면 입력 칸을 고른 종류 값으로 채움
 (defun ed:AW:render (S fill / cfg w kd idx)
@@ -773,8 +835,8 @@
   (mode_tile "sb" (if (= kd "i") 1 0))
   (ed:AW:set-list "lst" (ed:AW:titems w kd) (itoa idx))
   (if fill (ed:AW:fill kd (nth idx (ed:AW:tlist w kd))))
-  ;; 내벽에서는 바깥·단열·마감을 쓰지 않음 (벽 끝단 닫기·내부 마감선은 내벽도 씀)
-  (foreach k '("sl" "sr" "ii" "ff") (mode_tile k (if (= kd "i") 1 0)))
+  ;; 내벽에서는 바깥·단열·마감·구조 칸을 쓰지 않음 (내벽은 두께 칸이 곧 벽 두께, 벽 끝단 닫기·내부 마감선은 내벽도 씀)
+  (foreach k '("sl" "sr" "ii" "ff" "sk" "ss") (mode_tile k (if (= kd "i") 1 0)))
   (set_tile "hint" (ed:AW:hint kd (ed:AW:dlg-rec)))
   (set_tile "msg" (ed:AW:g S "msg"))
   S
@@ -890,9 +952,9 @@
     pts
     (progn
       (setq k (ed:c1:cfg-get cfg "kind")
-            ;; 내벽은 고른 내벽 종류의 두께·레이어, 외벽은 구조 200·COL
+            ;; 내벽은 고른 내벽 종류의 두께·레이어, 외벽은 외벽 종류의 구조 두께(기본 200)·COL (2026-12-06)
             ity (if (= k "i") (ed:AW:icur w))
-            wd (if ity (cadr ity) ed:AW:*st*)
+            wd (if ity (cadr ity) (ed:AW:tss (ed:AW:cur w)))
             ;; 왼쪽 면까지 거리 (기준선이 중심 → 두께/2, 왼쪽 면 → 0, 오른쪽 면 → 두께)
             a (cdr (assoc (ed:c1:cfg-get cfg "just") (list (cons "c" (/ wd 2.0)) (cons "l" 0.0) (cons "r" wd))))
             ;; 바깥 방향: 닫힌 벽은 둘러싼 바깥 (시계 반대로 돌면 오른쪽), 열린 벽은 설정

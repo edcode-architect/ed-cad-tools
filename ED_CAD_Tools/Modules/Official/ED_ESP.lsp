@@ -3,19 +3,19 @@
 ;;;@분류      Sheet
 ;;;@명령      ED_ESP
 ;;;@유형      B
-;;;@버전      0.3.3
-;;;@기준버전  0.3.2
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-04)
+;;;@버전      0.3.9
+;;;@기준버전  0.3.8
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-07)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.3.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) · @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-04) / 0.3.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.1 머리말만 - 사용설명서에 나오는 설명 문장 다듬음 ('파일' 두 줄을 한 칸으로, 판 번호 메모 뺌, 문장 끝맺음. 동작 같음) / 0.3.0 PDF 병합 (관리자 2026-11-30): 파일 칸 [PDF 한 파일로 병합] (PDF 장치·파일로 저장일 때, 기본 끔, 기억함) + '병합 파일 위치' 칸·[찾기...] (빈 칸 = 출력 폴더의 도면이름_병합.pdf, 칸 아래 줄에 실제로 저장될 곳, 같은 이름은 '같은 이름' 설정대로, 개별 PDF 폴더 칸 이름은 '출력 폴더'). 출력 폴더 [찾기...] 저장 창에 이름 '이 폴더 선택' 을 미리 넣어 폴더로 들어가 [저장] 만 누르면 됨 (전에는 아무 글자나 써야 했음) — 개별로 모두 출력한 뒤 출력 순서대로 한 파일로 합치고, 성공하면 개별 PDF 를 지움 (실패면 개별 PDF 그대로 + 까닭). 도면 목록은 모든 도면을 목록 순서로 한 파일에. 병합은 이 파일 안에 든 보조 PowerShell 을 %LOCALAPPDATA%\ED_CAD_Tools 에 써서 창 없이 부름 / 0.2.3 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-11-26 직전 저장본 ED_SHEET_prev.txt 생김, 동작 같음) / 0.2.2 (SR 과 같은 블록) SH 0.2.2 (도곽 공통, 관리자 2026-11-26 '도곽 등록이 계속 사라짐 - 판이 바뀌어도 언제나 기존 설정을 읽도록'): ED_SHEET 저장할 때 바로 앞 내용을 ED_SHEET_prev.txt 로 남기고 ED_SHEET.txt 가 없으면 되살림, 이 판이 모르는 키·칸 조각·| 뒷자리·읽지 못한 등록 줄도 지우지 않고 그대로 다시 씀 (저장 자리·줄 모양 그대로) / 0.2.1 @상태 CAD 실행 검증 (동작 같음, 관리자 2026-11-24) / 0.2.0 기능 ID·명령 ED_GSP → ED_ESP, 설정 파일 ED_GSP.txt → ED_ESP.txt (없으면 옛 ED_GSP.txt 를 이어 읽음), 여러 도면 기록 ED_ESP_batch·rows·used. 파일 이름 '공백 제거' 옵션 — 켜면 이름 틀로 만든 파일 이름에서 빈칸을 모두 지움 (기본 끔, 기억함) (관리자 2026-11-18) / 0.1.20 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인, 확인표 1 도곽·출력 2026-11-13, 동작 같음) / 0.1.19 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.18 지난번 출력 장치 기억 - [플롯] 때 플로터·용지·플롯 스타일·파일로 저장을 기억하고 다음 실행의 처음 값으로 씀 (그 플로터가 없으면 지금 공간 설정, 용지·스타일이 없으면 그 장치의 처음 값) (관리자 2026-11-08) / 0.1.17 도곽 공통 SH (검증 GSP-3): 배치 이름의 . # [ ] @ 를 글자 그대로 비교, (검증 GSP-4) 덮어쓰기 출력이 실패하면 있던 PDF 를 그대로 둠, 주석의 개인 리습 이름 → 일반 표현 (검증 1단계 Q2·Q3) / 0.1.16 여러 도면 PB (검증 GSP-1): 열리지 않는 목록 도면(손상 등)을 스크립트에 넣지 않음, 스크립트가 다른 도면에서 이어지면 처리하지 않음 (ED_SDW 0.3.2 와 공통 블록) / 0.1.15 여러 도면 PB: 결과 파일을 만드는 까닭에서 모듈이 정한 조용한 알림(*bquiet*)을 뺌 - ED_GSP 는 다른 탭 안내만이라 동작 같음 (ED_SDW 0.3.1 과 공통 블록, 관리자 결정 J2·J4 2026-11-06)
+;;;@변경      0.3.9 용지 크기 - GstarCAD 는 용지 정식 이름(User76 등)에 크기가 없어 도곽에 맞는 용지를 찾지 못했음 → GstarCAD 일 때만 지역 이름에서 크기를 읽음 · 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.8 ZWCAD 플로터(.pc5, DWG to PDF.pc5 등)를 고르면 '파일로 저장' 이 저절로 켜지게 함 - 전에는 .pc3 만 파일 플로터로 봄 (LT 에는 .pc5 가 없어 동작 같음, 대안 CAD 2026-12-10) / 0.3.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SH 도곽 설정 덧붙은 키 읽기(sh-extra) / 0.3.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.5 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-07 [파일 선택]·[파일 목록...], 동작 같음) / 0.3.4 대화창 글자만 바꿈 - 대상 도면 [도면 목록] → [파일 선택], 오른쪽 버튼 [도면 목록...] → [파일 목록...] (동작 같음, 관리자 2026-12-07) / 0.3.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) · @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-04) / 0.3.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.1 머리말만 - 사용설명서에 나오는 설명 문장 다듬음 ('파일' 두 줄을 한 칸으로, 판 번호 메모 뺌, 문장 끝맺음. 동작 같음) / 0.3.0 PDF 병합 (관리자 2026-11-30): 파일 칸 [PDF 한 파일로 병합] (PDF 장치·파일로 저장일 때, 기본 끔, 기억함) + '병합 파일 위치' 칸·[찾기...] (빈 칸 = 출력 폴더의 도면이름_병합.pdf, 칸 아래 줄에 실제로 저장될 곳, 같은 이름은 '같은 이름' 설정대로, 개별 PDF 폴더 칸 이름은 '출력 폴더'). 출력 폴더 [찾기...] 저장 창에 이름 '이 폴더 선택' 을 미리 넣어 폴더로 들어가 [저장] 만 누르면 됨 (전에는 아무 글자나 써야 했음) — 개별로 모두 출력한 뒤 출력 순서대로 한 파일로 합치고, 성공하면 개별 PDF 를 지움 (실패면 개별 PDF 그대로 + 까닭). 도면 목록은 모든 도면을 목록 순서로 한 파일에. 병합은 이 파일 안에 든 보조 PowerShell 을 %LOCALAPPDATA%\ED_CAD_Tools 에 써서 창 없이 부름 / 0.2.3 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-11-26 직전 저장본 ED_SHEET_prev.txt 생김, 동작 같음) / 0.2.2 (SR 과 같은 블록) SH 0.2.2 (도곽 공통, 관리자 2026-11-26 '도곽 등록이 계속 사라짐 - 판이 바뀌어도 언제나 기존 설정을 읽도록'): ED_SHEET 저장할 때 바로 앞 내용을 ED_SHEET_prev.txt 로 남기고 ED_SHEET.txt 가 없으면 되살림, 이 판이 모르는 키·칸 조각·| 뒷자리·읽지 못한 등록 줄도 지우지 않고 그대로 다시 씀 (저장 자리·줄 모양 그대로) / 0.2.1 @상태 CAD 실행 검증 (동작 같음, 관리자 2026-11-24) / 0.2.0 기능 ID·명령 ED_GSP → ED_ESP, 설정 파일 ED_GSP.txt → ED_ESP.txt (없으면 옛 ED_GSP.txt 를 이어 읽음), 여러 도면 기록 ED_ESP_batch·rows·used. 파일 이름 '공백 제거' 옵션 — 켜면 이름 틀로 만든 파일 이름에서 빈칸을 모두 지움 (기본 끔, 기억함) (관리자 2026-11-18) / 0.1.20 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인, 확인표 1 도곽·출력 2026-11-13, 동작 같음) / 0.1.19 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.18 지난번 출력 장치 기억 - [플롯] 때 플로터·용지·플롯 스타일·파일로 저장을 기억하고 다음 실행의 처음 값으로 씀 (그 플로터가 없으면 지금 공간 설정, 용지·스타일이 없으면 그 장치의 처음 값) (관리자 2026-11-08) / 0.1.17 도곽 공통 SH (검증 GSP-3): 배치 이름의 . # [ ] @ 를 글자 그대로 비교, (검증 GSP-4) 덮어쓰기 출력이 실패하면 있던 PDF 를 그대로 둠, 주석의 개인 리습 이름 → 일반 표현 (검증 1단계 Q2·Q3) / 0.1.16 여러 도면 PB (검증 GSP-1): 열리지 않는 목록 도면(손상 등)을 스크립트에 넣지 않음, 스크립트가 다른 도면에서 이어지면 처리하지 않음 (ED_SDW 0.3.2 와 공통 블록) / 0.1.15 여러 도면 PB: 결과 파일을 만드는 까닭에서 모듈이 정한 조용한 알림(*bquiet*)을 뺌 - ED_GSP 는 다른 탭 안내만이라 동작 같음 (ED_SDW 0.3.1 과 공통 블록, 관리자 결정 J2·J4 2026-11-06)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
 ;;; 등록한 도곽마다 한 장씩 플롯합니다 (PDF 등 파일로 저장 / 프린터·플로터로 보냄).
 ;;; 사용법 : ED_ESP → 대화창(출력 목록을 보며 장치·축척·파일 이름) → [플롯]
-;;; 대상 도면 : 현재 도면(처음 값) / 도면 목록 — [도면 목록...] 창에서 파일·폴더·열린 도면·마지막 분할 결과를 넣고 순서를 정함
+;;; 대상 도면 : 현재 도면(처음 값) / 파일 선택 — [파일 목록...] 창에서 파일·폴더·열린 도면·마지막 분할 결과를 넣고 순서를 정함
 ;;;             현재 도면이 목록에 있으면 먼저 지금처럼 출력하고, 나머지 목록 도면은 스크립트로 차례로 열어(화면에 열렸다 닫힘)
 ;;;             모형 + 모든 배치 도곽을 출력한 뒤 저장하지 않고 닫음. 순서 = 목록 순 → 도면 안은 순서 설정
 ;;;             다른 탭에 열린 도면은 저장된 파일의 사본(같은 폴더 _ED출력사본_이름.dwg, 끝나면 지움)을 열어 출력 — 저장 안 한 변경은 빠짐
@@ -67,12 +67,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -113,6 +118,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -123,22 +138,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -155,7 +175,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -321,14 +343,18 @@
 ;;; 같은 도곽인가 (종류·이름이 같으면 같은 도곽 — 한 이름은 한 번만 등록)
 (defun ed:ESP:samereg (a b) (and (= (nth 0 a) (nth 0 b)) (= (strcase (nth 1 a)) (strcase (nth 1 b)))))
 ;;; 이 판의 기본값에 없는 키(앞으로 생길 설정·reg9 이후 등)를 글자 그대로 붙여 둠 → sh-save 가 그대로 다시 씀 (0.2.2)
-(defun ed:ESP:sh-extra (cfg f / h ln pos key)
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+(defun ed:ESP:sh-extra (cfg f / h ln pos key ls)
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일은 인코딩 없이 다시 읽음 (ed:c1:cfg-load 와 같음, 2026-12-10)
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (and (setq pos (vl-string-search "=" ln)) (> pos 0)
                  (not (assoc (setq key (substr ln 1 pos)) cfg)))
-          (setq cfg (append cfg (list (cons key (substr ln (+ pos 2))))))))
-      (close h)))
+          (setq cfg (append cfg (list (cons key (substr ln (+ pos 2))))))))))
   cfg
 )
 ;;; ED_SHEET.txt 에 등록이 하나라도 있나
@@ -1258,7 +1284,7 @@
 )
 ;;; 목록 파일 쓰기 (UTF-8) → T / nil.  s·o 가 nil 이면 그 구역을 쓰지 않음
 (defun ed:ESP:md-write (f l s o / h)
-  (if (setq h (open f "w" "utf8"))
+  (if (setq h (ed:c1:open f "w" "utf8"))
     (progn
       (write-line "; ED CAD Tools 도면 목록 - 한 줄에 DWG 전체 경로 하나 (메모장으로 고쳐도 됩니다)" h)
       (write-line "[LIST]" h)
@@ -1639,7 +1665,7 @@
         now (ed:ESP:md-now) p (strcat dir "ED_" nm "_" (car now) "_" (cadr now) ".txt") k 1)
   (while (findfile p) (setq k (1+ k) p (strcat dir "ED_" nm "_" (car now) "_" (cadr now) "_" (itoa k) ".txt")))
   (setq tl (ed:ESP:md-tally rows))
-  (if (setq h (open p "w" "utf8"))
+  (if (setq h (ed:c1:open p "w" "utf8"))
     (progn
       (write-line head h)
       (write-line (strcat "시각 " (caddr now)) h)
@@ -1715,7 +1741,8 @@
     (setq s (strcat (substr s 1 p) new (substr s (+ p 1 (strlen old)))) i (+ p (strlen new))))
   s
 )
-(defun ed:ESP:filedev-p (dev) (wcmatch (strcase dev) "*.PC3"))
+;;; 파일로 내보내는 플로터인가 (AutoCAD .pc3 · ZWCAD .pc5 — LT 에는 .pc5 가 없어 동작 같음, 2026-12-10)
+(defun ed:ESP:filedev-p (dev) (wcmatch (strcase dev) "*.PC3,*.PC5"))
 (defun ed:ESP:ext (dev / r)
   (foreach x ed:ESP:*exts* (if (and (null r) (wcmatch (strcase dev) (car x))) (setq r (cdr x))))
   (cond (r) (".plt"))
@@ -1900,7 +1927,11 @@
       (setq names (ed:ESP:arr (vla-GetCanonicalMediaNames lo)))
       (if (member med names) (vla-put-CanonicalMediaName lo med) (setq med (vla-get-CanonicalMediaName lo)))
       (setq meds (mapcar '(lambda (n / l) (setq l (vl-catch-all-apply 'vla-GetLocaleMediaName (list lo n)))
-                            (list n (if (vl-catch-all-error-p l) n l) (ed:ESP:msize n)))
+                            ;; GstarCAD 는 정식 이름이 User76 처럼 크기 없이 나옴 → 지역 이름 'ISO A3 (420.00 x 297.00 MM)' 에서 크기를 읽음 (그 밖 CAD 그대로)
+                            (list n (if (vl-catch-all-error-p l) n l)
+                                  (cond ((ed:ESP:msize n))
+                                        ((and (= (type l) 'STR) (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*"))
+                                         (ed:ESP:msize (vl-string-translate " " "_" l))))))
                          names)
             ps (vl-catch-all-apply 'ed:ESP:psize (list lo)))))
   (list devs meds ctbs (if meds med "") (if (and meds (not (vl-catch-all-error-p ps))) ps '(0.0 0.0 0.0 0.0)))
@@ -2059,13 +2090,13 @@
 (defun ed:ESP:bpath (nm ext) (strcat (vl-filename-directory (ed:c1:cfg-file nm)) "\\" nm ext))
 ;;; 키=값 파일 쓰기 (UTF-8) → T / nil
 (defun ed:ESP:bjwrite (al / h)
-  (if (setq h (open (ed:ESP:bpath ed:ESP:*bjob* ".txt") "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:ESP:bpath ed:ESP:*bjob* ".txt") "w" "utf8"))
     (progn (foreach x al (write-line (strcat (car x) "=" (cdr x)) h)) (close h) T))
 )
 ;;; 키=값 파일 읽기 → ((키 . 값) …) 파일 순서 / nil
 (defun ed:ESP:bjread (/ f h ln p out)
   (setq f (ed:ESP:bpath ed:ESP:*bjob* ".txt"))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
       (while (setq ln (read-line h))
         (if (setq p (vl-string-search "=" ln)) (setq out (cons (cons (substr ln 1 p) (substr ln (+ p 2))) out))))
@@ -2076,13 +2107,13 @@
 (defun ed:ESP:bjset (k v / J) (setq J (ed:ESP:bjread)) (ed:ESP:bjwrite (ed:c1:cfg-set J k v)))
 ;;; 결과 기록 한 줄 더함 — 줄 = (목록번호 경로 종류 장수 파일들 알림 실패까닭) 을 LISP 글로
 (defun ed:ESP:browadd (i row / h)
-  (if (setq h (open (ed:ESP:bpath ed:ESP:*brows* ".txt") "a" "utf8"))
+  (if (setq h (ed:c1:open (ed:ESP:bpath ed:ESP:*brows* ".txt") "a" "utf8"))
     (progn (write-line (vl-prin1-to-string (cons i row)) h) (close h)))
 )
 ;;; 결과 기록 읽기 → ((목록번호 . 기록) …) 번호순 (같은 번호는 나중 것)
 (defun ed:ESP:browsread (/ f h ln x out)
   (setq f (ed:ESP:bpath ed:ESP:*brows* ".txt"))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
       (while (setq ln (read-line h))
         (setq x (vl-catch-all-apply 'read (list ln)))
@@ -2093,12 +2124,12 @@
 )
 (defun ed:ESP:busedread (/ f h ln out)
   (setq f (ed:ESP:bpath ed:ESP:*bused* ".txt"))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn (while (setq ln (read-line h)) (if (/= ln "") (setq out (cons ln out)))) (close h)))
   out
 )
 (defun ed:ESP:busedwrite (lst / h)
-  (if (setq h (open (ed:ESP:bpath ed:ESP:*bused* ".txt") "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:ESP:bpath ed:ESP:*bused* ".txt") "w" "utf8"))
     (progn (foreach p lst (write-line p h)) (close h)))
 )
 ;;; 지난 작업 파일 지우기 (설정 파일은 새로 씀)
@@ -2441,9 +2472,9 @@
     "    : radio_row {"
     "      key = \"dtg\";"
     "      : radio_button { key = \"dc\"; label = \"현재 도면\"; }"
-    "      : radio_button { key = \"dl\"; label = \"도면 목록\"; }"
+    "      : radio_button { key = \"dl\"; label = \"파일 선택\"; }"
     "    }"
-    "    : button { key = \"mdl\"; label = \"도면 목록...\"; width = 14; fixed_width = true; }"
+    "    : button { key = \"mdl\"; label = \"파일 목록...\"; width = 14; fixed_width = true; }"
     "    : toggle { key = \"pre\"; label = \"출력 전 미리 읽기\"; }"
     "    : text { key = \"mdn\"; width = 44; }"
     "  }"
@@ -2561,7 +2592,7 @@
 (defun ed:ESP:check (S / cfg D v)
   (setq cfg (ed:ESP:g S "cfg") D (ed:ESP:g S "D"))
   (cond
-    ((and (ed:ESP:mlist-p S) (null (ed:ESP:g S "mlst"))) "도면 목록이 비었습니다 - [도면 목록...] 으로 도면을 넣으세요.")
+    ((and (ed:ESP:mlist-p S) (null (ed:ESP:g S "mlst"))) "도면 목록이 비었습니다 - [파일 목록...] 으로 도면을 넣으세요.")
     ((null (nth 1 D)) "이 플로터는 용지 목록이 없습니다 - 다른 플로터를 선택하세요.")
     ((and (= (ed:c1:cfg-get cfg "smode") "x") (not (and (setq v (ed:ESP:num (ed:c1:cfg-get cfg "fsc"))) (> v 0))))
       "고정 축척은 0보다 큰 숫자로 적으세요.")
@@ -3069,7 +3100,7 @@
       (foreach ln ed:ESP:*mgps1* (write-line ln h))
       (close h)
       (cond
-        ((null (setq h (open lst "w" "utf8"))) "ERR NODIR list")
+        ((null (setq h (ed:c1:open lst "w" "utf8"))) "ERR NODIR list")
         (T
           (write-line out h)
           (foreach f files (write-line f h))
@@ -3119,13 +3150,13 @@
 (defun ed:ESP:mgl-file () (ed:ESP:bpath ed:ESP:*mgl* ".txt"))
 (defun ed:ESP:mgl-clear () (if (findfile (ed:ESP:mgl-file)) (vl-file-delete (ed:ESP:mgl-file))))
 (defun ed:ESP:mgl-add (i paths / h)
-  (if (and paths (setq h (open (ed:ESP:mgl-file) "a" "utf8")))
+  (if (and paths (setq h (ed:c1:open (ed:ESP:mgl-file) "a" "utf8")))
     (progn (foreach p paths (write-line (strcat (itoa i) "|" p) h)) (close h)))
 )
 ;;; → PDF 경로들 (목록 번호순, 같은 번호는 적은 순서)
 (defun ed:ESP:mgl-read (/ f h ln p k out)
   (setq f (ed:ESP:mgl-file) k 0)
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
       (while (setq ln (read-line h))
         (if (setq p (vl-string-search "|" ln))

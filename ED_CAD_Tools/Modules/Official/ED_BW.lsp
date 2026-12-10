@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_BW
 ;;;@유형      A
-;;;@버전      0.2.2
-;;;@기준버전  0.2.1
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-11)
-;;;@시험CAD   (미시험)
+;;;@버전      0.2.8
+;;;@기준버전  0.2.7
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-12-09 '구현 완료 부분은 실행한 것으로 한다' — 자동 시험 통과, 화면은 쓰면서 확인)
+;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 BW·G4)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.2.2 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.1 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.0 대화창 - 명령을 치면 대화창(끊는 방식·이격 거리·개구부 폭·마감 정리·벽 구조체 구분과 다시 고르기·간격 한도·제외 레이어)이 먼저 뜨고, 끊기 전 빈 Enter 도 대화창. 명령창 설정 메뉴는 없앰, 끊을 자리의 T·O·D·W 는 그대로 (관리자 2026-11-11) / 0.1.5 기능 이름만 바꿈 - '벽 두 점 사이 끊기' → '벽 구간 끊고 닫기' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.4 머리말만 바꿈 - @분류 Modify → Architecture (메뉴 건축 그리기로 옮김, 동작 같음, 관리자 2026-11-07) / 0.1.3 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.2 명령 실행 공통(CMD) 블록 갱신 — ED_BP 0.1.4와 같은 수정 (이 명령의 동작은 바뀌지 않음)
+;;;@변경      0.2.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.2.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-12-09 '구현 완료 부분은 실행한 것으로 한다') / 0.2.4 마감 정리를 끄면 실내 쪽 마감은 닫지 않음 - 벽 한쪽의 선이 모두 실내 마감 레이어(기본 FIN, 대화창 칸)이면 그 쪽은 끊기만, 외부 쪽(단열·외부 마감)만 가장 바깥 선에서 구조체 면까지 닫음. 머리말 설명 줄 끝에 마침표 (사용설명서 문장 붙음, 관리자 2026-12-06) / 0.2.3 마감 정리를 끄면 마감도 감싸지 않고 벽 끝 면(찍은 두 점)에서 닫음 - 벽 한쪽의 가장 바깥 선에서 구조체 면까지 닫는 선을 그음 (0.2.2 까지는 구조체만 닫고 마감 끝은 열어 둠, 관리자 2026-12-06) / 0.2.2 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.1 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.0 대화창 - 명령을 치면 대화창(끊는 방식·이격 거리·개구부 폭·마감 정리·벽 구조체 구분과 다시 고르기·간격 한도·제외 레이어)이 먼저 뜨고, 끊기 전 빈 Enter 도 대화창. 명령창 설정 메뉴는 없앰, 끊을 자리의 T·O·D·W 는 그대로 (관리자 2026-11-11) / 0.1.5 기능 이름만 바꿈 - '벽 두 점 사이 끊기' → '벽 구간 끊고 닫기' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.4 머리말만 바꿈 - @분류 Modify → Architecture (메뉴 건축 그리기로 옮김, 동작 같음, 관리자 2026-11-07) / 0.1.3 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.2 명령 실행 공통(CMD) 블록 갱신 — ED_BP 0.1.4와 같은 수정 (이 명령의 동작은 바뀌지 않음)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -18,12 +18,14 @@
 ;;;          → 시작점 → 끝점 (계속 …) Enter = 다음 선택. 끊기 전 빈 Enter = 대화창 다시 (스크립트 실행 중에는 대화창 없이)
 ;;; 두 점  : 벽 구조체 끝 위치 (개구부 폭은 구조체 기준, 마감은 개구부 안으로 두께만큼 나옴)
 ;;;          O = 시작점 + 이격 거리 + 개구부 폭 + 방향점 방식 (T 로 되돌림)
-;;; 마감   : 벽 한쪽에 선 1개(마감) = 벽 끝을 마감 두께만큼 감쌈 (양쪽 1개씩이면 ㄷ자로 이음)
+;;; 마감   : 벽 한쪽에 선 1개(마감) = 벽 끝을 마감 두께만큼 감쌈 (양쪽 1개씩이면 ㄷ자로 이음).
 ;;;          벽 한쪽에 선 2개 이상 = 가장 바깥 선은 벽 끝 면에서 닫고, 안쪽 선(단열재 등)은
-;;;          가장 바깥 겹 두께만큼 물러나 닫음. 구조체 두 선 사이의 선은 벽 끝 면에서 끊기만
+;;;          가장 바깥 겹 두께만큼 물러나 닫음. 구조체 두 선 사이의 선은 벽 끝 면에서 끊기만.
+;;;          마감 정리 끔 = 감싸지 않음. 모든 선을 벽 끝 면에서 끊고, 구조체와 외부 쪽 마감 끝을
+;;;          벽 끝 면에서 닫음 (가장 바깥 선 → 구조체 면). 실내 쪽 마감(실내 마감 레이어, 기본 FIN)은 닫지 않음.
 ;;; 구분   : 벽 구조체는 레이어(또는 보이는 색)로 — 처음 한 번 선을 찍어 기억 (대화창에서 다시)
 ;;; 대상   : 선, 열린 경량 폴리선의 곧은 구간. 닫힌 폴리선·호는 끊지 않음 (폭파 후 사용)
-;;; 기억   : 방식, 이격 거리·개구부 폭(기본 100·900), 마감 정리, 구분 기준, 벽 구조체, 간격 한도, 제외 레이어
+;;; 기억   : 방식, 이격 거리·개구부 폭(기본 100·900), 마감 정리, 실내 마감 레이어, 구분 기준, 벽 구조체, 간격 한도, 제외 레이어
 ;;; 되돌리기: U 한 번으로 이번 실행 전체
 ;;;
 ;;; [명령 실행 공통 CMD]은 ED_BP·BT·HB·BW·BDC가 같은 코드입니다. 고칠 때는 함께 고칩니다.
@@ -43,12 +45,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -89,6 +96,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -99,22 +116,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -131,7 +153,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -153,7 +177,7 @@
 ;;; CAD 명령 실행 → T / nil. command-s 를 vl-catch-all-apply 로 감싸 오류가 나도 멈추지 않음
 ;;; (LT 2027 사전 확인 시험 ED_MODPROBE 0.1.1: BREAK·BREAKATPOINT·DRAWORDER 동작 확인)
 (defun ed:BW:cmd (args)
-  (not (vl-catch-all-error-p (vl-catch-all-apply 'command-s args)))
+  (not (vl-catch-all-error-p (vl-catch-all-apply 'ed:c1:cmd-s (list args))))
 )
 
 ;;; BREAK: 객체 e 를 월드 좌표 점 p1 ~ p2 사이에서 끊음 (p2 가 nil 이면 한 점) → T / nil
@@ -219,11 +243,13 @@
 ;;;   gap·wid : 이격 거리·개구부 폭 (도면 단위, 기본 100·900)
 ;;;   key   : lay = 벽·마감 구분을 레이어로 / col = 보이는 색으로
 ;;;   wall  : 벽 구조체 선의 레이어(또는 색) — 처음 한 번 선을 찍어 기억, 설정 W 로 다시 고름
-;;;   wrap  : 1 = 마감 정리(감쌈) / 0 = 끊기만 (모든 선을 벽 끝 면에서 끊고 구조체만 닫음)
+;;;   wrap  : 1 = 마감 정리(감쌈) / 0 = 감싸지 않음 (모든 선을 벽 끝 면에서 끊고, 구조체·외부 쪽 마감 끝을 벽 끝 면에서 닫음)
+;;;   fin   : 실내 마감 레이어 (와일드카드, 쉼표로 여러 개, 기본 FIN — AW·AF 의 실내 마감). 마감 정리 끔일 때
+;;;           벽 한쪽의 선이 모두 이 레이어면 실내 쪽으로 보고 닫지 않음 (0.2.4)
 ;;;   excl  : 제외 레이어 (와일드카드, 쉼표로 여러 개)
 ;;;   lim   : 한 벽으로 보는 이웃 선 사이 최대 간격 (기본 1000 — 방 폭보다 작게, 벽 두께보다 크게)
 (setq ed:BW:*defaults* '(("mode" . "two") ("gap" . "100") ("wid" . "900") ("key" . "lay") ("wall" . "")
-                         ("wrap" . "1") ("excl" . "*CEN*,*CNTL*") ("lim" . "1000")))
+                         ("wrap" . "1") ("fin" . "FIN") ("excl" . "*CEN*,*CNTL*") ("lim" . "1000")))
 (setq ed:BW:*filter* '((0 . "LINE,LWPOLYLINE")))
 (setq ed:BW:*hl* nil)
 ;;; 같은 위치로 보는 거리, 평행으로 보는 각도의 사인 값
@@ -282,6 +308,14 @@
   k
 )
 
+;;; 실내 쪽인가: 행 목록이 있고 모두 실내 마감 레이어(pat, 와일드카드·쉼표)면 T (0.2.4)
+(defun ed:BW:inner-p (rs pat)
+  (and rs pat (/= pat "")
+       (vl-every '(lambda (x) (and (entget (caddr x))
+                                   (wcmatch (strcase (cdr (assoc 8 (entget (caddr x))))) (strcase pat))))
+                 rs))
+)
+
 ;;; 끊기 계획 (관리자 기준 그림 2026-10-31, 찍은 두 점 = 구조체 벽 끝)
 ;;;  rows : 한 벽 묶음, wkey : 구조체 구분값, s1 < s2 : 개구부 (구조체 기준), wrap : T = 마감 정리
 ;;;  각 선의 '밀기' p (개구부 쪽 +) — 왼쪽 끝 s1 + p, 오른쪽 끝 s2 − p 에서 끊음
@@ -291,9 +325,11 @@
 ;;;   벽 한쪽에 선 2개 이상 : 가장 바깥 선 0 (벽 끝 면에서 닫음),
 ;;;                           나머지(단열재 등) − 가장 바깥 겹 두께 (물러나 닫음 → 바깥 겹이 감쌈)
 ;;;   벽 한쪽의 선 개수는 위치(o) 기준 — 같은 자리에 겹친 선은 하나로 셈
+;;;   wrap 이 nil (마감 정리 끔) : 모든 선 0. 닫는 선 = 구조체 + 벽 한쪽마다 가장 바깥 선 → 구조체 면 (0.2.3)
+;;;     단 그 쪽 선이 모두 실내 마감 레이어(fin)면 실내 쪽 — 닫지 않음 (0.2.4)
 ;;;  → (끊기목록 닫는선목록) / 문자열(안내)
 ;;;     끊기 = (o 왼쪽 오른쪽 객체), 닫는 선 = (s o1 o2 본뜰객체)
-(defun ed:BW:plan (rows wkey s1 s2 wrap / tol w oa ob la lb ka kb eA eB tA tB nA nB cuts cls x p k sE sg)
+(defun ed:BW:plan (rows wkey s1 s2 wrap fin / tol w oa ob la lb ka kb eA eB tA tB nA nB iA iB cuts cls x p k sE sg)
   (setq tol ed:BW:*tol*
         w (vl-remove-if-not '(lambda (x) (= (cadr x) wkey)) rows))
   (cond
@@ -316,6 +352,9 @@
           (if (and eB (<= (- s2 s1) (+ (* 2.0 eB) tol))) (setq eB nil nB T))
           (if (>= ka 2) (setq tA (- (nth (- ka 2) la) (last la))))
           (if (>= kb 2) (setq tB (- (last lb) (nth (- kb 2) lb))))
+          ;; 실내 쪽: 벽 한쪽의 선이 모두 실내 마감 레이어 (마감 정리 끔일 때 닫지 않음, 0.2.4)
+          (setq iA (ed:BW:inner-p (vl-remove-if-not '(lambda (x) (< (car x) (- oa tol))) rows) fin)
+                iB (ed:BW:inner-p (vl-remove-if-not '(lambda (x) (> (car x) (+ ob tol))) rows) fin))
           ;; 선마다 밀기 값
           (foreach x rows
             (setq p (cond ((not wrap) 0.0)
@@ -340,7 +379,12 @@
                         cls (cons (list (- sE (* sg tA)) oa (nth (- ka 2) la) (caddr (ed:BW:row-at rows (nth (- ka 2) la)))) cls)))
                 (if tB
                   (setq cls (cons (list sE (last lb) ob (caddr (ed:BW:row-at rows (last lb)))) cls)
-                        cls (cons (list (- sE (* sg tB)) ob (nth (- kb 2) lb) (caddr (ed:BW:row-at rows (nth (- kb 2) lb)))) cls))))))
+                        cls (cons (list (- sE (* sg tB)) ob (nth (- kb 2) lb) (caddr (ed:BW:row-at rows (nth (- kb 2) lb)))) cls))))
+              ;; 마감 정리 끔 (0.2.3): 감싸지 않고 마감 끝도 벽 끝 면에서 닫음 — 가장 바깥 선 → 구조체 면
+              ;; 실내 쪽(iA·iB)은 닫지 않음 (0.2.4)
+              (progn
+                (if (and (> ka 0) (not iA)) (setq cls (cons (list sE (last la) oa (caddr (ed:BW:row-at rows (last la)))) cls)))
+                (if (and (> kb 0) (not iB)) (setq cls (cons (list sE (last lb) ob (caddr (ed:BW:row-at rows (last lb)))) cls))))))
           (list (reverse cuts) (reverse cls))))))
 )
 
@@ -507,7 +551,7 @@
         ((< (- s2 s1) ed:BW:*tol*) "두 점이 벽 방향으로 떨어져 있지 않습니다")
         ((< (length cl) 2) "개구부 자리를 지나는 벽 선이 2개가 안 됩니다")
         ((null (cdr (setq wk (ed:BW:wall-key cl cfg)))) "벽 구조체를 정하지 못했습니다")
-        ((= (type (setq plan (ed:BW:plan cl (cdr wk) s1 s2 (ed:BW:yes-p cfg "wrap")))) 'STR) plan)
+        ((= (type (setq plan (ed:BW:plan cl (cdr wk) s1 s2 (ed:BW:yes-p cfg "wrap") (ed:c1:cfg-get cfg "fin")))) 'STR) plan)
         (T
           (setq nc 0 nl 0 fail 0 res nil)
           (foreach c (car plan)
@@ -536,7 +580,8 @@
     "    : edit_box { key = \"gap\"; label = \"이격 거리\"; edit_width = 8; fixed_width = true; }"
     "    : edit_box { key = \"wid\"; label = \"개구부 폭\"; edit_width = 8; fixed_width = true; }"
     "  }"
-    "  : toggle { key = \"wrap\"; label = \"마감 정리 - 벽 끝을 마감 두께만큼 감쌈 (끄면 끊고 구조체만 닫음)\"; }"
+    "  : toggle { key = \"wrap\"; label = \"마감 정리 - 벽 끝을 마감 두께만큼 감쌈 (끄면 감싸지 않고 벽 끝 면에서 외부 마감까지 닫음)\"; }"
+    "  : edit_box { key = \"fin\"; label = \"실내 마감 레이어 (마감 정리 끔일 때 이 쪽 끝은 닫지 않음, 쉼표로 여러 개)\"; edit_width = 16; }"
     "  : boxed_column { label = \"벽 구조체 구분\";"
     "    : radio_row { key = \"key\";"
     "      : radio_button { key = \"lay\"; label = \"레이어로\"; }"
@@ -571,7 +616,7 @@
 (defun ed:BW:dlg-init (cfg / k)
   (set_tile "mode" (if (= (ed:c1:cfg-get cfg "mode") "open") "open" "two"))
   (set_tile "key" (if (= (ed:c1:cfg-get cfg "key") "col") "col" "lay"))
-  (foreach k '("gap" "wid" "lim" "excl") (set_tile k (ed:c1:cfg-get cfg k)))
+  (foreach k '("gap" "wid" "lim" "excl" "fin") (set_tile k (ed:c1:cfg-get cfg k)))
   (set_tile "wrap" (if (ed:BW:yes-p cfg "wrap") "1" "0"))
   (set_tile "wreset" "0")
   (set_tile "msg" "")
@@ -587,7 +632,7 @@
   (if (and (member v '("lay" "col")) (/= v (ed:c1:cfg-get cfg "key")))
     (setq cfg (ed:c1:cfg-set (ed:c1:cfg-set cfg "key" v) "wall" "")))
   (if (= (get_tile "wreset") "1") (setq cfg (ed:c1:cfg-set cfg "wall" "")))
-  (foreach k '("gap" "wid" "lim" "excl") (setq cfg (ed:c1:cfg-set cfg k (vl-string-trim " " (get_tile k)))))
+  (foreach k '("gap" "wid" "lim" "excl" "fin") (setq cfg (ed:c1:cfg-set cfg k (vl-string-trim " " (get_tile k)))))
   (ed:c1:cfg-set cfg "wrap" (if (= (get_tile "wrap") "1") "1" "0"))
 )
 
@@ -676,7 +721,7 @@
         (T (setq run nil)))
   (while run
     (ed:c1:say (strcat "[ED_BW] 벽 구간 끊고 닫기 — " (if (= (ed:c1:cfg-get cfg "mode") "open") "이격·개구부" "두 점")
-                       " · 마감 정리 " (if (ed:BW:yes-p cfg "wrap") "감쌈" "끊기만")
+                       " · 마감 정리 " (if (ed:BW:yes-p cfg "wrap") "감쌈" "감싸지 않음")
                        " · 제외 레이어 " (ed:c1:cfg-get cfg "excl")
                        " — 벽 선(마감선 포함) 선택 (빈 상태 Enter = " (if worked "끝" "대화창") ")"))
     (setq ss (ssget ed:BW:*filter*))

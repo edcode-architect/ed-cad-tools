@@ -1,5 +1,5 @@
 ;;; ==========================================================================
-;;; ED CAD Tools v0.1.5 - 설치 도우미 (0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: 이름 바꿈 GA→ED, 2026-11-11 / 0.1.0: 판 번호 새로 시작, 2026-11-09 / 옛 0.4.4: ⑤ 메뉴 단계 / 0.4.3 수정 1: APPLOAD 호출 오류) (UTF-8, ED CAD TOOLS License 1.0)
+;;; ED CAD Tools v0.1.6 - 설치 도우미 (0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: 이름 바꿈 GA→ED, 2026-11-11 / 0.1.0: 판 번호 새로 시작, 2026-11-09 / 옛 0.4.4: ⑤ 메뉴 단계 / 0.4.3 수정 1: APPLOAD 호출 오류) (UTF-8, ED CAD TOOLS License 1.0)
 ;;; 사용법 : 이 파일을 CAD 도면 위로 끌어다 놓으면 바로 설치가 시작됩니다.
 ;;;          (또는 APPLOAD로 로드. 다시 실행하려면 명령 ED_INSTALL)
 ;;; 하는 일 : 1) 설치 폴더 찾기 → 2) 설치 경로 기억(ED_TOOLS_HOME) → 3) 시작 파일 로드
@@ -12,7 +12,7 @@
 ;;; ==========================================================================
 (vl-load-com)
 
-(setq ed:inst:*version* "0.1.5")
+(setq ed:inst:*version* "0.1.6")
 
 (defun ed:inst:say (s) (prompt (strcat "\n" s)))
 
@@ -181,13 +181,13 @@
       (ed:inst:say (strcat "[ED 설치] ⑤ 메뉴: 메뉴 파일이 없어 건너뜁니다 (" (ed:inst:win path) ")")))
     ((and (setq g (ed:inst:group ed:inst:*menu-new*)) (= (type (cdr g)) 'STR)
           (= (strcase (ed:inst:norm (vl-filename-directory (cdr g)))) (strcase (ed:inst:norm (strcat root "/Menu")))))
-      (ed:inst:say "[ED 설치] ⑤ 메뉴: 이미 들어 있습니다 (리본 'ED Tools' 탭·풀다운 'ED_Tools')"))
+      (ed:inst:say "[ED 설치] ⑤ 메뉴: 이미 들어 있습니다 (리본 'ED Tools 01·02' 탭·풀다운 'ED_Tools')"))
     (T
       (if ed:inst:*menu-answer*
         (setq kw ed:inst:*menu-answer*)
         (progn
           (initget "Y N")
-          (setq kw (getkword "\n[ED 설치] ⑤ ED 메뉴(리본 'ED Tools' 탭·풀다운 'ED_Tools')를 넣을까요? [예(Y)/아니오(N)] <예>: "))))
+          (setq kw (getkword "\n[ED 설치] ⑤ ED 메뉴(리본 'ED Tools 01·02' 탭·풀다운 'ED_Tools')를 넣을까요? [예(Y)/아니오(N)] <예>: "))))
       (if (= kw "N")
         (ed:inst:say "[ED 설치] ⑤ 메뉴: 넣지 않았습니다. 나중에 넣으려면 ED_INSTALL 을 다시 실행하거나 ED_MENU_HELP 를 보세요.")
         (progn
@@ -200,7 +200,7 @@
           (setvar "FILEDIA" fd)
           (if (ed:inst:group ed:inst:*menu-new*)
             (progn
-              (ed:inst:say "[ED 설치] ⑤ 메뉴: 넣었습니다 — 리본 'ED Tools' 탭, 풀다운 'ED_Tools'")
+              (ed:inst:say "[ED 설치] ⑤ 메뉴: 넣었습니다 — 리본 'ED Tools 01·02' 탭, 풀다운 'ED_Tools'")
               (if (ed:inst:group ed:inst:*menu-old*)
                 (ed:inst:say "[ED 설치]    옛 ED 메뉴(EDCADTOOLS)가 아직 남아 있습니다 — CUIUNLOAD 로 내려 주세요."))
               (if (= (getvar "MENUBAR") 0)

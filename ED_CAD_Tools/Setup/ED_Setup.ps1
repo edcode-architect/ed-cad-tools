@@ -1,5 +1,5 @@
 ﻿# ==========================================================================
-# ED CAD Tools 0.1.5 - 설치·제거 (Windows, AutoCAD·AutoCAD LT 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
+# ED CAD Tools 0.1.6 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
 #  설치.bat / 제거.bat 이 부른다. 직접 실행하지 않아도 된다.
 #
 #  설치가 하는 일
@@ -17,9 +17,18 @@
 #      'ED Commands … End of ED' 구간(PGP\ED_단축키.pgp)을 넣음. 이미 있던 ED 구간은 바꾸고,
 #      사용자가 이미 쓰는 단축키는 넣지 않고 알림. 파일 인코딩은 그대로. 바꾸기 전 파일은 setup 폴더에 복사
 #   바꾸기 전 값은 %APPDATA%\ED_CAD_Tools\setup\reg_backup_<날짜>.json 에 남긴다.
+#  BricsCAD·ZWCAD·GstarCAD (0.1.6, 12-09·10 공용 결정) — 레지스트리는 쓰지 않고 사용자 Support 폴더의 파일만 바꿈
+#   %APPDATA%\Bricsys\BricsCAD\V*\<언어>\Support    : on_doc_load.lsp · default.pgp
+#   %APPDATA%\ZWSOFT\ZWCAD\<판>\<언어>\Support      : zwcaddoc.lsp · ZWCAD.pgp
+#   %APPDATA%\Gstarsoft\GstarCAD\R*\<언어>\Support  : gcaddoc.lsp · gcad.pgp (ASCII 파일이면 한글 주석을 시스템 기본(CP949)으로)
+#   ②: 자동 시작 파일 끝에 'ED CAD Tools 자동 시작 … End of ED CAD Tools' 구간(ED_BOOTSTRAP.lsp 불러오기)을 넣음.
+#      파일이 없으면 만들고, 사용자가 쓰던 내용은 그대로 둠. 예전에 손으로 넣은 ED 파일(구간 표시 없음)은 바꿈
+#   ③: 메뉴는 자동 시작 구간이 설치 뒤 처음 한 번 ED_MENU_PENDING 을 적어 ED_BOOTSTRAP 이 넣음 (설치마다 표시값이 달라 다시 설치하면 다시 한 번)
+#   ④: 단축키 규칙은 AutoCAD 와 같음. 다만 HK(한글 명령 해석)는 넣지 않음 — 대안 CAD 에서는 ED 가 HK 를 등록하지 않음 (Core 0.1.6)
 #  제거가 하는 일: 위 등록을 빼고, 사용자 기능은 문서 폴더에 옮겨 둔 뒤 설치 폴더를 지운다.
-#  하지 않는 일: 관리자 권한, HKLM·주 메뉴 파일 수정, acadlt.pgp·acad.pgp 의 ED 구간 밖 수정, CAD 가 켜져 있을 때 설정 바꾸기
-#  결정: Docs/DECISIONS.md [11-09] 설치 파일, [12-04] AutoCAD·AutoCAD LT 공용
+#  하지 않는 일: 관리자 권한, HKLM·주 메뉴 파일 수정, 단축키 파일의 ED 구간 밖 수정, 자동 시작 파일의 ED 구간 밖 수정,
+#               CAD 가 켜져 있을 때 설정 바꾸기, 대안 CAD 가 기억한 ED 설정(getenv) 지우기
+#  결정: Docs/DECISIONS.md [11-09] 설치 파일, [12-04] AutoCAD·AutoCAD LT 공용, [12-09] BricsCAD·[12-10] ZWCAD·GstarCAD 공용
 # ==========================================================================
 param(
   [ValidateSet('Install', 'Uninstall')] [string]$Mode = 'Install',
@@ -30,15 +39,25 @@ param(
   [string]$DataDir = (Join-Path $env:APPDATA 'ED_CAD_Tools'),
   [string]$DocsDir = [Environment]::GetFolderPath('MyDocuments'),
   [string]$PgpRoot = (Join-Path $env:APPDATA 'Autodesk'),         # acadlt.pgp·acad.pgp 찾는 곳 (시험 때만 바꿈)
+  [string]$AltRoot = $env:APPDATA,                         # BricsCAD·ZWCAD·GstarCAD 사용자 설정 폴더 위 (시험 때만 바꿈)
   [string]$Answers = '',                                   # 시험용: 'Y,Y,N' 처럼 물음 답을 차례로
   [switch]$SkipCadCheck,                                   # 시험용
   [switch]$NoPause
 )
 
 $ErrorActionPreference = 'Stop'
-$ED_VERSION = '0.1.5'
-# 시험이 -RegRoot(LT 가짜 설정)만 넘기면 실제 AutoCAD 설정은 건드리지 않음
+$ED_VERSION = '0.1.6'
+# 시험이 -RegRoot(LT 가짜 설정)만 넘기면 실제 AutoCAD·대안 CAD 설정은 건드리지 않음
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('RegRootAcad')) { $RegRootAcad = '' }
+if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('AltRoot')) { $AltRoot = '' }
+# 대안 CAD (0.1.6): 설정 폴더(AltRoot 아래)·프로그램 이름·단축키 파일·자동 시작 파일·메뉴 한 번 표시
+#  Pgp/Boot 는 <판>\<언어>\Support 안의 파일 이름. AnsiIfAscii: 단축키 파일이 ASCII 뿐이면 시스템 기본 인코딩(CP949)으로 씀 (GstarCAD)
+$AltKinds = @(
+  @{ Name = 'BricsCAD'; Dir = 'Bricsys\BricsCAD'; Exe = 'bricscad'; Pgp = 'default.pgp'; Boot = 'on_doc_load.lsp'; Flag = 'ED_BCAD_MENU_DONE'; AnsiIfAscii = $false },
+  @{ Name = 'ZWCAD'; Dir = 'ZWSOFT\ZWCAD'; Exe = 'ZWCAD'; Pgp = 'ZWCAD.pgp'; Boot = 'zwcaddoc.lsp'; Flag = 'ED_ZW_MENU_DONE'; AnsiIfAscii = $false },
+  @{ Name = 'GstarCAD'; Dir = 'Gstarsoft\GstarCAD'; Exe = 'gcad'; Pgp = 'gcad.pgp'; Boot = 'gcaddoc.lsp'; Flag = 'ED_GC_MENU_DONE'; AnsiIfAscii = $true }
+)
+$AltSkipShortcuts = @('HK')   # 대안 CAD 단축키 파일에 넣지 않는 단축키 (HK — 12-09·10 관리자: 대안 CAD 에서 뺌)
 # 대상 CAD (12-04 AutoCAD·AutoCAD LT 공용): 설정 위치·프로그램 이름·단축키 파일·설정 폴더 이름
 $CadKinds = @(
   @{ Name = 'AutoCAD LT'; Reg = $RegRoot; Exe = 'acadlt'; Pgp = 'acadlt.pgp'; IsDir = { param($n) $n -like 'AutoCAD LT*' } },
@@ -92,8 +111,8 @@ function Test-GaRoot([string]$root) {
 
 function Wait-CadClosed {
   if ($SkipCadCheck) { return $true }
-  while (Get-Process -Name @($CadKinds | ForEach-Object { $_.Exe }) -ErrorAction SilentlyContinue) {
-    Warn '[ED 설치] AutoCAD 또는 AutoCAD LT 가 켜져 있습니다. CAD 를 모두 닫아 주세요.'
+  while (Get-Process -Name (@($CadKinds | ForEach-Object { $_.Exe }) + @($AltKinds | ForEach-Object { $_.Exe })) -ErrorAction SilentlyContinue) {
+    Warn '[ED 설치] CAD(AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD)가 켜져 있습니다. CAD 를 모두 닫아 주세요.'
     Warn '          (켜져 있으면 CAD 가 끌 때 설정을 덮어써서 등록이 사라집니다)'
     $a = Read-Host '          닫은 뒤 Enter, 그만두려면 X'
     if ($a -and $a.Trim().ToUpper() -eq 'X') { return $false }
@@ -248,48 +267,187 @@ function Get-PgpNames([string[]]$lines) {
   }
   return $h
 }
-# 단축키 넣기 → @{ files = @(...); added; skipped = @('CUL(→ *MYCUL)') }
-function Install-Pgp([string]$root, [string]$setupDir) {
-  $src = Join-Path $root 'PGP\ED_단축키.pgp'
-  $block = @((Get-Content -LiteralPath $src -Encoding UTF8) | ForEach-Object { $_.TrimStart([char]0xFEFF) })
-  $res = @{ files = @(); added = 0; skipped = @() }
-  foreach ($f in @(Get-PgpFiles)) {
-    $p = Read-Pgp $f
-    $rest = @(Remove-GaBlock $p.Lines)
-    $taken = Get-PgpNames $rest
-    $out = @(); $pendingComment = $null; $added = 0; $skip = @()
-    foreach ($x in $block) {
-      if ($x -match '^\s*([^;,\s]+)\s*,\s*(\*\S+)') {
-        $k = $Matches[1].ToUpper(); $c = $Matches[2]
-        if ($taken.ContainsKey($k)) {
-          if ($taken[$k].ToUpper() -ne $c.ToUpper()) { $skip += "$k(→ $($taken[$k]))" }
-          $pendingComment = $null; continue
-        }
-        if ($pendingComment) { $out += $pendingComment; $pendingComment = $null }
-        $out += $x; $added++
-      } elseif ($x -match '^\s*;' -and -not $x.Contains($PGP_BEGIN) -and -not $x.Contains($PGP_END) -and $x -notmatch '^\s*;\s+(설치\.bat|나만의)') {
-        if ($pendingComment) { $out += $pendingComment }
-        $pendingComment = $x
-      } else {
-        if ($pendingComment) { $out += $pendingComment; $pendingComment = $null }
-        $out += $x
+# 단축키 파일 하나에 ED 구간 넣기 → @{ added; skipped = @('CUL(→ *MYCUL)') }
+#  $backup: 바꾸기 전 사본 경로 · $skipNames: 넣지 않을 단축키 (대안 CAD 의 HK) · $ansiIfAscii: ASCII 뿐인 파일은 시스템 기본 인코딩(CP949)으로 씀
+function Install-PgpFile([string]$f, [string[]]$block, [string]$backup, [string[]]$skipNames, [bool]$ansiIfAscii) {
+  $p = Read-Pgp $f
+  $enc = $p.Enc
+  if ($ansiIfAscii) {
+    $bytes = [IO.File]::ReadAllBytes($f)
+    if (-not ($bytes | Where-Object { $_ -ge 0x80 } | Select-Object -First 1)) { $enc = [Text.Encoding]::Default }
+  }
+  $rest = @(Remove-GaBlock $p.Lines)
+  $taken = Get-PgpNames $rest
+  $out = @(); $pendingComment = $null; $added = 0; $skip = @()
+  foreach ($x in $block) {
+    if ($x -match '^\s*([^;,\s]+)\s*,\s*(\*\S+)') {
+      $k = $Matches[1].ToUpper(); $c = $Matches[2]
+      if ($skipNames -contains $k) { $pendingComment = $null; continue }
+      if ($taken.ContainsKey($k)) {
+        if ($taken[$k].ToUpper() -ne $c.ToUpper()) { $skip += "$k(→ $($taken[$k]))" }
+        $pendingComment = $null; continue
       }
+      if ($pendingComment) { $out += $pendingComment; $pendingComment = $null }
+      $out += $x; $added++
+    } elseif ($x -match '^\s*;' -and -not $x.Contains($PGP_BEGIN) -and -not $x.Contains($PGP_END) -and $x -notmatch '^\s*;\s+(설치\.bat|나만의)') {
+      if ($pendingComment) { $out += $pendingComment }
+      $pendingComment = $x
+    } else {
+      if ($pendingComment) { $out += $pendingComment; $pendingComment = $null }
+      $out += $x
     }
-    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "$(Get-PgpTag $f)_$stamp.pgp")
-    Write-Pgp $f (@($rest | ForEach-Object { $_ }) + '' + $out) $p.Enc
-    $res.files += $f; $res.added = $added
-    foreach ($s in $skip) { if ($res.skipped -notcontains $s) { $res.skipped += $s } }
+  }
+  Copy-Item -LiteralPath $f -Destination $backup
+  Write-Pgp $f (@($rest | ForEach-Object { $_ }) + '' + $out) $enc
+  return @{ added = $added; skipped = $skip }
+}
+function Read-ShortcutBlock([string]$root) {
+  return @((Get-Content -LiteralPath (Join-Path $root 'PGP\ED_단축키.pgp') -Encoding UTF8) | ForEach-Object { $_.TrimStart([char]0xFEFF) })
+}
+# 단축키 넣기 (AutoCAD LT·AutoCAD) → @{ files = @(...); added; skipped = @('CUL(→ *MYCUL)'); detail = @('파일 (N개)') }
+function Install-Pgp([string]$root, [string]$setupDir) {
+  $block = Read-ShortcutBlock $root
+  $res = @{ files = @(); added = 0; skipped = @(); detail = @() }
+  foreach ($f in @(Get-PgpFiles)) {
+    $r = Install-PgpFile $f $block (Join-Path $setupDir "$(Get-PgpTag $f)_$stamp.pgp") @() $false
+    $res.files += $f; $res.added = $r.added; $res.detail += "$f ($($r.added)개)"
+    foreach ($s in $r.skipped) { if ($res.skipped -notcontains $s) { $res.skipped += $s } }
   }
   return $res
 }
 function Uninstall-Pgp([string]$setupDir) {
   $n = 0
-  foreach ($f in @(Get-PgpFiles)) {
+  $list = @(Get-PgpFiles | ForEach-Object { @{ File = $_; Tag = (Get-PgpTag $_) } }) +
+          @(Get-AltSupports | Where-Object { Test-Path -LiteralPath (Join-Path $_.Support $_.Kind.Pgp) } |
+            ForEach-Object { @{ File = (Join-Path $_.Support $_.Kind.Pgp); Tag = (Get-AltPgpTag $_) } })
+  foreach ($it in $list) {
+    $f = $it.File
     $p = Read-Pgp $f
     if (-not (Test-HasGaBlock $p.Lines)) { continue }
     Ensure-Dir $setupDir
-    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "$(Get-PgpTag $f)_${stamp}_제거전.pgp")
+    Copy-Item -LiteralPath $f -Destination (Join-Path $setupDir "$($it.Tag)_${stamp}_제거전.pgp")
     Write-Pgp $f (Remove-GaBlock $p.Lines) $p.Enc
+    $n++
+  }
+  return $n
+}
+
+# ---------- 대안 CAD (BricsCAD·ZWCAD·GstarCAD, 0.1.6) ----------
+# 사용자 Support 폴더 (CAD 를 한 번 켜야 생김) → @(@{ Kind; Support; Title; Tag })
+function Get-AltSupports {
+  $out = @()
+  if ($AltRoot -eq '' -or -not (Test-Path -LiteralPath $AltRoot)) { return $out }
+  foreach ($k in $AltKinds) {
+    $base = Join-Path $AltRoot $k.Dir
+    if (-not (Test-Path -LiteralPath $base)) { continue }
+    foreach ($v in Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue) {
+      foreach ($l in Get-ChildItem -LiteralPath $v.FullName -Directory -ErrorAction SilentlyContinue) {
+        $s = Join-Path $l.FullName 'Support'
+        if (Test-Path -LiteralPath $s -PathType Container) {
+          $out += @{ Kind = $k; Support = $s; Title = "$($k.Name) ($($v.Name)\$($l.Name))"; Tag = ("$($k.Name)_$($v.Name)_$($l.Name)" -replace '[\\: ]', '_') }
+        }
+      }
+    }
+  }
+  return $out
+}
+# 바꾸기 전 사본 이름 앞부분: gcad.pgp → gcad_pgp_GstarCAD_R27_ko-KR
+function Get-AltPgpTag($s) { return ([IO.Path]::GetFileNameWithoutExtension($s.Kind.Pgp) + '_pgp_' + $s.Tag) }
+# 단축키 넣기 (대안 CAD) → Install-Pgp 와 같은 꼴
+function Install-AltPgp([string]$root, [string]$setupDir, $alts) {
+  $block = Read-ShortcutBlock $root
+  $res = @{ files = @(); skipped = @(); detail = @() }
+  foreach ($s in @($alts)) {
+    $f = Join-Path $s.Support $s.Kind.Pgp
+    if (-not (Test-Path -LiteralPath $f)) { continue }
+    $r = Install-PgpFile $f $block (Join-Path $setupDir "$(Get-AltPgpTag $s)_$stamp.pgp") $AltSkipShortcuts ([bool]$s.Kind.AnsiIfAscii)
+    $res.files += $f; $res.detail += "$f ($($r.added)개)"
+    foreach ($x in $r.skipped) { $x = $x -replace '\)$', ", $($s.Kind.Name))"; if ($res.skipped -notcontains $x) { $res.skipped += $x } }
+  }
+  return $res
+}
+
+# 자동 시작 파일(on_doc_load.lsp·zwcaddoc.lsp·gcaddoc.lsp)의 ED 구간
+$BOOT_BEGIN = ';;; ED CAD Tools 자동 시작 : 이 주석은 삭제하지 마십시오'
+$BOOT_END = ';;; End of ED CAD Tools : 이 주석은 삭제하지 마십시오'
+function Test-HasBootBlock([string[]]$lines) { return [bool]($lines | Where-Object { $_.Contains($BOOT_BEGIN) }) }
+function Remove-BootBlock([string[]]$lines) {
+  $out = @(); $in = $false
+  foreach ($x in $lines) {
+    if (-not $in -and $x.Contains($BOOT_BEGIN)) { $in = $true; continue }
+    if ($in) { if ($x.Contains($BOOT_END)) { $in = $false }; continue }
+    $out += $x
+  }
+  return $out
+}
+# 12-09·10 에 손으로 넣은 ED 자동 시작 파일 (구간 표시 없이 파일 전체가 ED 것)
+function Test-LegacyEdBoot([string[]]$lines) {
+  $first = @($lines | Where-Object { $_.Trim() -ne '' } | Select-Object -First 1)
+  return ($first.Count -gt 0 -and $first[0] -like ';;; ED CAD Tools - *' -and (($lines -join "`n") -match 'ED_BOOTSTRAP\.lsp'))
+}
+# ED 구간 줄들. $menu 면 설치 뒤 처음 한 번 ED_MENU_PENDING (표시값이 설치마다 달라 다시 설치하면 다시 한 번)
+function New-AltBootBlock($k, [string]$dst, [bool]$menu) {
+  $d = Fwd $dst
+  $l = @($BOOT_BEGIN,
+    ";;; ED CAD Tools $ED_VERSION - $($k.Name) 자동 시작. 설치.bat 이 넣고 제거.bat 이 뺍니다 ($(Get-Date -Format 'yyyy-MM-dd')).",
+    ";;;  $($k.Name) 가 도면을 열 때 읽음 → $d/ED_BOOTSTRAP.lsp 를 불러 ED 명령을 등록. 이 구간은 직접 고치지 마세요.",
+    ';;;  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)',
+    "(if (findfile `"$d/ED_BOOTSTRAP.lsp`")",
+    '  (progn',
+    "    (setenv `"ED_TOOLS_HOME`" `"$d`")")
+  if ($menu) {
+    $tag = "${ED_VERSION}_$stamp"
+    $l += @("    ;; 메뉴(리본 'ED Tools 01·02', 풀다운 'ED_Tools')는 이 설치 뒤 처음 한 번만 넣음",
+      "    (if (/= (getenv `"$($k.Flag)`") `"$tag`")",
+      '      (progn',
+      "        (setenv `"ED_MENU_PENDING`" `"$d`")",
+      "        (setenv `"$($k.Flag)`" `"$tag`")))")
+  }
+  $l += @("    (load `"$d/ED_BOOTSTRAP.lsp`"))",
+    "  (prompt `"\n[ED Tools] $d/ED_BOOTSTRAP.lsp 가 없어 ED 를 불러오지 않았습니다.`"))",
+    '(princ)',
+    $BOOT_END)
+  return $l
+}
+function Get-AltBootBackup($s, [string]$setupDir, [string]$suffix) {
+  return (Join-Path $setupDir ("{0}_{1}_{2}{3}.lsp" -f [IO.Path]::GetFileNameWithoutExtension($s.Kind.Boot), $s.Tag, $stamp, $suffix))
+}
+# 자동 시작 파일에 ED 구간 넣기 (사용자 내용은 그대로, 없으면 새로 만듦) → 파일 경로
+function Install-AltBoot($s, [string]$dst, [bool]$menu, [string]$setupDir) {
+  $f = Join-Path $s.Support $s.Kind.Boot
+  $enc = New-Object Text.UTF8Encoding $false
+  $rest = @()
+  if (Test-Path -LiteralPath $f) {
+    $p = Read-Pgp $f
+    $enc = $p.Enc
+    Copy-Item -LiteralPath $f -Destination (Get-AltBootBackup $s $setupDir '')
+    if (Test-HasBootBlock $p.Lines) { $rest = @(Remove-BootBlock $p.Lines) }
+    elseif (-not (Test-LegacyEdBoot $p.Lines)) { $rest = @($p.Lines) }
+  }
+  while ($rest.Count -gt 0 -and $rest[-1].Trim() -eq '') { $rest = @($rest | Select-Object -First ($rest.Count - 1)) }
+  $block = New-AltBootBlock $s.Kind $dst $menu
+  if ($rest.Count -gt 0) { Write-Pgp $f (@($rest) + '' + $block) $enc } else { Write-Pgp $f $block $enc }
+  return $f
+}
+# 제거: 이 설치 폴더를 부르는 ED 구간만 뺌. 남는 내용이 없으면 파일을 지움 → 바꾼 파일 수
+function Uninstall-AltBoot([string]$dst, [string]$setupDir) {
+  $n = 0
+  $want = ((Fwd $dst) + '/ED_BOOTSTRAP.lsp').ToUpper()
+  foreach ($s in @(Get-AltSupports)) {
+    $f = Join-Path $s.Support $s.Kind.Boot
+    if (-not (Test-Path -LiteralPath $f)) { continue }
+    $p = Read-Pgp $f
+    if (Test-HasBootBlock $p.Lines) {
+      if (-not (($p.Lines -join "`n").ToUpper().Contains($want))) { continue }   # 다른 폴더를 부르는 구간이면 그대로
+      $rest = @(Remove-BootBlock $p.Lines)
+    } elseif (Test-LegacyEdBoot $p.Lines) {
+      if (-not (($p.Lines -join "`n").ToUpper().Contains($want))) { continue }
+      $rest = @()
+    } else { continue }
+    Ensure-Dir $setupDir
+    Copy-Item -LiteralPath $f -Destination (Get-AltBootBackup $s $setupDir '_제거전')
+    if (@($rest | Where-Object { $_.Trim() -ne '' }).Count -eq 0) { Remove-Item -LiteralPath $f -Force }
+    else { Write-Pgp $f $rest $p.Enc }
     $n++
   }
   return $n
@@ -302,7 +460,7 @@ function Do-Install {
   $dst = Win $Target
 
   Say '=================================================='
-  Say " ED CAD Tools $ED_VERSION 설치 (AutoCAD·AutoCAD LT)"
+  Say " ED CAD Tools $ED_VERSION 설치 (AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD)"
   Say '=================================================='
   if (-not (Test-GaRoot $src)) {
     Warn "[ED 설치] 설치할 파일을 찾지 못했습니다: $src"
@@ -352,7 +510,7 @@ function Do-Install {
     }
   }
   $script:licenseRecord = [ordered]@{
-    name = 'ED CAD TOOLS License 1.0'; time = (Get-Date -Format 's'); user = $env:USERNAME
+    name = 'ED CAD TOOLS License 1.0'; time = (Get-Date -Format 's')   # Windows 사용자 이름은 남기지 않음 (12-05, 개인정보 안내)
     license = $true; copyTest = $true; noLiability = $true
   }
   Good '[ED 설치] 세 가지를 확인했습니다.'
@@ -360,6 +518,7 @@ function Do-Install {
   if (-not (Wait-CadClosed)) { Say '[ED 설치] 그만두었습니다. 아무것도 바꾸지 않았습니다.'; Finish 1 }
 
   $releases = @(Get-CadReleases)
+  $alts = @(Get-AltSupports)
   $old = $null
   if (Test-Path -LiteralPath $dst) {
     if (Test-GaRoot $dst) { $old = Get-GaVersion $dst }
@@ -373,10 +532,11 @@ function Do-Install {
   Say "설치할 판   : $(Get-GaVersion $src)"
   Say "설치 폴더   : $dst"
   if ($old) { Say "이전 판     : $old  (→ ${dst}_이전판_$stamp 로 옮겨 둡니다)" }
-  if ($releases.Count -gt 0) {
+  if ($releases.Count + $alts.Count -gt 0) {
     foreach ($r in $releases) { Say "찾은 CAD    : $($r.Title)  (프로파일 $($r.Profiles.Count)개)" }
+    foreach ($s in $alts) { Say "찾은 CAD    : $($s.Title)" }
   } else {
-    Warn '찾은 CAD    : 없음 — AutoCAD·AutoCAD LT 를 한 번도 켜지 않은 계정입니다.'
+    Warn '찾은 CAD    : 없음 — AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 를 한 번도 켜지 않은 계정입니다.'
   }
   Say ''
   if (-not (Ask-YN '설치할까요?')) { Say '[ED 설치] 그만두었습니다. 아무것도 바꾸지 않았습니다.'; Finish 1 }
@@ -441,16 +601,25 @@ function Do-Install {
   }
   $regDone = $false
   $menuDone = $false
-  if ($releases.Count -eq 0) {
+  $altReg = $false
+  if ($releases.Count + $alts.Count -eq 0) {
     Warn '[ED 설치] ③ CAD 설정을 찾지 못해 자동 등록을 건너뜁니다.'
-    Warn '           CAD(AutoCAD 또는 AutoCAD LT)를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 등록됩니다.'
+    Warn '           CAD(AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD)를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 등록됩니다.'
   } else {
     Say ''
     Say '[ED 설치] ③ CAD 를 켤 때 ED 가 자동으로 시작되게 CAD 설정에 등록합니다.'
-    Say "           - 신뢰할 수 있는 위치에 $dst\... 추가 (보안 경고가 안 나오게)"
-    Say '           - 시작하기 세트에 ED_BOOTSTRAP.lsp 추가'
+    if ($releases.Count -gt 0) {
+      Say "           - AutoCAD·AutoCAD LT: 신뢰할 수 있는 위치에 $dst\... 추가 (보안 경고가 안 나오게)"
+      Say '             시작하기 세트에 ED_BOOTSTRAP.lsp 추가'
+    }
+    if ($alts.Count -gt 0) {
+      Say '           - BricsCAD·ZWCAD·GstarCAD: 사용자 Support 폴더의 자동 시작 파일'
+      Say '             (on_doc_load.lsp·zwcaddoc.lsp·gcaddoc.lsp) 끝에 ED 시작 줄 추가 (파일의 다른 내용은 그대로)'
+    }
     Say '           (바꾸기 전 값은 따로 저장해 두고, 제거.bat 이 원래대로 뺍니다)'
     if (Ask-YN '           등록할까요?') {
+      $altReg = ($alts.Count -gt 0)
+      if ($releases.Count -gt 0) {
       $backup = @()
       foreach ($r in $releases) {
         $gen = Join-Path $r.Key 'FixedProfile\General'
@@ -496,10 +665,11 @@ function Do-Install {
         Set-Val $gen 'ED_AUTOSTART_PENDING' (Fwd $dst)
         $record.releases += $rr
       }
+      Say "           바꾸기 전 값: $bf"
+      }   # AutoCAD·AutoCAD LT 끝 — 대안 CAD 자동 시작 파일은 ④ 메뉴 물음 뒤에 씀
       $regDone = $true
       $record.registered = $true
       Good '[ED 설치] ③ CAD 설정 등록 완료'
-      Say "           바꾸기 전 값: $bf"
     } else {
       Say '[ED 설치] ③ 등록하지 않았습니다.'
     }
@@ -518,29 +688,46 @@ function Do-Install {
     }
   }
 
-  # ---------- 4) 단축키 (acadlt.pgp·acad.pgp) ----------
   $setupDir = Join-Path $DataDir 'setup'
   Ensure-Dir $setupDir
+  # ---------- 3-2) 대안 CAD 자동 시작 파일 (③ 에서 등록하기로 했을 때, 메뉴는 ④ 답대로) ----------
+  if ($altReg) {
+    $record.alt = @()
+    foreach ($s in $alts) {
+      $bf2 = Install-AltBoot $s $dst $menuDone $setupDir
+      $record.alt += [ordered]@{ cad = $s.Kind.Name; support = $s.Support; boot = $bf2; menu = $menuDone }
+      Say ("           · {0}: 자동 시작 {1}{2}" -f $s.Title, $bf2, $(if ($menuDone) { ' (메뉴는 처음 켤 때 한 번)' } else { '' }))
+    }
+    Good "[ED 설치] ③ BricsCAD·ZWCAD·GstarCAD 자동 시작 등록 완료 ($($alts.Count)곳, 바꾸기 전 파일: $setupDir)"
+  }
+
+  # ---------- 4) 단축키 (acadlt.pgp·acad.pgp·default.pgp·ZWCAD.pgp·gcad.pgp) ----------
   $pgpFiles = @(Get-PgpFiles)
+  $altPgp = @($alts | Where-Object { Test-Path -LiteralPath (Join-Path $_.Support $_.Kind.Pgp) })
   $scSrc = Join-Path $dst 'PGP\ED_단축키.pgp'
   $scSkipped = @()
   $scDone = $false
   Say ''
   if (-not (Test-Path -LiteralPath $scSrc)) {
     Warn "[ED 설치] ⑤ 단축키 파일이 없어 건너뜁니다: $scSrc"
-  } elseif ($pgpFiles.Count -eq 0) {
-    Warn '[ED 설치] ⑤ 단축키: CAD 단축 명령 파일(acadlt.pgp·acad.pgp)을 찾지 못했습니다.'
+  } elseif ($pgpFiles.Count + $altPgp.Count -eq 0) {
+    Warn '[ED 설치] ⑤ 단축키: CAD 단축 명령 파일(acadlt.pgp·acad.pgp·default.pgp·ZWCAD.pgp·gcad.pgp)을 찾지 못했습니다.'
     Warn '           CAD 를 한 번 켰다 끈 뒤 설치.bat 을 다시 실행하면 넣습니다.'
   } else {
     $nSc = @(Get-Content -LiteralPath $scSrc -Encoding UTF8 | Where-Object { $_ -match '^\s*[^;,\s]+\s*,\s*\*' }).Count
-    Say "[ED 설치] ⑤ 단축키 ${nSc}개(예: LFF = ED_LFF)를 CAD 단축 명령 파일(acadlt.pgp·acad.pgp) 끝에 넣습니다."
+    Say "[ED 설치] ⑤ 단축키 ${nSc}개(예: LFF = ED_LFF)를 CAD 단축 명령 파일 끝에 넣습니다."
+    Say "           ($(@(@($pgpFiles | ForEach-Object { Split-Path -Leaf $_ }) + @($altPgp | ForEach-Object { $_.Kind.Pgp }) | Select-Object -Unique) -join '·'))"
     Say '           (이미 쓰고 있는 단축키는 넣지 않고 그대로 둡니다. 바꾸기 전 파일은 따로 저장해 둡니다)'
+    if ($altPgp.Count -gt 0) { Say '           (BricsCAD·ZWCAD·GstarCAD 에는 HK(한글 명령 해석)를 넣지 않습니다 — 그 CAD 에서는 쓰지 않는 기능)' }
     if (Ask-YN '           넣을까요?') {
       $r = Install-Pgp $dst $setupDir
+      $ra = Install-AltPgp $dst $setupDir $altPgp
       $scSkipped = @($r.skipped)
+      foreach ($x in $ra.skipped) { if ($scSkipped -notcontains $x) { $scSkipped += $x } }
       $scDone = $true
-      $record.pgp = @{ files = $r.files; skipped = $scSkipped }
-      Good "[ED 설치] ⑤ 단축키 $($r.added)개를 넣었습니다: $($r.files -join ', ')"
+      $record.pgp = @{ files = @($r.files) + @($ra.files); skipped = $scSkipped }
+      Good '[ED 설치] ⑤ 단축키를 넣었습니다:'
+      foreach ($x in @($r.detail) + @($ra.detail)) { Say "           · $x" }
       if ($scSkipped.Count -gt 0) {
         Warn "           이미 다른 명령에 쓰고 있어 넣지 않은 단축키 $($scSkipped.Count)개: $($scSkipped -join ', ')"
         Warn '           이 명령은 ED_ 로 시작하는 이름으로 입력하세요 (예: ED_CUL).'
@@ -555,8 +742,9 @@ function Do-Install {
   Say ''
   Say '--------------------------------------------------'
   if ($regDone) {
-    Good ' 설치가 끝났습니다. 이제 CAD(AutoCAD LT 또는 AutoCAD)를 켜세요.'
-    Say  "  · 명령창에 '[ED Tools] 자동 시작 확인 완료' 가 한 번 나오면 정상입니다."
+    Good ' 설치가 끝났습니다. 이제 CAD 를 켜세요.'
+    if ($releases.Count -gt 0) { Say  "  · AutoCAD·AutoCAD LT: 명령창에 '[ED Tools] 자동 시작 확인 완료' 가 한 번 나오면 정상입니다." }
+    if ($altReg) { Say  "  · BricsCAD·ZWCAD·GstarCAD: 도면을 열 때 명령창에 '[ED CAD Tools $ED_VERSION] 기능 …개' 가 나오면 정상입니다." }
     if ($menuDone) { Say "  · 리본에 'ED Tools' 탭이 생깁니다. (풀다운 'ED_Tools' 가 안 보이면 명령 ED_SHOW_MENUBAR)" }
     Say  '  · 기능 찾기: 명령 ED_TOOLS  /  설치 상태: ED_SETUP_STATUS'
     if ($scDone) { Say '  · 단축키: 명령창에 LFF 처럼 입력 (목록은 명령_한눈에_보기.docx)' }
@@ -607,8 +795,10 @@ function Do-Uninstall {
     }
   }
   Good "[ED 제거] ① CAD 설정에서 ED 등록을 뺐습니다 (${n}곳)"
+  $nb = Uninstall-AltBoot $dst (Join-Path $DataDir 'setup')
+  if ($nb -gt 0) { Good "[ED 제거]    BricsCAD·ZWCAD·GstarCAD 자동 시작 파일의 ED 구간을 뺐습니다 (파일 ${nb}개, 다른 내용은 그대로)" }
   $np = Uninstall-Pgp (Join-Path $DataDir 'setup')
-  if ($np -gt 0) { Good "[ED 제거]    단축키(acadlt.pgp·acad.pgp 의 ED 구간)를 뺐습니다 (파일 ${np}개, 나머지 단축키는 그대로)" }
+  if ($np -gt 0) { Good "[ED 제거]    단축키(단축 명령 파일의 ED 구간)를 뺐습니다 (파일 ${np}개, 나머지 단축키는 그대로)" }
 
   # 2) ED 설정 (출력 설정 등) — 기본은 남김
   if (Ask-YN '[ED 제거] ② ED 가 기억한 설정(출력 설정·마지막 값 등)도 지울까요?' 'N') {

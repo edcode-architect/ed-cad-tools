@@ -3,13 +3,13 @@
 ;;;@분류      Utility
 ;;;@명령      ED_CUL
 ;;;@유형      A
-;;;@버전      0.3.7
-;;;@기준버전  0.3.6
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-11-26 '확인했음. 올린다.' — '문자 선택 <' 버튼 · [ ] { } 식 고치기)
+;;;@버전      0.3.12
+;;;@기준버전  0.3.11
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-12-09 '구현 완료 부분은 실행한 것으로 한다' — 자동 시험 통과, 화면은 쓰면서 확인)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 CUL)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.3.7 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.6 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-26 '확인했음. 올린다.') / 0.3.4 식 안의 [ ] { } 를 ( ) 와 같은 괄호로 읽음 - 전에는 단위로 읽어 고친 문자에 ]} 가 붙고 [1+2]x3 을 7 로 셈, 짝이 안 맞으면 식 잘못 · 대화창 '값 선택' 버튼을 '문자 선택' 으로 (관리자 2026-11-26) / 0.3.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.2 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.3.1 주석·안내 문구만 바꿈 - 다른 도구 이름 빼기, 꺼짐·동결 안내 다시 씀 (동작 같음, 관리자 2026-11-09) / 0.3.0 검증 결함 고침 - 식 값은 반올림 전 값으로 검산·계산(10/3 = 3.333, 100/3 × 3 = 100), \X 는 공백, 쌓은 분수·필드·여러 줄·이름 숫자(CH2400) 문자는 고치지 않음, 숨은 속성 뺌, 여러 값 중 식 문자 알림 (관리자 2026-11-06) / 0.2.2 단위 규칙 하나로 - 단위 없는 값은 단위 있는 값을 따름, 둘 다 단위가 있고 다르면 단위 다름 (합·차·평균·식·고치기, 관리자 2026-11-06 14:52)
+;;;@변경      0.3.12 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.11 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.3.10 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.9 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-12-09 '구현 완료 부분은 실행한 것으로 한다') / 0.3.8 대화창의 [기존 문자 고치기 <] 는 고친 뒤 대화창으로 돌아옴 - 여러 문자를 이어 고치고 [닫기] 로 끝, 고친 문자가 값 목록에 있으면 그 값을 다시 읽음 ([새 문자 쓰기 <] 는 전처럼 쓰고 끝) · 대화창 '하나씩 선택' 버튼을 '순서대로 선택' 으로 (관리자 2026-12-09) / 0.3.7 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.6 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-26 '확인했음. 올린다.') / 0.3.4 식 안의 [ ] { } 를 ( ) 와 같은 괄호로 읽음 - 전에는 단위로 읽어 고친 문자에 ]} 가 붙고 [1+2]x3 을 7 로 셈, 짝이 안 맞으면 식 잘못 · 대화창 '값 선택' 버튼을 '문자 선택' 으로 (관리자 2026-11-26) / 0.3.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.2 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.3.1 주석·안내 문구만 바꿈 - 다른 도구 이름 빼기, 꺼짐·동결 안내 다시 씀 (동작 같음, 관리자 2026-11-09) / 0.3.0 검증 결함 고침 - 식 값은 반올림 전 값으로 검산·계산(10/3 = 3.333, 100/3 × 3 = 100), \X 는 공백, 쌓은 분수·필드·여러 줄·이름 숫자(CH2400) 문자는 고치지 않음, 숨은 속성 뺌, 여러 값 중 식 문자 알림 (관리자 2026-11-06) / 0.2.2 단위 규칙 하나로 - 단위 없는 값은 단위 있는 값을 따름, 둘 다 단위가 있고 다르면 단위 다름 (합·차·평균·식·고치기, 관리자 2026-11-06 14:52)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -17,7 +17,8 @@
 ;;; 사용법 : ED_CUL → 연산 [합(S)/차(M)/평균(A)/곱(P)/나누기(D)/대화창(L)] <합>
 ;;;          합·평균 = 창 선택 가능 / 차·곱·나누기 = 하나씩 클릭 (차 = 첫 값 - 나머지, 곱·나누기 = 두 값)
 ;;;          → 계산식 → 쓸 위치 클릭 = 새 문자 (Enter 도 새 문자) 또는 [새 문자(T)/기존 문자 고치기(E)/끝(X)]
-;;; 대화창 : 값 목록(문자 선택 = 창 선택·하나씩 선택·순서 바꾸기·빼기) · 산출식 직접 고치기 · 소수 자리 · 쉼표 · 단위 → 쓰고 끝
+;;; 대화창 : 값 목록(문자 선택 = 창 선택 · 순서대로 선택 = 클릭한 순서 · 순서 바꾸기·빼기) · 산출식 직접 고치기 · 소수 자리 · 쉼표 · 단위 → 새 문자 쓰기 = 쓰고 끝,
+;;;          기존 문자 고치기 = 고친 뒤 대화창으로 돌아옴 (이어 고치기, [닫기] = 끝)
 ;;; 읽기   : 숫자 하나 = 그 숫자. 숫자 앞 글자는 무시, 숫자 뒤 글자 = 단위. 1,200 = 1200
 ;;;          '-' 앞에 한글·영문이 있으면 글자(EL-300 = 300), 맨 앞·공백·기호 뒤면 음수(-300, EL=-300)
 ;;; 식     : 괄호는 ( ) [ ] { } 모두 같음 (짝이 맞아야 함). 숫자 사이마다 연산 기호(+ - x × * / ÷)가 하나면 사이 글자는 무시하고 계산 (폭 5.0 * 너비 2.0 = 10.0,
@@ -45,12 +46,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -91,6 +97,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -101,22 +117,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -133,7 +154,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -191,7 +214,7 @@
 ;;;        결과에 단위가 있으면 고칠 문자의 단위를 결과 단위로 바꾸고(없으면 숫자 뒤에 붙임), 결과에 단위가 없으면 고칠 문자의 단위 그대로
 ;;;        '=' 가 있고 = 앞에 숫자가 있으면 = 뒤 숫자만 바꿈, = 뒤에 숫자가 없으면 = 뒤에 붙임 (0.2.0 관리자 결정)
 ;;;        숫자가 없는 문자는 보이는 글자 전체를 결과로 바꿈 - 서식 코드(글꼴·색 등)는 남김 (0.2.1 관리자 14:21 요청 2)
-;;;  · 대화창 (0.2.0 - 관리자 Q4 '명령창 + 대화창(L)'): 연산 질문에서 L. 값 목록(순서 바꾸기·빼기, 창 선택·하나씩 선택)
+;;;  · 대화창 (0.2.0 - 관리자 Q4 '명령창 + 대화창(L)'): 연산 질문에서 L. 값 목록(순서 바꾸기·빼기, 창 선택·순서대로 선택)
 ;;;      · 산출식 칸 (고치면 식 계산기로 다시 계산, 목록보다 우선) · 소수 자리 · 천 단위 쉼표 · 단위 칸
 ;;;      → [새 문자 쓰기 <] / [기존 문자 고치기 <] - 쓴 뒤에는 명령 끝 (관리자 결정). 소수 자리·쉼표만 기억
 ;;;  · 잠긴 레이어 객체는 빼고 개수 안내. 명령창 흐름은 설정 기억 없음 (연산은 늘 합이 기본)
@@ -898,7 +921,7 @@
         (if (and (> n 0) (> k n)) (setq run nil)))))
   (list (reverse out) 0 0 0 hl)
 )
-;;; 대화창 [하나씩 선택 <]: 목록에 이어 붙일 기록들 (hl0 = 이미 목록에 있는 객체, k0 = 그 개수 - 번호를 이어 셈)
+;;; 대화창 [순서대로 선택 <] (0.3.8 전 이름 '하나씩 선택'): 목록에 이어 붙일 기록들 (hl0 = 이미 목록에 있는 객체, k0 = 그 개수 - 번호를 이어 셈)
 (defun ed:CUL:pick-more (hl0 k0 / out hl k r top rec run)
   (setq k (1+ k0) run T hl hl0)
   (while run
@@ -1196,7 +1219,7 @@
   (setq x (cdr (assoc 360 (entget e))))
   (if (and x (dictsearch x "ACAD_FIELD")) T)
 )
-;;; 기존 문자 고치기(E): 고칠 문자를 클릭 → 숫자 하나를 바꿈 (단위는 replace 규칙). 바꿨으면 T
+;;; 기존 문자 고치기(E): 고칠 문자를 클릭 → 숫자 하나를 바꿈 (단위는 replace 규칙). 바꿨으면 ("'전' → '뒤'" 고친객체), 아니면 nil
 (defun ed:CUL:write-edit (res unit / run done r top typ d own o s mt rp)
   (setq run T)
   (while run
@@ -1225,11 +1248,11 @@
                   (ed:c1:say "  → 고치지 못했습니다.")
                   (progn
                     (if own (vl-catch-all-apply 'vla-Update (list (ed:CUL:obj own))))
-                    (ed:c1:say (strcat "  → '" (ed:CUL:vstr s mt) "' → '" (ed:CUL:vstr (cadr rp) mt) "'"
+                    (setq done (list (strcat "'" (ed:CUL:vstr s mt) "' → '" (ed:CUL:vstr (cadr rp) mt) "'") top))
+                    (ed:c1:say (strcat "  → " (car done)
                                        (cond ((eq (nth 3 rp) 'WHOLE) (strcat " (숫자가 없어 문자 전체를 바꿈" (if (/= (caddr rp) "") (strcat ", 단위 " (caddr rp) " 남김") "") ")"))
                                              ((eq (nth 3 rp) 'ADD) (strcat " (단위 " unit " 붙임)"))
-                                             (""))))
-                    (setq done T))))
+                                             ("")))))))
               ((eq (car rp) 'REFUSE)
                 (ed:c1:say (strcat "  → '" (ed:CUL:vstr s mt) "' 은 " (cadr rp) " - 고치지 않았습니다.")))
               ((eq (car rp) 'UDIFF)
@@ -1263,7 +1286,7 @@
     "    : text { key = \"why\"; width = 76; }"
     "    : row {"
     "      : button { key = \"selw\"; label = \"문자 선택 <\"; }"
-    "      : button { key = \"pick1\"; label = \"하나씩 선택 <\"; }"
+    "      : button { key = \"pick1\"; label = \"순서대로 선택 <\"; }"
     "      : button { key = \"up\"; label = \"위로\"; }"
     "      : button { key = \"dn\"; label = \"아래로\"; }"
     "      : button { key = \"del\"; label = \"빼기\"; }"
@@ -1332,7 +1355,7 @@
                                                            (EXZERO . "0 으로 나눕니다")
                                                            (EXUNIT . "식 안의 단위가 서로 다릅니다")
                                                            (FRAC . "쌓은 분수가 있습니다")))))))))
-    ((null rs) (setq res (list 'ERR "값을 선택하거나 (문자 선택 < · 하나씩 선택 <) 산출식을 입력하세요.")))
+    ((null rs) (setq res (list 'ERR "값을 선택하거나 (문자 선택 < · 순서대로 선택 <) 산출식을 입력하세요.")))
     ((eq (car lc) 'OK) (setq res lc))
     (T (setq res (list 'ERR (ed:CUL:errmsg op rs lc)))))
   (if (eq (car res) 'OK)
@@ -1451,7 +1474,7 @@
       S)
     r)
 )
-;;; 창 열기 → (상태 S)  상태 2 = 값 선택, 3 = 하나씩 선택, 4 = 새 문자 쓰기, 5 = 기존 문자 고치기, 0 = 닫기, -1 = 못 엶
+;;; 창 열기 → (상태 S)  상태 2 = 값 선택, 3 = 순서대로 선택, 4 = 새 문자 쓰기, 5 = 기존 문자 고치기, 0 = 닫기, -1 = 못 엶
 ;;;  auto (자동 시험만): 숫자 = 열자마자 done_dialog / (숫자 . 함수) = 함수에 S 를 주어 타일을 다룬 뒤 done_dialog
 ;;;   LT 2027 은 start_dialog 전에 done_dialog 를 부르면 창이 바로 닫히고 start_dialog 가 0 을 돌려줌 (사전 시험 CULD)
 (defun ed:CUL:dlg-open (S auto / path id st r2)
@@ -1479,17 +1502,38 @@
   (ed:c1:dcl-delete path)
   (list st S)
 )
-;;; 대화창 흐름: 열기 → 값 선택·하나씩 선택은 도면에서 고른 뒤 다시 엶 → 쓰기 한 번이면 끝 (관리자 결정) / 닫기 = 끝
+;;; 자동 시험만: ed:CUL:*dauto* = dlg-open 에 차례로 줄 auto 값 목록 (평소 nil = 창을 그대로 엶)
+(defun ed:CUL:dauto (/ a)
+  (if ed:CUL:*dauto* (setq a (car ed:CUL:*dauto*) ed:CUL:*dauto* (cdr ed:CUL:*dauto*)))
+  a
+)
+;;; 기존 문자를 고친 뒤 (0.3.8): 고친 객체가 값 목록에 있으면 그 값을 다시 읽음 → 새 S
+;;;  산출식이 목록 그대로였으면 새 목록 식으로 (직접 고친 식만 남김)
+(defun ed:CUL:dl-fresh (S e / rs new hit r2)
+  (setq rs (ed:CUL:g S "recs"))
+  (foreach r rs
+    (if (and e (equal (nth 9 r) e) (listp (setq r2 (ed:CUL:rd-ent e))) (not (eq (car r2) 'NOBLK)))
+      (setq new (cons r2 new) hit T)
+      (setq new (cons r new))))
+  (if hit
+    (progn
+      (if (not (ed:CUL:dl-own S)) (setq S (ed:CUL:s S "frm" nil)))
+      (ed:CUL:s S "recs" (reverse new)))
+    S)
+)
+;;; 대화창 흐름: 열기 → 문자 선택·순서대로 선택은 도면에서 선택한 뒤 다시 엶 → 새 문자 쓰기 한 번이면 끝 (관리자 결정) / 닫기 = 끝
+;;;  기존 문자 고치기는 고친 뒤 다시 엶 - 여러 문자를 이어 고침 (0.3.8 관리자 2026-12-09)
 ;;;  pre = 미리 선택한 객체. 끝나면 소수 자리·쉼표 기억
-(defun ed:CUL:dlg-run (pre / cfg S r st run got res wrote)
+(defun ed:CUL:dlg-run (pre / cfg S r st run got res wrote ed n a)
   (setq cfg (ed:c1:cfg-load "ED_CUL" ed:CUL:*defaults*)
         got (if pre (ed:CUL:ss-recs pre))
-        S (ed:CUL:dl-new (car got) cfg) run T)
+        S (ed:CUL:dl-new (car got) cfg) run T n 0)
   (if got (ed:CUL:skipped got))
   (setq ed:CUL:*dhl* (vl-remove nil (mapcar '(lambda (x) (nth 9 x)) (car got))))
   (foreach e ed:CUL:*dhl* (vl-catch-all-apply 'redraw (list e 3)))
   (while run
-    (setq r (ed:CUL:dlg-open S nil) st (car r) S (ed:CUL:s (cadr r) "msg" ""))
+    ;; 자동 시험은 auto 의 상태를 씀 (LT 는 열기 전에 닫으면 start_dialog 가 0)
+    (setq a (ed:CUL:dauto) r (ed:CUL:dlg-open S a) st (cond ((numberp a) a) (a (car a)) ((car r))) S (ed:CUL:s (cadr r) "msg" ""))
     ;; 목록에서 뺀 객체 강조 풀기
     (setq got (vl-remove nil (mapcar '(lambda (x) (nth 9 x)) (ed:CUL:g S "recs"))))
     (foreach e ed:CUL:*dhl* (if (not (member e got)) (vl-catch-all-apply 'redraw (list e 4))))
@@ -1514,15 +1558,21 @@
             (if (ed:CUL:write-new (strcat (cadr res) (caddr res)) (ed:CUL:g S "recs") nil)
               (setq wrote T run nil)
               (setq S (ed:CUL:s S "msg" "위치를 주지 않아 새 문자를 쓰지 않았습니다."))))
+          ;; 기존 문자 고치기 (0.3.8): 고친 뒤 대화창으로 돌아옴 - 닫기 = 끝
           (T
-            (if (ed:CUL:write-edit (cadr res) (caddr res))
-              (setq wrote T run nil)
+            (if (setq ed (ed:CUL:write-edit (cadr res) (caddr res)))
+              (progn
+                (setq wrote T n (1+ n) S (ed:CUL:dl-fresh S (cadr ed)))
+                (foreach x (ed:CUL:g S "recs") (if (nth 9 x) (vl-catch-all-apply 'redraw (list (nth 9 x) 3))))
+                (setq S (ed:CUL:s S "msg" (strcat "고쳤습니다 " (car ed) " - 이어서 고치거나 [닫기]"))))
               (setq S (ed:CUL:s S "msg" "고친 문자가 없습니다."))))))
       (T (setq run nil)))
     (setq ed:CUL:*dhl* (vl-remove nil (mapcar '(lambda (x) (nth 9 x)) (ed:CUL:g S "recs")))))
   (ed:c1:cfg-save "ED_CUL" (list (cons "dec" (ed:CUL:g S "dec")) (cons "cm" (ed:CUL:g S "cm")) (cons "sub1" ed:CUL:*sub1*)))
-  (setq ed:CUL:*dhl* (ed:CUL:unhi ed:CUL:*dhl*))
-  (if (and (null wrote) (= st 0)) (ed:c1:say "[ED_CUL] 대화창을 닫았습니다 (쓴 것 없음)."))
+  (setq ed:CUL:*dhl* (ed:CUL:unhi ed:CUL:*dhl*) ed:CUL:*dauto* nil)
+  (if (= st 0)
+    (ed:c1:say (if (> n 0) (strcat "[ED_CUL] 대화창을 닫았습니다 (고친 문자 " (itoa n) "개).")
+                           (if (null wrote) "[ED_CUL] 대화창을 닫았습니다 (쓴 것 없음)."))))
   wrote
 )
 

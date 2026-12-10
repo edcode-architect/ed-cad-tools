@@ -3,13 +3,13 @@
 ;;;@분류      Text
 ;;;@명령      ED_TAL
 ;;;@유형      B
-;;;@버전      0.1.4
-;;;@기준버전  0.1.3
+;;;@버전      0.1.9
+;;;@기준버전  0.1.8
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-12)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 대화창 그림의 정렬점 크기를 2배로 (점 반폭 2 → 4, 선택한 점 4 → 8, 관리자 2026-11-12) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 정렬점 12개(그림 클릭), X축/Y축/지정 점 이동, 간격 4방식
+;;;@변경      0.1.9 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.8 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.7 JUSTIFYTEXT 명령이 없는 BricsCAD·ZWCAD 에서 문자 자리맞추기가 바뀌지 않던 문제 - 객체 특성으로 바꾸고 화면 위치는 그대로 (블록 JT, AutoCAD·LT 는 JUSTIFYTEXT 그대로, 대안 CAD 시험 2026-12-09) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 대화창 그림의 정렬점 크기를 2배로 (점 반폭 2 → 4, 선택한 점 4 → 8, 관리자 2026-11-12) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 정렬점 12개(그림 클릭), X축/Y축/지정 점 이동, 간격 4방식
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -42,12 +42,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -88,6 +93,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -98,22 +113,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -130,7 +150,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -184,7 +206,7 @@
     "  label = \"문자 정렬 (ED_TAL)\";"
     "  : row {"
     "    : boxed_column {"
-    "      label = \"정렬점 — 그림에서 클릭\";"
+    "      label = \"정렬점 - 그림에서 클릭\";"
     "      : image_button { key = \"pts\"; width = 36; height = 11; color = -15; fixed_width = true; fixed_height = true; }"
     "      : text { key = \"ptname\"; width = 36; }"
     "    }"
@@ -413,6 +435,44 @@
   (reverse out)
 )
 
+;;; ---------- [블록 JT] JUSTIFYTEXT 가 없는 CAD 용 자리맞추기 (TAL·TAB·TSB 같은 내용, 2026-12-09) ----------
+;;; BricsCAD·ZWCAD 에는 JUSTIFYTEXT 명령이 없음 (ZWCAD 는 부르면 말없이 아무 일 안 함) → 객체 특성으로 바꿈. AutoCAD·LT 는 JUSTIFYTEXT 그대로
+(defun ed:TAL:nojt-p () (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*,ZWCAD*"))
+;;; 외곽 왼쪽 아래 점 / nil
+(defun ed:TAL:jbox (o / a b r)
+  (setq r (vl-catch-all-apply 'vla-GetBoundingBox (list o 'a 'b)))
+  (if (not (vl-catch-all-error-p r)) (vlax-safearray->list a))
+)
+;;; 문자 하나(TEXT·MTEXT) 자리맞추기를 opt 로 — 화면 위치 그대로 (바꾸기 전·뒤 외곽 왼쪽 아래가 같도록 다시 옮김)
+;;;  opt = JUSTIFYTEXT 옵션 ("_TL" … "_BR" "_Left" "_Center" "_Right" "_Middle") → T / nil
+(defun ed:TAL:just1 (en opt / k o mt a b0 b1 p r)
+  (setq k (strcase (vl-string-left-trim "_" opt))
+        o (vlax-ename->vla-object en)
+        mt (= (cdr (assoc 0 (entget en))) "MTEXT")
+        a (cdr (assoc k (if mt
+                          '(("TL" . 1) ("TC" . 2) ("TR" . 3) ("ML" . 4) ("MC" . 5) ("MR" . 6) ("BL" . 7) ("BC" . 8) ("BR" . 9)
+                            ("LEFT" . 7) ("CENTER" . 8) ("RIGHT" . 9) ("MIDDLE" . 5))
+                          '(("LEFT" . 0) ("CENTER" . 1) ("RIGHT" . 2) ("MIDDLE" . 4) ("TL" . 6) ("TC" . 7) ("TR" . 8)
+                            ("ML" . 9) ("MC" . 10) ("MR" . 11) ("BL" . 12) ("BC" . 13) ("BR" . 14))))))
+  (if (and a (setq b0 (ed:TAL:jbox o)))
+    (progn
+      (setq r (vl-catch-all-apply
+                '(lambda ()
+                   (if mt
+                     (vla-put-AttachmentPoint o a)
+                     (progn
+                       (setq p (vla-get-InsertionPoint o))
+                       (vla-put-Alignment o a)
+                       (if (/= a 0) (vla-put-TextAlignmentPoint o p))))
+                   (if (setq b1 (ed:TAL:jbox o)) (vla-Move o (vlax-3d-point b1) (vlax-3d-point b0))))))
+      (not (vl-catch-all-error-p r))))
+)
+;;; 선택 묶음 모두 (JUSTIFYTEXT ss "" opt 와 같은 일)
+(defun ed:TAL:just-ss (ss opt / i)
+  (setq i 0)
+  (repeat (sslength ss) (ed:TAL:just1 (ssname ss i) opt) (setq i (1+ i)))
+)
+;;; ---------- [블록 JT 끝] ----------
 ;;; ---------- 실행 (창이 닫힌 뒤) ----------
 (defun ed:TAL:apply (ss cfg / rec mode gm i e tx mt skip done fail p items ref h0 d xs ys k from to)
   (setq rec (assoc (ed:c1:cfg-get cfg "jp") ed:TAL:*points*)
@@ -436,8 +496,8 @@
       (if p (setq p (trans p 1 0)))
       ;; 3. 자리맞추기를 고른 정렬점으로 바꾼다 (화면 위치는 그대로) — LT 기본 명령 JUSTIFYTEXT
       ;; [호환 구역]
-      (if (> (sslength tx) 0) (command "_.JUSTIFYTEXT" tx "" (nth 2 rec)))
-      (if (> (sslength mt) 0) (command "_.JUSTIFYTEXT" mt "" (nth 3 rec)))
+      (if (> (sslength tx) 0) (if (ed:TAL:nojt-p) (ed:TAL:just-ss tx (nth 2 rec)) (command "_.JUSTIFYTEXT" tx "" (nth 2 rec))))
+      (if (> (sslength mt) 0) (if (ed:TAL:nojt-p) (ed:TAL:just-ss mt (nth 3 rec)) (command "_.JUSTIFYTEXT" mt "" (nth 3 rec))))
       ;; 4. 바뀐 정렬점을 읽어 순서대로 놓는다
       (setq items (ed:TAL:sort (ed:TAL:items (list tx mt)) mode)
             ref (if p p (cadr (car items)))

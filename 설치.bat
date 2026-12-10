@@ -1,6 +1,6 @@
 @echo off
 chcp 949 >nul
-rem ED CAD Tools 0.1.5 - 설치 (두 번 눌러 실행). 하는 일은 ED_CAD_Tools\Setup\ED_Setup.ps1 에 적혀 있음
+rem ED CAD Tools 0.1.6 - 설치 (두 번 눌러 실행). 하는 일은 ED_CAD_Tools\Setup\ED_Setup.ps1 에 적혀 있음
 setlocal
 set "PS1=%~dp0ED_CAD_Tools\Setup\ED_Setup.ps1"
 if exist "%PS1%" goto run

@@ -1,4 +1,5 @@
-;;; ED CAD Tools v0.1.5 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; ED CAD Tools v0.1.6 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10)
 ;;; 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05)
 ;;; 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04)
 ;;; 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01)
@@ -98,7 +99,7 @@
             (setq r (vl-catch-all-apply 'vla-Load
                       (list (vla-get-MenuGroups (vlax-get-acad-object)) cuix))))
           (if (ed:boot:group "ED")
-            (prompt "\n[ED Tools] ED 메뉴를 넣었습니다 — 리본 'ED Tools' 탭, 풀다운 'ED_Tools' (풀다운이 안 보이면 ED_SHOW_MENUBAR)")
+            (prompt "\n[ED Tools] ED 메뉴를 넣었습니다 — 리본 'ED Tools 01·02' 탭, 풀다운 'ED_Tools' (풀다운이 안 보이면 ED_SHOW_MENUBAR)")
             (progn
               (prompt (strcat "\n[ED Tools] 메뉴를 자동으로 넣지 못했습니다"
                               (if (vl-catch-all-error-p r) (strcat " (" (vl-catch-all-error-message r) ")") "")

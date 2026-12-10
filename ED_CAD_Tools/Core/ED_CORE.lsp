@@ -1,5 +1,5 @@
 ;;; ==========================================================================
-;;; ED CAD Tools Core v0.1.5 (0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: GA CAD Tools 에서 ED CAD Tools 로 이름 바꿈, 사무실 내부용 — 2026-11-11 / 0.1.0: 배포판 0.1.0 으로 판 번호 새로 시작, 옛 0.4.3 — 2026-11-09) — 머리말 자동 등록 로더 (ANSI 파일 사전 검사: 파일 크기 방식)
+;;; ED CAD Tools Core v0.1.6 (0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: GA CAD Tools 에서 ED CAD Tools 로 이름 바꿈, 사무실 내부용 — 2026-11-11 / 0.1.0: 배포판 0.1.0 으로 판 번호 새로 시작, 옛 0.4.3 — 2026-11-09) — 머리말 자동 등록 로더 (ANSI 파일 사전 검사: 파일 크기 방식)
 ;;; 파일 형식 : UTF-8 (BOM 없음), CRLF
 ;;; 라이선스  : ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -17,7 +17,7 @@
 
 (vl-load-com)
 
-(setq ed:*version* "0.1.5")
+(setq ed:*version* "0.1.6")
 (setq ed:*categories* '("Architecture" "Modify" "Text" "Dimension" "Layer" "Block" "Sheet" "Quantity" "Data" "Utility"))
 (setq ed:*category-labels*
   '(("All" . "전체") ("Architecture" . "건축도면") ("Modify" . "그리기·수정")
@@ -39,6 +39,11 @@
 (setq ed:*skipped* nil)    ; (파일 이유)
 (setq ed:*shadowed* nil)   ; (명령 버전 경로 이유)
 (setq ed:*startup* nil)    ; @시작 예 인 Official 모듈의 명령 (시작할 때 로드)
+;;; AutoCAD·AutoCAD LT 에서만 쓰는 기능 (0.1.6, 관리자 결정 2026-12-09·10)
+;;;  BricsCAD·ZWCAD·GstarCAD 는 한글 자판으로 친 명령을 '알 수 없는 명령' 으로 끝내 ED_HK 가 받지 못함 → 그 CAD 에서는 등록하지 않음
+(setq ed:*autodesk-only* '("ED_HK"))
+(setq ed:*cad-excluded* nil) ; (파일 이유) — 이 CAD 에서 쓰지 않아 등록하지 않은 기능 (ED_DIAG 에 표시, '제외' 개수에는 넣지 않음)
+(defun ed:autodesk-p () (wcmatch (strcase (getvar "PRODUCT")) "AUTOCAD*"))
 
 ;;; ---------- 문자열·표시 보조 ----------
 (defun ed:split (s delimiter / i n token result c)
@@ -133,11 +138,16 @@
   hit
 )
 
+;;; GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춤 → GstarCAD 일 때만 인코딩 없이 엶 (기능 파일 ed:c1:open 과 같음, 관리자 승인 2026-12-10). 그 밖 CAD 는 그대로
+(defun ed:open-enc (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
 ;;; ---------- 머리말 읽기 ----------
 ;;; 파일 앞 60줄에서 ;;;@키 값 을 읽어 ((키 . 값) ...) 로 돌려준다
 (defun ed:read-header (path / h ln n out pos key)
   (setq n 0 out nil)
-  (if (setq h (open path "r" "utf8"))
+  (if (setq h (ed:open-enc path "r" "utf8"))
     (progn
       (while (and (< n 60) (setq ln (read-line h)))
         (setq n (1+ n))
@@ -200,18 +210,20 @@
       (setq hdr nil res (cons nil "UTF-8 아님 (ANSI로 저장됨) → 메모장 '다른 이름으로 저장'에서 UTF-8로 저장"))
       (setq hdr (ed:read-header path)
             res (ed:header-row hdr (strcat rel "/" f) dist)))
-    (if (car res)
-      (progn
+    (cond
+      ((and (car res) (member (strcase (car res)) ed:*autodesk-only*) (not (ed:autodesk-p)))
+        (setq ed:*cad-excluded* (cons (list (strcat rel "/" f) "AutoCAD·AutoCAD LT 전용 — 이 CAD 에서는 쓰지 않음") ed:*cad-excluded*)))
+      ((car res)
         (ed:add-row res)
         (if (and (= dist "official") (= (ed:hget hdr "시작") "예"))
           (setq ed:*startup* (cons (nth 4 res) ed:*startup*))))
-      (setq ed:*skipped* (cons (list (strcat rel "/" f) (cdr res)) ed:*skipped*))))
+      (T (setq ed:*skipped* (cons (list (strcat rel "/" f) (cdr res)) ed:*skipped*)))))
 )
 
 ;;; v0.3 등록부(PSV) 호환: 머리말 등록에 없는 명령만 추가
 (defun ed:read-legacy-psv (rel / path h line row)
   (setq path (ed:join-path ed:*root* rel))
-  (if (and (findfile path) (setq h (open path "r" "utf8")))
+  (if (and (findfile path) (setq h (ed:open-enc path "r" "utf8")))
     (progn
       (while (setq line (read-line h))
         (if (and (> (strlen line) 1) (/= (substr line 1 1) "#"))
@@ -237,7 +249,7 @@
 )
 
 (defun ed:reload-registry ()
-  (setq ed:*registry* nil ed:*skipped* nil ed:*shadowed* nil ed:*startup* nil)
+  (setq ed:*registry* nil ed:*skipped* nil ed:*shadowed* nil ed:*startup* nil ed:*cad-excluded* nil)
   (ed:scan-folder "Modules/Official" "official")
   (ed:scan-folder "Modules/Community" "community")
   (ed:read-legacy-psv "Registry/ED_User_Modules.psv")
@@ -276,7 +288,9 @@
 
 (defun ed:dcl-temp (lines / path h)
   (setq path (vl-filename-mktemp "ed_core_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (기능 파일 ed:c1:dcl-write 와 같음, 관리자 승인 2026-12-09). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, 관리자 승인 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn (foreach ln lines (write-line ln h)) (close h) path))
 )
 
@@ -422,6 +436,10 @@
     (progn
       (prompt "\n--- 등록에서 제외된 파일 (이유) ---")
       (foreach r ed:*skipped* (prompt (strcat "\n" (car r) " → " (cadr r))))))
+  (if ed:*cad-excluded*
+    (progn
+      (prompt "\n--- 이 CAD 에서 쓰지 않는 기능 (이유) ---")
+      (foreach r ed:*cad-excluded* (prompt (strcat "\n" (car r) " → " (cadr r))))))
   (prompt "\n==================================================")
   (princ)
 )

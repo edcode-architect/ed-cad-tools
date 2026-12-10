@@ -1,9 +1,9 @@
 # ED CAD TOOLS
 
-AutoCAD LT·AutoCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음입니다.
+AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음입니다.
 **Free to Use · Source Available** — 무료로 쓰고, LISP 원본 소스를 보고 고칠 수 있습니다.
 
-- 판: **0.1.5** · 기능 137개 · 단축키 154개
+- 판: **0.1.6** · 기능 143개 · 단축키 160개
 - 운영: ED CODE · <https://www.edcode.kr>
 - 라이선스: ED CAD TOOLS License 1.0 — 전문 [LICENSE.txt](LICENSE.txt)
 
@@ -12,10 +12,11 @@ AutoCAD LT·AutoCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음
 | CAD | 상태 |
 | --- | --- |
 | AutoCAD LT 2027 한글판 | 시험을 마친 CAD (이 배포판의 기준) |
-| AutoCAD | 시험을 마친 CAD — 같은 설치 파일로 설치 (AutoCAD·AutoCAD LT 공용) |
-| ZWCAD · GstarCAD · BricsCAD · CADian | 준비 중 — 확인이 끝나는 대로 CAD 마다 설치 파일을 따로 배포 |
+| AutoCAD | 시험을 마친 CAD — 같은 설치 파일로 설치 |
+| BricsCAD V27 · ZWCAD 2026 · GstarCAD 2027 | 시험을 마친 CAD — 같은 설치 파일로 설치 (0.1.6 부터). HK(한글 명령 해석)는 빼고 기능 142개, 다른 점은 [설치 설명서](ED_CAD_Tools/Docs/설치_설명서.md) 8장 |
+| CADian | 준비 중 |
 
-다른 판·다른 CAD 에서는 시험하지 않았습니다.
+설치 파일 하나로 다섯 CAD 에 모두 설치됩니다. 다른 판·다른 CAD 에서는 시험하지 않았습니다.
 
 ## 내려받기와 설치
 
@@ -62,6 +63,7 @@ ED_CAD_Tools/
 - 프로그램이 만든 결과와 도면의 정확성은 사용자가 직접 확인합니다. 이 프로그램은 건축사의 전문적 판단과 도면 검토를 대신하지 않습니다.
 - 프로그램을 쓰다가 도면·파일이 손상되거나 내용이 잘못되거나 사라져도 권리자와 배포자는 책임지지 않습니다 (라이선스 제8조·제9조).
 - 프로그램은 회원가입·사용자 인증을 하지 않고, 개인정보를 모으지 않으며, 스스로 인터넷에 연결하지 않습니다.
+- 설치·제거에 쓰는 기록 `install_record.json` 은 이 PC 의 `%APPDATA%\ED_CAD_Tools\setup` 에만 남고 밖으로 보내지 않습니다. 설치 판·시각·설치 위치, 사용 조건 확인 여부, 제거할 때 되돌릴 CAD 설정 값이 들어 있으며 사용자 이름은 적지 않습니다. 제거.bat 은 이 기록으로 CAD 설정을 원래대로 되돌립니다.
 
 ## 오류 신고와 문의
 
@@ -79,4 +81,4 @@ ED_CAD_Tools/
 
 Copyright (c) 2026 강진호 (ED CODE) · ED CAD TOOLS License 1.0
 
-AutoCAD·AutoCAD LT 는 Autodesk, Inc. 의, Windows·PowerShell 은 Microsoft Corporation 의 상표입니다. ED CAD TOOLS 는 이들 회사와 관계없는 무료 보조 도구입니다.
+AutoCAD·AutoCAD LT 는 Autodesk, Inc. 의, BricsCAD 는 Bricsys NV 의, ZWCAD 는 ZWSOFT 의, GstarCAD 는 Gstarsoft 의, Windows·PowerShell 은 Microsoft Corporation 의 상표입니다. ED CAD TOOLS 는 이들 회사와 관계없는 무료 보조 도구입니다.

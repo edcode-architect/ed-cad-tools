@@ -3,13 +3,13 @@
 ;;;@분류      Modify
 ;;;@명령      ED_HPM
 ;;;@유형      A
-;;;@버전      0.1.5
-;;;@기준버전  0.1.4
+;;;@버전      0.1.10
+;;;@기준버전  0.1.9
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-17)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 G8)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-17 화면 확인 '확인했다. 올린다') / 0.1.2 무늬가 타일 안에서 되풀이되면 반복 단위를 스스로 줄임 (예: 920 x 1000 벽돌 → 920 x 100) - 반복 간격이 범위만큼 긴 이음(대시)을 CAD 화면이 일부 빼먹던 문제, 테두리를 선택하지 않아 빠진 가장자리 줄도 채워짐 (관리자 2026-11-17 화면 확인 '왼쪽이 오른쪽 결과로 나왔다') / 0.1.1 테두리 사각형(선택 전체 범위와 꼭 맞는 닫힌 사각 폴리선)은 타일 틀로만 쓰고 패턴에서 뺌 - 그것만 선택하면 그대로 사각 격자, 결과 안내에 선택한 객체 수·미리 선택한 객체로 만든다는 안내 (관리자 2026-11-17 화면 확인 '세로선만 원했는데 가로선이 나옴' → Q1 '닫힌 사각형은 틀로만') / 0.1.0 최초 작성 — 선택한 선·호·원·폴리선·점을 패턴 한 칸(타일)으로 삼아 해치 패턴 파일(이름.pat)을 사용자 지원 폴더에 만듦. 타일은 두 점 또는 Enter = 선택한 객체 범위, 곡선은 짧은 직선으로 나눔, 비스듬한 선은 반복되도록 각도를 맞춤, 기본 패턴 파일은 고치지 않음 (관리자 2026-11-17 '권장안대로')
+;;;@변경      0.1.10 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 · 해치 패턴 목록 - GstarCAD 의 기본 패턴 파일(gcadiso.pat·gcad.pat)을 찾지 못해 기본 15개만 보였음 → GstarCAD 일 때만 이 두 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.9 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.8 패턴 파일을 둘 폴더 찾기 목록 끝에 acadiso.pat 을 더함 - ZWCAD 는 acadiso.pat 을 자기 패턴 파일(ZWCADISO.pat)로 찾아 주는데 목록에 없어 폴더를 못 찾고 패턴을 만들지 못하던 문제 (AutoCAD·LT·BricsCAD 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.7 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.6 패턴 파일을 둘 폴더를 BricsCAD 패턴 파일(iso.pat·default.pat)로도 찾음 - BricsCAD 에서 폴더를 못 찾아 오류로 멈추던 문제 (AutoCAD·LT 는 그대로, 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-17 화면 확인 '확인했다. 올린다') / 0.1.2 무늬가 타일 안에서 되풀이되면 반복 단위를 스스로 줄임 (예: 920 x 1000 벽돌 → 920 x 100) - 반복 간격이 범위만큼 긴 이음(대시)을 CAD 화면이 일부 빼먹던 문제, 테두리를 선택하지 않아 빠진 가장자리 줄도 채워짐 (관리자 2026-11-17 화면 확인 '왼쪽이 오른쪽 결과로 나왔다') / 0.1.1 테두리 사각형(선택 전체 범위와 꼭 맞는 닫힌 사각 폴리선)은 타일 틀로만 쓰고 패턴에서 뺌 - 그것만 선택하면 그대로 사각 격자, 결과 안내에 선택한 객체 수·미리 선택한 객체로 만든다는 안내 (관리자 2026-11-17 화면 확인 '세로선만 원했는데 가로선이 나옴' → Q1 '닫힌 사각형은 틀로만') / 0.1.0 최초 작성 — 선택한 선·호·원·폴리선·점을 패턴 한 칸(타일)으로 삼아 해치 패턴 파일(이름.pat)을 사용자 지원 폴더에 만듦. 타일은 두 점 또는 Enter = 선택한 객체 범위, 곡선은 짧은 직선으로 나눔, 비스듬한 선은 반복되도록 각도를 맞춤, 기본 패턴 파일은 고치지 않음 (관리자 2026-11-17 '권장안대로')
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -41,12 +41,17 @@
 ;;; [공통 구역 ed:c1]  ※ 수정 금지 ※   v1 동결 2026-10-27 (LT 2027 한글판 검증)
 ;;; 모든 ED 기능 파일에 똑같이 들어 있는 부분입니다. 여러 파일에 있어도 서로
 ;;; 충돌하지 않습니다. 개선이 필요하면 관리자가 ed:c2 로 새 버전을 만듭니다.
+;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
+;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
+;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
 ;;;   ed:c1:cancel-p   ESC 취소인지 판별
 ;;;   ed:c1:locked-p   잠긴 레이어 객체인지 판별
 ;;;   ed:c1:report     "처리 n / 건너뜀 m / 실패 k" 출력
+;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
+;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
@@ -87,6 +92,16 @@
                      " / 실패 " (itoa fail)))
 )
 
+;; GstarCAD 의 open 은 인코딩 인자를 받지 않음 (주면 '인수가 너무 많음') → GstarCAD 일 때만 인코딩 없이 엶.
+;; GstarCAD 는 인코딩 없이 쓰면 CP949, 읽을 때는 UTF-8·CP949 를 알아서 읽음 (2026-12-10 확인). 그 밖 CAD 는 그대로
+(defun ed:c1:open (path mode enc)
+  (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (open path mode) (open path mode enc))
+)
+
+;; GstarCAD 는 (vl-catch-all-apply 'command-s 목록) 꼴을 '잘못된 기능' 으로 거부함 (apply 는 됨, 2026-12-10 확인)
+;; → (vl-catch-all-apply 'ed:c1:cmd-s (list 목록)) 으로 부름. 모든 CAD 에서 같은 동작
+(defun ed:c1:cmd-s (args) (apply 'command-s args))
+
 (defun ed:c1:cfg-file (id / base dir)
   (setq base (getenv "APPDATA"))
   (if (or (null base) (= base "")) (setq base (getvar "TEMPPREFIX")))
@@ -97,22 +112,27 @@
   (strcat dir "\\" id ".txt")
 )
 
-(defun ed:c1:cfg-load (id defaults / f h ln pos key out)
+(defun ed:c1:cfg-load (id defaults / f h ln pos key out ls)
   (setq out defaults f (ed:c1:cfg-file id))
-  (if (and (findfile f) (setq h (open f "r" "utf8")))
+  (if (and (findfile f) (setq h (ed:c1:open f "r" "utf8")))
     (progn
-      (while (setq ln (read-line h))
+      (while (setq ln (read-line h)) (setq ls (cons ln ls)))
+      (close h)
+      ;; UTF-8 이 아닌 파일(BricsCAD 는 "utf8" 을 주어도 CP949 로 씀)은 깨진 글자(U+FFFD)로 읽힘 → 인코딩 없이 다시 읽음
+      ;; (AutoCAD·LT·ZWCAD·BricsCAD 모두 인코딩 없이 열면 CP949·UTF-8 을 알아서 읽음, 2026-12-10 확인). UTF-8 파일은 동작 같음
+      (if (and (vl-some '(lambda (x) (vl-string-search (chr 65533) x)) ls) (setq h (open f "r")))
+        (progn (setq ls nil) (while (setq ln (read-line h)) (setq ls (cons ln ls))) (close h)))
+      (foreach ln (reverse ls)
         (if (setq pos (vl-string-search "=" ln))
           (progn
             (setq key (substr ln 1 pos))
             (if (assoc key out)
-              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))
-      (close h)))
+              (setq out (subst (cons key (substr ln (+ pos 2))) (assoc key out) out))))))))
   out
 )
 
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (open (ed:c1:cfg-file id) "w" "utf8"))
+  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
     (progn
       (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
       (close h)
@@ -129,7 +149,9 @@
 
 (defun ed:c1:dcl-write (lines / path h)
   (setq path (vl-filename-mktemp "ed_dlg_" nil ".dcl"))
-  (if (setq h (open path "w" "utf8-bom"))
+  ;; ZWCAD 는 DCL 을 한글 ANSI(CP949)로만 읽음 → ZWCAD 일 때만 인코딩 없이 씀 (CP949 에 없는 글자는 ZWCAD 가 U+XXXX 꼴로 적음). 그 밖 CAD 는 그대로
+  ;; GstarCAD 도 인코딩 없이 (인코딩 인자를 받지 않음, CP949 로 써서 대화창 한글 바름 2026-12-10)
+  (if (setq h (if (wcmatch (strcase (getvar "PRODUCT")) "ZWCAD*,GSTARCAD*") (open path "w") (open path "w" "utf8-bom")))
     (progn
       (foreach ln lines (write-line ln h))
       (close h)
@@ -452,16 +474,20 @@
 )
 
 ;;; ---------- 파일·이름 ----------
-;;; 패턴 파일을 둘 폴더 = acadltiso.pat(없으면 acadlt.pat) 이 있는 사용자 지원 폴더
+;;; 패턴 파일을 둘 폴더 = acadltiso.pat(없으면 acadlt.pat, BricsCAD 는 iso.pat·default.pat, ZWCAD 는 acadiso.pat = ZWCADISO.pat) 이 있는 사용자 지원 폴더
 (defun ed:HPM:dir (/ f)
-  (if (setq f (cond ((findfile "acadltiso.pat")) ((findfile "acadlt.pat"))))
+  (if (setq f (cond ((findfile "acadltiso.pat")) ((findfile "acadlt.pat")) ((findfile "iso.pat")) ((findfile "default.pat")) ((findfile "acadiso.pat"))
+                      ;; GstarCAD 패턴 파일 (12-10, 앞 파일이 없을 때만 — AutoCAD·LT 는 앞에서 찾아 그대로)
+                      ((and (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") (findfile "gcadiso.pat")))))
     (vl-string-right-trim "\\" (vl-string-translate "/" "\\" (vl-filename-directory f))))
 )
 (defun ed:HPM:file (dir nm) (strcat dir "\\" nm ".pat"))
 (defun ed:HPM:norm (f) (strcase (vl-string-translate "/" "\\" f)))
 ;;; 패턴 파일 목록: 기본 파일 + 지원 경로(ACADPREFIX)의 .pat 모두 (HS 패턴 목록과 같은 범위)
 (defun ed:HPM:patfiles (/ s p dirs out f)
-  (foreach f '("acadltiso.pat" "acadlt.pat" "acadiso.pat" "acad.pat")
+  (foreach f (append '("acadltiso.pat" "acadlt.pat" "acadiso.pat" "acad.pat")
+                   ;; GstarCAD 의 기본 패턴 파일 이름 (12-10, GstarCAD 일 때만 — 그 밖 CAD 목록 그대로)
+                   (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") '("gcadiso.pat" "gcad.pat")))
     (if (setq f (findfile f)) (setq out (append out (list (vl-string-translate "/" "\\" f))))))
   (setq s (cond ((getvar "ACADPREFIX")) ("")))
   (while (/= s "")
@@ -516,7 +542,7 @@
 )
 ;;; 파일 쓰기 (영문만, BOM 없음) → T / nil
 (defun ed:HPM:write (path lines / h)
-  (if (setq h (open path "w" "utf8"))
+  (if (setq h (ed:c1:open path "w" "utf8"))
     (progn (foreach ln lines (write-line ln h)) (close h) T))
 )
 ;;; 한 번에: 조각·타일 → 파일
