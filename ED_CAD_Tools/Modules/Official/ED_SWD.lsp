@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_SWD
 ;;;@유형      B
-;;;@버전      0.1.7
-;;;@기준버전  0.1.6
+;;;@버전      0.1.8
+;;;@기준버전  0.1.7
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-17)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 G6)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.7 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.5 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 점 찍기를 연속으로 - 시작점 → 다음 점 …(C 닫기, U 되돌리기) → Enter 로 꺾인 벽 하나. 꺾인 곳에서 앞 벽이 모서리 끝까지 가서 끝에 스터드, 다음 벽은 앞 벽 바로 다음에서 첫 스터드, 면 선·마감선·중심선은 꺾인 곳에서 서로 만남. 여러 점 벽은 시작점부터 배치(두 점 벽은 전처럼 왼쪽 끝부터) (관리자 2026-11-17) / 0.1.1 명령을 시작하면 대화창 없이 기억 값으로 바로 두 점 그리기(시작점 → 끝점), 선·폴리선 선택은 옵션 L, 대화창은 옵션 S (전에는 대화창이 먼저 뜨고 기본이 선 선택이었음, 관리자 2026-11-17) / 0.1.0 최초 작성 — 견본 stud.dxf 기준: 경량 벽체 메탈 스터드(KS, W 50·65·75·90·100 × 45, 홈 W50·65 하나 · 나머지 둘) 단면을 기준선을 따라 간격(기본 450)으로 놓고, 스터드 면 선(ETC)·석고보드 마감선(FIN, 겹 수·두께)을 양면 또는 일면으로 (관리자 2026-11-16)
+;;;@변경      0.1.8 선종류 - CEN 레이어를 새로 만들 때 CEN·CENTER 선종류가 도면에 이미 있을 때만 붙여 새 도면에서는 실선이었음 → CEN 을 도면에 없으면 선종류 파일에서 불러오고, 파일에도 없으면 사무소 정의(60,-1,0,-1)로 직접 만듦, 그래도 안 되면 CENTER (관리자 결정 2026-12-10) / 0.1.7 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.5 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 점 찍기를 연속으로 - 시작점 → 다음 점 …(C 닫기, U 되돌리기) → Enter 로 꺾인 벽 하나. 꺾인 곳에서 앞 벽이 모서리 끝까지 가서 끝에 스터드, 다음 벽은 앞 벽 바로 다음에서 첫 스터드, 면 선·마감선·중심선은 꺾인 곳에서 서로 만남. 여러 점 벽은 시작점부터 배치(두 점 벽은 전처럼 왼쪽 끝부터) (관리자 2026-11-17) / 0.1.1 명령을 시작하면 대화창 없이 기억 값으로 바로 두 점 그리기(시작점 → 끝점), 선·폴리선 선택은 옵션 L, 대화창은 옵션 S (전에는 대화창이 먼저 뜨고 기본이 선 선택이었음, 관리자 2026-11-17) / 0.1.0 최초 작성 — 견본 stud.dxf 기준: 경량 벽체 메탈 스터드(KS, W 50·65·75·90·100 × 45, 홈 W50·65 하나 · 나머지 둘) 단면을 기준선을 따라 간격(기본 450)으로 놓고, 스터드 면 선(ETC)·석고보드 마감선(FIN, 겹 수·두께)을 양면 또는 일면으로 (관리자 2026-11-16)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -189,6 +189,7 @@
 (setq ed:SWD:*ly-face* '("ETC" . 9))
 (setq ed:SWD:*ly-fin* '("FIN" . 43))
 (setq ed:SWD:*ly-cen* '("CEN" . 1))
+(setq ed:SWD:*ltdefs* '(("HID" "Hidden line for all scale" 1.5 -0.8) ("CEN" "Center line for all scale" 60.0 -1.0 0.0 -1.0)))   ; 도면·선종류 파일에 HID·CEN 이 없을 때 직접 만드는 정의 (사무소 acadltiso.lin 과 같은 값, 12-10)
 ;;; 스터드 단면 고정값 (견본 stud.dxf, 도면 단위 mm)
 (setq ed:SWD:*h* 45.0)      ; 스터드 폭 H (플랜지 길이)
 (setq ed:SWD:*t* 1.0)       ; 두께 (화면용, 규격 0.8)
@@ -305,7 +306,31 @@
 )
 
 ;;; ---------- 레이어·객체 ----------
-;;; p = (이름 . 색). 없으면 그 색으로 만듦(CEN 은 CEN·CENTER 선종류가 있으면 붙임), 있으면 그대로
+;;; 선종류: names 앞 이름부터 — 도면에 있으면 그대로, 없으면 acadltiso.lin 등에서 불러옴, 그래도 없으면 *ltdefs* 정의(HID·CEN)로 만듦.
+;;;  안 되면 다음 이름 (HID → HIDDEN, CEN → CENTER) → 이름 / nil
+(defun ed:SWD:ltype (names / r f d)
+  (foreach nm names
+    (if (and (null r) (tblsearch "LTYPE" nm)) (setq r nm))
+    (foreach fl (append '("acadltiso.lin" "acadlt.lin" "acadiso.lin" "iso.lin" "default.lin") (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") '("gcadiso.lin" "gcad.lin")))   ; GstarCAD 선종류 파일 (12-10, GstarCAD 만)
+      (if (and (null r) (setq f (findfile fl)))
+        (progn
+          (vl-catch-all-apply 'vla-Load (list (vla-get-Linetypes (ed:SWD:doc)) nm f))
+          (if (tblsearch "LTYPE" nm) (setq r nm)))))
+    (if (and (null r) (setq d (assoc nm ed:SWD:*ltdefs*)))
+      (progn
+        (ed:SWD:ltype-make d)
+        (if (tblsearch "LTYPE" nm) (setq r nm)))))
+  r
+)
+;;; 선종류 정의 d = (이름 설명 길이…) 로 도면에 선종류를 만듦 (양수 = 선, 음수 = 틈, 0 = 점)
+(defun ed:SWD:ltype-make (d)
+  (vl-catch-all-apply 'entmake
+    (list (append (list '(0 . "LTYPE") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbLinetypeTableRecord")
+                        (cons 2 (car d)) '(70 . 0) (cons 3 (cadr d)) '(72 . 65)
+                        (cons 73 (length (cddr d))) (cons 40 (apply '+ (mapcar 'abs (cddr d)))))
+                  (apply 'append (mapcar '(lambda (x) (list (cons 49 x) '(74 . 0))) (cddr d))))))
+)
+;;; p = (이름 . 색). 없으면 그 색으로 만듦(CEN 은 선종류 CEN — 없으면 불러오거나 만듦, 안 되면 CENTER), 있으면 그대로
 (defun ed:SWD:layer (p / ly lt)
   (if (not (tblsearch "LAYER" (car p)))
     (progn
@@ -314,7 +339,7 @@
         (progn
           (vl-catch-all-apply 'vla-put-Color (list ly (cdr p)))
           (if (and (= (car p) "CEN")
-                   (setq lt (cond ((tblsearch "LTYPE" "CEN") "CEN") ((tblsearch "LTYPE" "CENTER") "CENTER"))))
+                   (setq lt (ed:SWD:ltype '("CEN" "CENTER"))))
             (vl-catch-all-apply 'vla-put-Linetype (list ly lt)))))))
   (if (tblsearch "LAYER" (car p)) (car p) (getvar "CLAYER"))
 )

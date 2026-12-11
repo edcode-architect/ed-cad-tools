@@ -1,5 +1,5 @@
 ;;; ==========================================================================
-;;; ED CAD Tools Core v0.1.6 (0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: GA CAD Tools 에서 ED CAD Tools 로 이름 바꿈, 사무실 내부용 — 2026-11-11 / 0.1.0: 배포판 0.1.0 으로 판 번호 새로 시작, 옛 0.4.3 — 2026-11-09) — 머리말 자동 등록 로더 (ANSI 파일 사전 검사: 파일 크기 방식)
+;;; ED CAD Tools Core v0.1.7 (0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개), BricsCAD 메뉴 맞추기 (2026-12-11) / 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: GA CAD Tools 에서 ED CAD Tools 로 이름 바꿈, 사무실 내부용 — 2026-11-11 / 0.1.0: 배포판 0.1.0 으로 판 번호 새로 시작, 옛 0.4.3 — 2026-11-09) — 머리말 자동 등록 로더 (ANSI 파일 사전 검사: 파일 크기 방식)
 ;;; 파일 형식 : UTF-8 (BOM 없음), CRLF
 ;;; 라이선스  : ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -17,7 +17,7 @@
 
 (vl-load-com)
 
-(setq ed:*version* "0.1.6")
+(setq ed:*version* "0.1.7")
 (setq ed:*categories* '("Architecture" "Modify" "Text" "Dimension" "Layer" "Block" "Sheet" "Quantity" "Data" "Utility"))
 (setq ed:*category-labels*
   '(("All" . "전체") ("Architecture" . "건축도면") ("Modify" . "그리기·수정")

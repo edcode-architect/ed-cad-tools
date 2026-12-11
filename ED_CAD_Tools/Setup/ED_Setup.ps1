@@ -1,5 +1,5 @@
 ﻿# ==========================================================================
-# ED CAD Tools 0.1.6 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
+# ED CAD Tools 0.1.7 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
 #  설치.bat / 제거.bat 이 부른다. 직접 실행하지 않아도 된다.
 #
 #  설치가 하는 일
@@ -46,7 +46,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ED_VERSION = '0.1.6'
+$ED_VERSION = '0.1.7'
 # 시험이 -RegRoot(LT 가짜 설정)만 넘기면 실제 AutoCAD·대안 CAD 설정은 건드리지 않음
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('RegRootAcad')) { $RegRootAcad = '' }
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('AltRoot')) { $AltRoot = '' }

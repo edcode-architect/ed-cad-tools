@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_DTD
 ;;;@유형      A
-;;;@버전      0.1.8
-;;;@기준버전  0.1.7
+;;;@버전      0.1.9
+;;;@기준버전  0.1.8
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-24)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 G4)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 선종류 파일 찾기 목록 끝에 acadiso.lin 을 더함 - ZWCAD 는 acadiso.lin 을 자기 선종류 파일(ZWCADiso.lin)로 찾아 주는데 목록에 없어 HID·HIDDEN·BATTING 을 못 불러오던 문제 (AutoCAD·LT·BricsCAD 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.5 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.4 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음, 원·접선 선종류 HID 가 없으면 HIDDEN - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.1 원본 원·확대 원·접선은 선종류를 HID 로 (도면에 없으면 acadlt.lin·acadltiso.lin 에서 불러옴), 복사한 배팅선(선종류 BATTING)은 선종류 축척 × 배율 (관리자 2026-11-24) / 0.1.0 최초 — 상세도가 필요한 곳의 중심·반지름으로 원을 그리고, 원 안·걸친 객체를 복사해 선·해치는 원에서 자름 (블록은 통째로, 원본 그대로). 배율만큼 원과 함께 키워 미리보기를 보며 놓을 곳(확대 원 중심)을 찍고, 두 원 사이에 엇갈린 접선 2개 (관리자 2026-11-24, 참고 도면 D:\Temp\det.dxf. Q1 문자·치수·지시선은 복사 안 함 · Q2 외부참조는 빼고 블록은 걸치면 통째로 · Q3 두 원이 겹치면 안내 후 다시 찍기 · Q4 잠긴 레이어 객체도 넣음)
+;;;@변경      0.1.9 선종류 - 원·접선의 HID 가 도면·선종류 파일에 없으면 HIDDEN 을 acadlt.lin(인치)에서 먼저 불러와 무늬가 1/25.4 로 작아져 실선처럼 보였음 → acadltiso.lin 을 먼저 찾음 · HID 는 사무소 선종류 파일에만 있어 다른 PC 에서는 HIDDEN 으로 그려졌음 → 파일에도 없으면 사무소 정의(1.5,-0.8)로 직접 만듦 (관리자 결정 2026-12-10) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 선종류 파일 찾기 목록 끝에 acadiso.lin 을 더함 - ZWCAD 는 acadiso.lin 을 자기 선종류 파일(ZWCADiso.lin)로 찾아 주는데 목록에 없어 HID·HIDDEN·BATTING 을 못 불러오던 문제 (AutoCAD·LT·BricsCAD 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.5 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.4 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음, 원·접선 선종류 HID 가 없으면 HIDDEN - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.1 원본 원·확대 원·접선은 선종류를 HID 로 (도면에 없으면 acadlt.lin·acadltiso.lin 에서 불러옴), 복사한 배팅선(선종류 BATTING)은 선종류 축척 × 배율 (관리자 2026-11-24) / 0.1.0 최초 — 상세도가 필요한 곳의 중심·반지름으로 원을 그리고, 원 안·걸친 객체를 복사해 선·해치는 원에서 자름 (블록은 통째로, 원본 그대로). 배율만큼 원과 함께 키워 미리보기를 보며 놓을 곳(확대 원 중심)을 찍고, 두 원 사이에 엇갈린 접선 2개 (관리자 2026-11-24, 참고 도면 D:\Temp\det.dxf. Q1 문자·치수·지시선은 복사 안 함 · Q2 외부참조는 빼고 블록은 걸치면 통째로 · Q3 두 원이 겹치면 안내 후 다시 찍기 · Q4 잠긴 레이어 객체도 넣음)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -564,8 +564,9 @@
 (setq ed:DTD:*lcol* 6)         ; 레이어가 없을 때 만드는 색 (사무소 규칙 SYM 6)
 (setq ed:DTD:*ltype* "HID")    ; 원·접선 선종류 (레이어와 상관없이 객체에 지정)
 (setq ed:DTD:*ltype-alt* "HIDDEN")    ; HID 를 못 찾을 때 (BricsCAD 선종류 파일에는 HID 가 없음)
-(setq ed:DTD:*lin-files* (append '("acadlt.lin" "acadltiso.lin" "iso.lin" "default.lin" "acadiso.lin") (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") '("gcadiso.lin" "gcad.lin"))))   ; GstarCAD 는 gcadiso.lin (12-10, GstarCAD 만)
-   ; HID 가 도면에 없을 때 불러올 파일 (acadiso.lin = ZWCAD 는 ZWCADiso.lin)
+(setq ed:DTD:*lin-files* (append '("acadltiso.lin" "acadlt.lin" "iso.lin" "default.lin" "acadiso.lin") (if (wcmatch (strcase (getvar "PRODUCT")) "GSTARCAD*") '("gcadiso.lin" "gcad.lin"))))   ; GstarCAD 는 gcadiso.lin (12-10, GstarCAD 만)
+   ; HID 가 도면에 없을 때 불러올 파일 (acadiso.lin = ZWCAD 는 ZWCADiso.lin). 미터 파일(acadltiso.lin)을 인치 파일보다 먼저 (12-10)
+(setq ed:DTD:*ltdefs* '(("HID" "Hidden line for all scale" 1.5 -0.8) ("CEN" "Center line for all scale" 60.0 -1.0 0.0 -1.0)))   ; 도면·선종류 파일에 HID·CEN 이 없을 때 직접 만드는 정의 (사무소 acadltiso.lin 과 같은 값, 12-10)
 (setq ed:DTD:*batt* "BATTING*") ; 선종류 축척을 배율만큼 곱할 선종류 (배팅 단열재)
 ;;; 복사하지 않는 종류 — 문자·치수·지시선 (Q1, 상세도 축척에 맞게 새로 적음)
 (setq ed:DTD:*txt-types* "TEXT,MTEXT,*DIMENSION,LEADER,MULTILEADER,TOLERANCE,ATTDEF,ACAD_TABLE")
@@ -1005,15 +1006,25 @@
 (defun ed:DTD:line (p q lay lt)
   (entmakex (append (list '(0 . "LINE") (cons 8 lay)) (if lt (list (cons 6 lt))) (list (cons 10 p) (cons 11 q))))
 )
-;;; 선종류 nm 이 도면에 있게 함 (없으면 *lin-files* 에서 불러옴) → nm / nil (못 찾음)
-(defun ed:DTD:ltype (nm / lts f)
+;;; 선종류 nm 이 도면에 있게 함 (없으면 *lin-files* 에서 불러옴, 그래도 없으면 *ltdefs* 정의로 만듦) → nm / nil (못 찾음)
+(defun ed:DTD:ltype (nm / lts f d)
   (if (not (tblsearch "LTYPE" nm))
     (progn
       (setq lts (vla-get-Linetypes (ed:DTD:doc)))
       (foreach f ed:DTD:*lin-files*
         (if (and (not (tblsearch "LTYPE" nm)) (findfile f))
-          (vl-catch-all-apply 'vla-Load (list lts nm f))))))
+          (vl-catch-all-apply 'vla-Load (list lts nm f))))
+      (if (and (not (tblsearch "LTYPE" nm)) (setq d (assoc nm ed:DTD:*ltdefs*)))
+        (ed:DTD:ltype-make d))))
   (if (tblsearch "LTYPE" nm) nm)
+)
+;;; 선종류 정의 d = (이름 설명 길이…) 로 도면에 선종류를 만듦 (양수 = 선, 음수 = 틈, 0 = 점)
+(defun ed:DTD:ltype-make (d)
+  (vl-catch-all-apply 'entmake
+    (list (append (list '(0 . "LTYPE") '(100 . "AcDbSymbolTableRecord") '(100 . "AcDbLinetypeTableRecord")
+                        (cons 2 (car d)) '(70 . 0) (cons 3 (cadr d)) '(72 . 65)
+                        (cons 73 (length (cddr d))) (cons 40 (apply '+ (mapcar 'abs (cddr d)))))
+                  (apply 'append (mapcar '(lambda (x) (list (cons 49 x) '(74 . 0))) (cddr d))))))
 )
 ;;; 객체가 보이는 선종류 이름 (객체 지정, ByLayer 면 레이어 선종류) — 대문자
 (defun ed:DTD:lt-of (e / ed lt tb)

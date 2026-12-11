@@ -1,4 +1,6 @@
-;;; ED CAD Tools v0.1.6 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; ED CAD Tools v0.1.7 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; 0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개) (2026-12-11). BricsCAD 메뉴 맞추기 — BricsCAD 는 cuix 를 불러올 때 만든 .cui·.resz 를 계속 써서 메뉴가 바뀌어도
+;;;   옛 메뉴가 남음 → ED 메뉴의 .cui 가 cuix 보다 오래되었으면 켤 때 내리고 지운 뒤 cuix 를 다시 불러옴 (BricsCAD 만)
 ;;; 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10)
 ;;; 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05)
 ;;; 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04)
@@ -95,6 +97,8 @@
               (setq f (vl-catch-all-apply 'vla-get-MenuFileName (list g)))
               (if (not (and (= (type f) 'STR) (= (strcase f) (strcase cuix))))
                 (vl-catch-all-apply 'vla-Unload (list g)))))
+          ;; BricsCAD: 이 폴더에 남은 옛 .cui·.resz (cuix 보다 오래됨)는 지움 — 두면 새 cuix 대신 옛 메뉴를 씀
+          (if (ed:boot:bcad-p) (ed:boot:bcad-clear-stale cuix))
           (if (not (ed:boot:group "ED"))
             (setq r (vl-catch-all-apply 'vla-Load
                       (list (vla-get-MenuGroups (vlax-get-acad-object)) cuix))))
@@ -105,6 +109,48 @@
                               (if (vl-catch-all-error-p r) (strcat " (" (vl-catch-all-error-message r) ")") "")
                               ". 손으로 넣기: CUILOAD → [찾아보기] → 아래 파일 → [로드]"))
               (prompt (strcat "\n             " cuix))))))))
+  nil
+)
+
+;;; ---------- BricsCAD 메뉴 맞추기 (2026-12-11) ----------
+;;; BricsCAD 는 cuix 를 불러올 때 같은 폴더에 .cui·.resz 를 만들고 그 뒤로는 그것을 메뉴로 씀 (cuix 를 바꿔도 옛 메뉴가 남음).
+;;; 켤 때 cui 가 없으면 ED 메뉴가 빠짐. 내리고 .cui·.resz 를 지운 뒤 cuix 를 불러오면 묻는 창 없이 새로 만듦 (BricsCAD V27 확인)
+(defun ed:boot:bcad-p () (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*"))
+;;; 파일 고친 시각 (년 월 일 시 분 초 밀리초) / nil
+(defun ed:boot:ftime (f / s)
+  (if (setq s (vl-file-systime f)) (list (nth 0 s) (nth 1 s) (nth 3 s) (nth 4 s) (nth 5 s) (nth 6 s) (nth 7 s))))
+;;; 파일 a 가 b 보다 먼저 고쳐졌나 (a 가 없으면 T, b 가 없으면 nil)
+(defun ed:boot:older-p (a b / ta tb)
+  (setq ta (ed:boot:ftime a) tb (ed:boot:ftime b))
+  (cond ((null tb) nil)
+        ((null ta) T)
+        (T (while (and ta (= (car ta) (car tb))) (setq ta (cdr ta) tb (cdr tb)))
+           (and ta (< (car ta) (car tb))))))
+;;; cuix 옆의 .cui 가 cuix 보다 오래되었으면 .cui·.resz 를 지움 → 지웠으면 T
+(defun ed:boot:bcad-clear-stale (cuix / base)
+  (setq base (substr cuix 1 (- (strlen cuix) 5)))
+  (if (and (findfile (strcat base ".cui")) (ed:boot:older-p (strcat base ".cui") cuix))
+    (progn (vl-file-delete (strcat base ".cui")) (vl-file-delete (strcat base ".resz")) T)))
+;;; 켤 때마다: ED 메뉴가 이 설치 폴더의 .cui 이고 그 .cui 가 cuix 보다 오래되었으면 다시 불러옴 (BricsCAD 만, 메뉴를 넣지 않은 사람은 그대로)
+(defun ed:boot:bcad-menu-sync (/ cuix cui g f r)
+  (if (and ed:*root* (not ed:*installing*) (ed:boot:bcad-p))
+    (progn
+      (setq cuix (vl-string-translate "/" "\\" (ed:join-path ed:*root* "Menu/ED_CAD_Tools.cuix"))
+            cui (substr cuix 1 (1- (strlen cuix))))
+      (if (and (findfile cuix)
+               (setq g (ed:boot:group "ED"))
+               (= (type (setq f (vl-catch-all-apply 'vla-get-MenuFileName (list g)))) 'STR)
+               (= (strcase f) (strcase cui))
+               (ed:boot:older-p cui cuix))
+        (progn
+          (vl-catch-all-apply 'vla-Unload (list g))
+          (ed:boot:bcad-clear-stale cuix)
+          (setq r (vl-catch-all-apply 'vla-Load (list (vla-get-MenuGroups (vlax-get-acad-object)) cuix)))
+          (if (ed:boot:group "ED")
+            (prompt "\n[ED Tools] BricsCAD ED 메뉴를 새 메뉴 파일로 바꿨습니다.")
+            (prompt (strcat "\n[ED Tools] BricsCAD ED 메뉴를 다시 넣지 못했습니다"
+                            (if (vl-catch-all-error-p r) (strcat " (" (vl-catch-all-error-message r) ")") "")
+                            ". 손으로 넣기: CUILOAD → [찾아보기] → " cuix)))))))
   nil
 )
 
@@ -121,6 +167,7 @@
           (prompt (strcat "\n[ED Tools] 메뉴 도움말 로드 실패: "
                           (vl-catch-all-error-message ed:*menu-help-load-result*)))))
       (prompt "\n[ED Tools] 메뉴 도움말이 설치되지 않았습니다."))
-    (ed:boot:menu-pending))
+    (ed:boot:menu-pending)
+    (ed:boot:bcad-menu-sync))
   (prompt "\n[ED Tools] 설치를 취소했거나 폴더가 올바르지 않습니다. APPLOAD를 다시 실행하세요."))
 (princ)

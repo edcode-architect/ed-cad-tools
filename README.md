@@ -3,7 +3,7 @@
 AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음입니다.
 **Free to Use · Source Available** — 무료로 쓰고, LISP 원본 소스를 보고 고칠 수 있습니다.
 
-- 판: **0.1.6** · 기능 144개 · 단축키 161개
+- 판: **0.1.7** · 기능 150개 · 단축키 167개
 - 운영: ED CODE · <https://www.edcode.kr>
 - 라이선스: ED CAD TOOLS License 1.0 — 전문 [LICENSE.txt](LICENSE.txt)
 
@@ -13,7 +13,7 @@ AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작�
 | --- | --- |
 | AutoCAD LT 2027 한글판 | 시험을 마친 CAD (이 배포판의 기준) |
 | AutoCAD | 시험을 마친 CAD — 같은 설치 파일로 설치 |
-| BricsCAD V27 · ZWCAD 2026 · GstarCAD 2027 | 시험을 마친 CAD — 같은 설치 파일로 설치 (0.1.6 부터). HK(한글 명령 해석)는 빼고 기능 142개, 다른 점은 [설치 설명서](ED_CAD_Tools/Docs/설치_설명서.md) 8장 |
+| BricsCAD V27 · ZWCAD 2026 · GstarCAD 2027 | 시험을 마친 CAD — 같은 설치 파일로 설치 (0.1.6 부터). HK(한글 명령 해석)는 빼고 기능 149개, 다른 점은 [설치 설명서](ED_CAD_Tools/Docs/설치_설명서.md) 8장 |
 | CADian | 준비 중 |
 
 설치 파일 하나로 다섯 CAD 에 모두 설치됩니다. 다른 판·다른 CAD 에서는 시험하지 않았습니다.
