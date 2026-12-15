@@ -1,0 +1,57 @@
+name: ED CAD Tools download counts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ed-download-counts.yml']
+  release:
+    types: [published, edited]
+permissions:
+  contents: write
+concurrency:
+  group: ed-download-counts
+  cancel-in-progress: false
+jobs:
+  counts:
+    if: github.repository == 'edcode-architect/ed-cad-tools' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Save public stable ZIP counts on an independent branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/releases?per_page=100" --slurp > "$RUNNER_TEMP/releases.json"
+          gh api "repos/$REPO/releases/latest" --jq .tag_name > "$RUNNER_TEMP/latest"
+          git init -q -b download-stats
+          git remote add origin "https://github.com/$REPO.git"
+          gh auth setup-git
+          if git ls-remote --exit-code origin refs/heads/download-stats; then
+            git fetch --depth=1 origin refs/heads/download-stats
+            git reset --soft FETCH_HEAD
+          fi
+          python3 - <<'PY'
+          import datetime, json, os, pathlib, re
+          temp = pathlib.Path(os.environ['RUNNER_TEMP'])
+          tag = (temp/'latest').read_text().strip()
+          items = []
+          for page in json.loads((temp/'releases.json').read_text()):
+              for r in page:
+                  if r['draft'] or r['prerelease']:
+                      continue
+                  for a in r['assets']:
+                      if a['state']=='uploaded' and re.fullmatch(r'ED_CAD_Tools_\d+(?:\.\d+)+\.zip', a['name'], re.I):
+                          items.append(dict(id=a['id'], name=a['name'], tag=r['tag_name'], count=a['download_count']))
+          if not items or not tag or any(type(a['count']) != int or a['count'] < 0 for a in items):
+              raise ValueError('Invalid release data')
+          now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+          pathlib.Path('counts.json').write_text(json.dumps(dict(at=now, tag=tag, assets=items), indent=2)+'\n')
+          PY
+          git add counts.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Refresh public ZIP download counts'
+          git push origin HEAD:refs/heads/download-stats
