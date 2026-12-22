@@ -3,20 +3,23 @@
 ;;;@분류      Text
 ;;;@명령      ED_TAL
 ;;;@유형      B
-;;;@버전      0.1.9
-;;;@기준버전  0.1.8
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-12)
+;;;@버전      0.1.12
+;;;@기준버전  0.1.11
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-16)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.9 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.8 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.7 JUSTIFYTEXT 명령이 없는 BricsCAD·ZWCAD 에서 문자 자리맞추기가 바뀌지 않던 문제 - 객체 특성으로 바꾸고 화면 위치는 그대로 (블록 JT, AutoCAD·LT 는 JUSTIFYTEXT 그대로, 대안 CAD 시험 2026-12-09) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 대화창 그림의 정렬점 크기를 2배로 (점 반폭 2 → 4, 선택한 점 4 → 8, 관리자 2026-11-12) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 정렬점 12개(그림 클릭), X축/Y축/지정 점 이동, 간격 4방식
+;;;@변경      0.1.12 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.11 @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-16 - 시작 때 대화창, 반복 한 번·두 번·Esc, 반복 뒤 U, 동작 같음) / 0.1.10 시작하면 대화창 먼저 (그 뒤 문자 선택, 미리 선택한 문자가 있으면 그것) · 정렬 뒤 반복 - 오른쪽 클릭·Space·Enter 한 번 = 대화창 없이 같은 설정으로 다시 (문자 선택부터), 이어서 한 번 더(문자를 선택하지 않고) = 대화창, Esc·다른 키 = 끝. 스크립트 실행 중에는 반복하지 않음 (관리자 요청 2026-12-16) / 0.1.9 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.8 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.7 JUSTIFYTEXT 명령이 없는 BricsCAD·ZWCAD 에서 문자 자리맞추기가 바뀌지 않던 문제 - 객체 특성으로 바꾸고 화면 위치는 그대로 (블록 JT, AutoCAD·LT 는 JUSTIFYTEXT 그대로, 대안 CAD 시험 2026-12-09) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 대화창 그림의 정렬점 크기를 2배로 (점 반폭 2 → 4, 선택한 점 4 → 8, 관리자 2026-11-12) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 정렬점 12개(그림 클릭), X축/Y축/지정 점 이동, 간격 4방식
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
 ;;; 여러 문자의 정렬점을 고른 점으로 바꾸고, 한 줄로 맞춰 정렬합니다. (관리자 TSA 확장)
-;;; 사용법 : ED_TAL → 문자 선택 (미리 골라 두어도 됨) → 대화창
+;;; 사용법 : ED_TAL → 대화창 (시작할 때마다 먼저 나옴)
 ;;;          → 그림에서 정렬점 클릭, 이동 방식·간격 선택 → [확인]
+;;;          → 문자 선택 (미리 선택해 두었으면 그 문자)
 ;;;          → 기준점 지정 (Enter = 맨 위 또는 맨 왼쪽 문자 기준)
+;;;          → 반복: 오른쪽 클릭·Space·Enter 한 번 = 같은 설정으로 다시 (대화창 없이 문자 선택부터)
+;;;                  두 번 (문자 선택 물음에서 한 번 더) = 대화창,  Esc = 끝
 ;;; 이동 방식
 ;;;   X축만 맞춤 : 정렬점의 X를 기준점에 맞춤 (세로로 줄 세우기). 간격은 위→아래
 ;;;   Y축만 맞춤 : 정렬점의 Y를 기준점에 맞춤 (가로로 줄 세우기). 간격은 왼쪽→오른쪽
@@ -45,6 +48,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -54,6 +58,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -132,12 +137,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
@@ -231,7 +263,8 @@
     "    }"
     "  }"
     "  : text { key = \"msg\"; width = 64; }"
-    "  : text { label = \"[확인] 뒤 기준점을 찍습니다. Enter = 맨 위(Y축 맞춤은 맨 왼쪽) 문자 기준\"; }"
+    "  : text { label = \"[확인] 뒤 문자를 선택합니다 (미리 선택한 문자가 있으면 그것).\"; }"
+    "  : text { label = \"그다음 기준점 - Enter = 맨 위(Y축 맞춤은 맨 왼쪽) 문자 기준\"; }"
     "  ok_cancel;"
     "}"))
 
@@ -375,15 +408,16 @@
 
 ;;; ---------- 정렬 계산 ----------
 
-;;; 문자 선택: 미리 고른 문자가 있으면 그것을 쓴다
-(defun ed:TAL:select (/ ss)
-  (setq ss (ssget "_I" ed:TAL:*filter*))
-  (if ss
-    (sssetfirst nil nil)
-    (progn
-      (ed:c1:say "[ED_TAL] 정렬할 문자를 선택하세요.")
-      (setq ss (ssget ed:TAL:*filter*))))
+;;; 미리 선택한 문자 (없으면 nil) — 대화창을 열기 전에 받아 둔다
+(defun ed:TAL:pre (/ ss)
+  (if (setq ss (ssget "_I" ed:TAL:*filter*)) (sssetfirst nil nil))
   ss
+)
+
+;;; 문자 선택 (대화창 [확인] 뒤)
+(defun ed:TAL:select ()
+  (ed:c1:say "[ED_TAL] 정렬할 문자를 선택하세요.")
+  (ssget ed:TAL:*filter*)
 )
 
 ;;; 문자의 현재 정렬점 (WCS)
@@ -533,26 +567,64 @@
   (ed:c1:report "ED_TAL" done skip fail)
 )
 
+;;; ---------- 반복 (0.1.10) ----------
+;;; 스크립트 실행 중인가 (그때는 반복하지 않음)
+(defun ed:TAL:script-p () (= 4 (logand 4 (getvar "CMDACTIVE"))))
+
+;;; 정렬 뒤 키 기다리기 → 'again (오른쪽 클릭·Space·Enter) / nil (그 밖의 키 = 끝)
+;;;  grread 값 (LT 2027, ED_MC 와 같음): Enter (2 13) · Space (2 32) · 오른쪽 클릭 (11 0) 다음 (12 점) / (25 …)
+;;;  왼쪽 클릭 (3 점) 은 무시
+(defun ed:TAL:wait (/ g k v a)
+  (prompt "\n[ED_TAL] 오른쪽 클릭·Space·Enter = 같은 설정으로 다시 (두 번 = 대화창) / Esc = 끝: ")
+  (while (null a)
+    (setq g (grread nil 2 0) k (car g) v (cadr g))
+    (cond
+      ((= k 3) nil)
+      ((and (= k 2) (member v '(13 32))) (setq a 'again))
+      ((= k 11) (grread nil 2 0) (setq a 'again))
+      ((= k 25) (setq a 'again))
+      (T (setq a 'end))))
+  (if (= a 'again) 'again)
+)
+
 ;;; ---------- 명령 ----------
-(defun c:ED_TAL (/ *error* st cfg ss res)
+(defun c:ED_TAL (/ *error* st cfg ss res run)
   (defun *error* (msg)
     (setq ed:TAL:*tmp* (ed:c1:dcl-delete ed:TAL:*tmp*))
     (setq st (ed:c1:end st))
     (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_TAL] 오류: " msg)))
     (princ))
-  (setq cfg (ed:c1:cfg-load "ED_TAL" ed:TAL:*defaults*))
-  (if (setq ss (ed:TAL:select))
+  (setq cfg (ed:c1:cfg-load "ED_TAL" ed:TAL:*defaults*)
+        ss (ed:TAL:pre))
+  ;; 시작하면 대화창 먼저 → [확인] 뒤 문자 선택 (미리 선택한 문자가 있으면 그것)
+  (setq res (ed:TAL:dialog cfg)
+        cfg (cadr res))
+  (if (= (car res) 1)
     (progn
-      (setq res (ed:TAL:dialog cfg)
-            cfg (cadr res))
-      (if (= (car res) 1)
-        (progn
-          (ed:c1:cfg-save "ED_TAL" cfg)
-          (setq st (ed:c1:begin '("CMDECHO")))
-          (setvar "CMDECHO" 0)
-          (ed:TAL:apply ss cfg)
-          (setq st (ed:c1:end st)))))
-    (ed:c1:say "[ED_TAL] 선택된 문자가 없습니다."))
+      (if (null ss) (setq ss (ed:TAL:select)))
+      (if (null ss) (ed:c1:say "[ED_TAL] 선택된 문자가 없습니다."))
+      (setq run (and ss T))
+      (while run
+        (ed:c1:cfg-save "ED_TAL" cfg)
+        (setq st (ed:c1:begin '("CMDECHO")))
+        (setvar "CMDECHO" 0)
+        (ed:TAL:apply ss cfg)
+        (setq st (ed:c1:end st)
+              ss nil run nil)
+        ;; 반복: 한 번 = 같은 설정으로 문자 선택부터, 선택 물음에서 한 번 더 = 대화창
+        (if (and (not (ed:TAL:script-p)) (ed:TAL:wait))
+          (progn
+            (ed:c1:say "[ED_TAL] 정렬할 문자를 선택하세요 (오른쪽 클릭·Space·Enter = 대화창)")
+            (if (setq ss (ssget ed:TAL:*filter*))
+              (setq run T)
+              (progn
+                (setq res (ed:TAL:dialog cfg)
+                      cfg (cadr res))
+                (if (= (car res) 1)
+                  (if (setq ss (ed:TAL:select))
+                    (setq run T)
+                    (ed:c1:say "[ED_TAL] 선택된 문자가 없습니다.")))))))))
+    (if ss (sssetfirst nil ss)))
   (princ)
 )
 

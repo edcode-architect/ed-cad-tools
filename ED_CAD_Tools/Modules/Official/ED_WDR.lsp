@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_WDR
 ;;;@유형      B
-;;;@버전      0.1.2
-;;;@기준버전  0.1.1
-;;;@상태      CAD 실행 검증 (LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD, 관리자 확인 2026-12-11)
+;;;@버전      0.1.9
+;;;@기준버전  0.1.8
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-22)
 ;;;@시험CAD   AutoCAD LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD (자동 시험 WDR — GstarCAD 는 스크립트 U 한 번만 다름, 키보드 U 는 관리자 확인)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.2 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-11, 대안 CAD 3종 포함), 동작은 0.1.0 그대로. [0.1.1] 머리말만 - @시험CAD 에 BricsCAD·ZWCAD·GstarCAD (대안 CAD 자동 시험 2026-12-11), 동작은 0.1.0 그대로. [0.1.0] 처음 만듦 - 대화창에서 종류·개구부 폭(폭 입력 또는 두 점)·문틀 깊이를 정하고, 벽 면에서 개구부를 찍으면 벽을 끊고 끝을 막은 뒤 창호를 그림. 종류 6가지(외여닫이문·양여닫이문·외미닫이문·미서기창·이중 미서기창·고정창), 모양은 확정 시안 2 (관리자 확정 2026-12-10). 문틀 깊이 = 벽 두께 + 양쪽 돌출(기본 25) 또는 직접 입력(벽 중심), 창 프레임은 크기 고정·벽 중심(창짝·유리는 외부 쪽, 12-11), 창대 선은 선택한 외부·내부 모서리에서 개구부 크기만큼. 창호 번호 기호 없음
+;;;@변경      0.1.9 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-22), 동작은 0.1.8 그대로 [0.1.8] 창 내부·외부 쪽 모서리와 창 위치 점을 찍을 때 개구부 첫 점에서 고무줄 선이 나옴 - 첫 점을 기준으로 직교(F8)·거리 입력으로 벽과 직각인 내부·외부 지점을 찍을 수 있음, 찍는 동안 십자선(SNAPANG)을 벽 방향에 맞춰 빗벽에서도 직교가 벽과 직각, 끝나면 원래 각도로 (관리자 2026-12-22) [0.1.7] 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) [0.1.6] 벽 구조체 구분을 BW 처럼 - 레이어(또는 보이는 색)로, 한 벽에 여러 가지면 처음 한 번 선을 찍어 기억 (대화창에서 다시 고름), 실내 마감 레이어도 대화창 칸 (기본 FIN, 쉼표로 여러 개). 첫 점 가까이(50 안)의 구조체 선을 벽 면으로 봄. 막는 선 자리의 '이미 있는 선' 은 막는 선과 같은 레이어 선만 (구조체 끝은 구조체 레이어 선만 — 다른 레이어 선이 있어도 그림). 창 위치 기준 기억 - 찍은 점에 가장 가까운 벽 선(구조체 외부·내부 면, 외부·내부 쪽 n번째 선, 가장 바깥 선 = 마감선)과 외부·내부 끝·돌출을 기억해 다음 창은 그 벽의 같은 선에 맞춤, 창 위치 물음의 빈 Enter = 지난 기준 (처음은 벽 중심), C = 벽 중심 (관리자 2026-12-21). [0.1.5] 창 위치를 내부 끝(I)으로 정하면 내부 쪽 창대 선은 그리지 않음 (외부 쪽 창대 선은 그대로, 관리자 2026-12-16). 머리말 설명 줄 끝에 마침표 (사용설명서 문장 붙음). [0.1.4] 창 넣는 순서 - 내부 쪽 모서리를 먼저, 외부 쪽 모서리 다음 (각 창대 선 그대로). 그 다음 창 위치: 맞출 창틀 끝 [외부 끝(O)/내부 끝(I)] 을 고르고 점을 찍으면 그 창틀 끝을 점에서 돌출 길이만큼 바깥(외부 끝은 외부 쪽, 내부 끝은 실내 쪽)에 둠 - 돌출 길이는 찍을 때마다 묻고 기억 (처음 0, 음수 = 점보다 안으로). 빈 Enter = 전처럼 벽 중심 (관리자 2026-12-14). [0.1.3] 벽 끝 막는 선 자리에 이미 선이 있으면 그리지 않음 - 막는 선과 같은 줄에 겹친 선(선·경량 폴리선의 곧은 구간, 닫힌 폴리선 포함, 끊지 않는 레이어 *CEN*·*CNTL*·WID·HID 빼고)이 덮은 부분은 건너뛰고 남은 부분만 그림, 모두 덮이면 그 막는 선은 안 그림. 지금 화면에 보이는 선으로 찾음. 명령창 결과에 '이미 선이 있어 안 그림' 개수 (ED_BW 0.2.9 와 같은 방식, 관리자 2026-12-14). [0.1.2] 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-11, 대안 CAD 3종 포함), 동작은 0.1.0 그대로. [0.1.1] 머리말만 - @시험CAD 에 BricsCAD·ZWCAD·GstarCAD (대안 CAD 자동 시험 2026-12-11), 동작은 0.1.0 그대로. [0.1.0] 처음 만듦 - 대화창에서 종류·개구부 폭(폭 입력 또는 두 점)·문틀 깊이를 정하고, 벽 면에서 개구부를 찍으면 벽을 끊고 끝을 막은 뒤 창호를 그림. 종류 6가지(외여닫이문·양여닫이문·외미닫이문·미서기창·이중 미서기창·고정창), 모양은 확정 시안 2 (관리자 확정 2026-12-10). 문틀 깊이 = 벽 두께 + 양쪽 돌출(기본 25) 또는 직접 입력(벽 중심), 창 프레임은 크기 고정·벽 중심(창짝·유리는 외부 쪽, 12-11), 창대 선은 선택한 외부·내부 모서리에서 개구부 크기만큼. 창호 번호 기호 없음
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -23,13 +23,20 @@
 ;;;          여닫이는 그쪽으로 열리고, 미닫이는 그쪽 면에 문짝·레일 상자
 ;;;          외여닫이는 첫 점이 경첩, 미닫이는 첫 점 → 둘째 점 쪽으로 밀림
 ;;;          문틀 깊이 = 벽 두께 + 양쪽 돌출 (기본 25씩, 마감선이 없어도) 또는 직접 입력한 깊이 (벽 중심에 맞춤)
-;;; 창     : 외부 쪽 모서리 → 내부 쪽 모서리 (각 점에서 개구부 크기만큼 창대 선, 빈 Enter = 그쪽 창대 선 없음)
-;;;          창 프레임은 크기 고정 (미서기 100 · 이중 미서기 125×2 · 고정 150), 벽 두께와 상관없이 벽 중심
-;;;          창짝·유리 홈은 외부 쪽 (외부 쪽 모서리로 정함, 둘 다 빈 Enter 면 지난번과 같은 쪽)
-;;; 벽     : 첫 점 아래의 벽 선과 같은 레이어로 가장 가까운 나란한 선(1000 안)을 맞은편 면으로 봄.
+;;; 창     : 내부 쪽 모서리 → 외부 쪽 모서리 (각 점에서 개구부 크기만큼 창대 선, 빈 Enter = 그쪽 창대 선 없음).
+;;;          모서리·창 위치 점은 개구부 첫 점에서 고무줄 선 — 직교(F8)를 켜면 첫 점에서 벽과 직각으로 찍힘 (빗벽도 십자선을 벽에 맞춤).
+;;;          → 창 위치: 맞출 창틀 끝 [외부 끝(O)/내부 끝(I)] → 점 → 돌출 길이 (기억, 처음 0).
+;;;            그 창틀 끝이 점에서 돌출 길이만큼 바깥(외부 끝은 외부 쪽, 내부 끝은 실내 쪽)에 옴. 음수면 점보다 안으로.
+;;;            찍은 점에 가장 가까운 벽 선(구조체 면·마감선 등)을 기준으로 기억 — 다음 창은 그 벽의 같은 선에 맞춤.
+;;;            빈 Enter = 지난 기준 (처음은 벽 중심), C = 벽 중심. 내부 끝으로 정하면 내부 쪽 창대 선은 그리지 않음.
+;;;          창 프레임은 크기 고정 (미서기 100 · 이중 미서기 125×2 · 고정 150), 위치를 정하지 않으면 벽 두께와 상관없이 벽 중심.
+;;;          창짝·유리 홈은 외부 쪽 (외부 쪽 모서리로 정함, 둘 다 빈 Enter 면 지난번과 같은 쪽).
+;;; 구분   : 벽 구조체는 레이어(또는 보이는 색)로 — 한 벽에 여러 가지면 처음 한 번 구조체 선을 찍어 기억 (대화창에서 다시).
+;;; 벽     : 첫 점 가까이(50 안)의 벽 구조체 선을 벽 면으로, 같은 구조체로 가장 가까운 나란한 선(1000 안)을 맞은편 면으로 봄.
 ;;;          두 면 사이 선과 바깥쪽 200 간격 안에 이어진 선(단열·마감)도 개구부에서 끊음.
 ;;;          구조체 끝은 두 면 사이를 막고, 바깥쪽 선이 있으면 가장 바깥 선에서 구조체 면까지 막음
-;;;          (실내 마감 레이어 FIN 만 있는 쪽은 막지 않음 — BW 마감 정리 끔과 같음)
+;;;          (실내 마감 레이어 — 기본 FIN, 대화창 칸 — 만 있는 쪽은 막지 않음 — BW 마감 정리 끔과 같음)
+;;;          막는 선 자리(같은 줄)에 막는 선과 같은 레이어 선이 이미 있으면 겹친 부분은 그리지 않음 (다른 레이어 선은 없는 것으로 봄)
 ;;;          대상은 선·열린 폴리선의 곧은 구간 (닫힌 폴리선 벽은 분해 후). 중심선(*CEN*·*CNTL*)·WID·HID 는 끊지 않음
 ;;; 레이어 : 창호 WID (없으면 4번색), 열린 문짝·레일 상자 HID (없으면 8번색·선종류 HID). 있으면 그 설정 그대로
 ;;;          객체 색: 창틀 면·창짝 테·창대 선 8번, 열림 호·닫힌 자리 선 9번, 그 밖 ByLayer
@@ -53,6 +60,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -62,6 +70,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -140,12 +149,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
@@ -181,9 +217,13 @@
 ;;;   type  종류 번호 1~6 · mode W = 폭 입력 / P = 두 점 · w1~w6 종류별 개구부 폭
 ;;;   dmode A = 문틀 깊이 벽 두께 + 양쪽 돌출 / D = 직접 입력 (벽 중심) · prot 한쪽 돌출 · ddep 직접 입력 깊이
 ;;;   side  창의 실내 쪽 · open 문이 열리는 쪽 (L = 첫 점에서 둘째 점을 볼 때 왼쪽 / R = 오른쪽)
+;;;   wprot 창 위치를 찍을 때의 돌출 길이 (명령창, 0.1.4)
+;;;   key   lay = 벽 구조체를 레이어로 / col = 보이는 색으로 · wall 기억한 벽 구조체 (빈칸 = 아직) · fin 실내 마감 레이어 (0.1.6, BW 와 같음)
+;;;   wloc  창 위치 기준 "" = 벽 중심 / O 외부 끝 / I 내부 끝 · wref 맞춘 벽 선 "쪽,번째,가장바깥,거리" (명령창, 0.1.6)
 (setq ed:WDR:*defaults* '(("type" . "1") ("mode" . "W")
                           ("w1" . "900") ("w2" . "1800") ("w3" . "1100") ("w4" . "1200") ("w5" . "1200") ("w6" . "1200")
-                          ("dmode" . "A") ("prot" . "25") ("ddep" . "250") ("side" . "L") ("open" . "L")))
+                          ("dmode" . "A") ("prot" . "25") ("ddep" . "250") ("side" . "L") ("open" . "L") ("wprot" . "0")
+                          ("key" . "lay") ("wall" . "") ("fin" . "FIN") ("wloc" . "") ("wref" . "")))
 (setq ed:WDR:*d-min* 100.0)   ; 직접 입력 문틀 깊이의 최소 (턱 모서리 45 + 닫힌 자리 띠 45 보다 깊게)
 (setq ed:WDR:*names* '("외여닫이문" "양여닫이문" "외미닫이문" "미서기창" "이중 미서기창" "고정창"))
 (setq ed:WDR:*min-w* '(300.0 400.0 300.0 400.0 400.0 300.0))   ; 종류별 가장 좁은 개구부 (모양이 겹치지 않는 폭)
@@ -216,8 +256,10 @@
 (setq ed:WDR:*wall-max* 1000.0)  ; 맞은편 면을 찾는 거리
 (setq ed:WDR:*fin-gap* 200.0)    ; 벽 바깥쪽에서 함께 끊을 이웃 선 사이 최대 간격 (단열·마감)
 (setq ed:WDR:*excl* "*CEN*,*CNTL*")   ; 끊지 않는 레이어 (WID·HID 도)
-(setq ed:WDR:*fin* "FIN")        ; 실내 마감 레이어 — 이 레이어만 있는 쪽 끝은 막지 않음
 (setq ed:WDR:*tol* 1e-4 ed:WDR:*par* 1e-3)
+;;; 막는 선 자리에 이미 있는 선으로 보는 거리 (같은 줄에서 이만큼 안, 도면 단위 — 0.1.3, ED_BW 0.2.9 와 같은 값)
+;;;  이보다 짧게 남는 부분도 그리지 않음
+(setq ed:WDR:*on* 0.5)
 
 ;;; ---------- 2차원 계산 ----------
 (defun ed:WDR:p2 (p) (list (car p) (cadr p)))
@@ -356,6 +398,12 @@
     (setq out (append out (list (ed:WDR:L "W" x yv0 x yg0 ed:WDR:*c-frame*) (ed:WDR:L "W" x yv1 x yg1 ed:WDR:*c-frame*)))))
   (append out (list (ed:WDR:L "W" ff yd (- W ff) yd ed:WDR:*c-frame*) (ed:WDR:L "W" ff ya (- W ff) ya ed:WDR:*c-frame*)))
 )
+;;; 창틀 깊이의 반 (창 종류만, 0.1.4): 창틀은 지역 y = TW/2 ± 이 값 (미서기 50 · 이중 미서기 125 · 고정 75)
+(defun ed:WDR:win-hw (typ)
+  (cond ((= typ 4) (/ ed:WDR:*w1-dep* 2.0))
+        ((= typ 5) ed:WDR:*w2-dep*)
+        (T (/ ed:WDR:*fdep* 2.0)))
+)
 ;;; 종류 typ(1~6)·폭 W·벽 두께 TW·열리는 쪽 up·문틀 깊이 D (문만) → 조각 목록
 (defun ed:WDR:shape (typ W TW up D)
   (cond ((= typ 1) (ed:WDR:swing W D nil up))
@@ -404,8 +452,43 @@
             (setq best (list e (car sg) (cadr sg)) bs sc bd dd))))))
   best
 )
-;;; 벽 방향과 나란하고 s = smid 를 지나는 구간 → 행 목록 ((o 레이어 객체) …)
-(defun ed:WDR:rows (lst fr smid / e sg a b sa sb u out)
+;;; 벽 구조체 구분값 (0.1.6, ED_BW 의 key 와 같음): 레이어 이름 또는 보이는 색 (ByLayer 면 레이어 색, 트루컬러 구분)
+(defun ed:WDR:key (e cfg / ed c ld)
+  (setq ed (entget e))
+  (if (= (ed:c1:cfg-get cfg "key") "col")
+    (cond
+      ((assoc 420 ed) (strcat "RGB" (itoa (cdr (assoc 420 ed)))))
+      ((and (setq c (cdr (assoc 62 ed))) (/= c 256)) (itoa (if (= c 0) 7 c)))
+      (T
+        (setq ld (entget (tblobjname "LAYER" (cdr (assoc 8 ed)))))
+        (if (assoc 420 ld) (strcat "RGB" (itoa (cdr (assoc 420 ld)))) (itoa (abs (cdr (assoc 62 ld)))))))
+    (strcase (cdr (assoc 8 ed))))
+)
+(defun ed:WDR:key-txt (k cfg)
+  (cond ((/= (ed:c1:cfg-get cfg "key") "col") (strcat "레이어 " k))
+        ((= (substr k 1 3) "RGB") "트루컬러")
+        (T (strcat "색 " k)))
+)
+;;; 벽 구조체 구분값 정하기 (0.1.6, ED_BW 의 wall-key 와 같음): 행에 하나뿐이면 그것, 기억한 값이 있으면 그것,
+;;;  아니면 선을 찍어 정하고 기억 → (cfg . 구분값) / (cfg . nil)
+(defun ed:WDR:wall-key (rows cfg / ks x s k)
+  (foreach x rows (if (not (member (cadr x) ks)) (setq ks (cons (cadr x) ks))))
+  (cond
+    ((= (length ks) 1) (cons cfg (car ks)))
+    ((member (ed:c1:cfg-get cfg "wall") ks) (cons cfg (ed:c1:cfg-get cfg "wall")))
+    (T
+      (ed:c1:say "  벽 구조체 선(예: 콘크리트·조적 벽선)을 하나 찍으세요. 다음부터 기억합니다.")
+      (setq s (entsel "\n벽 구조체 선 선택: "))
+      (setq k (if s (ed:WDR:key (car s) cfg)))
+      (cond ((null k) (cons cfg nil))
+            ((member k ks)
+              (setq cfg (ed:c1:cfg-set cfg "wall" k))
+              (ed:c1:cfg-save "ED_WDR" cfg)
+              (cons cfg k))
+            (T (ed:c1:say "  → 이 벽에 없는 레이어(색)의 선입니다.") (cons cfg nil)))))
+)
+;;; 벽 방향과 나란하고 s = smid 를 지나는 구간 → 행 목록 ((o 구분값 객체 레이어) …) — 0.1.6 구분값은 ed:WDR:key
+(defun ed:WDR:rows (lst fr smid cfg / e sg a b sa sb u out)
   (setq u (cadr fr))
   (foreach e lst
     (foreach sg (ed:WDR:segs e)
@@ -416,7 +499,7 @@
           (setq sa (ed:WDR:s-of fr a) sb (ed:WDR:s-of fr b))
           (if (<= (- (min sa sb) ed:WDR:*tol*) smid (+ (max sa sb) ed:WDR:*tol*))
             (setq out (cons (list (/ (+ (ed:WDR:o-of fr a) (ed:WDR:o-of fr b)) 2.0)
-                                  (strcase (cdr (assoc 8 (entget e)))) e)
+                                  (ed:WDR:key e cfg) e (strcase (cdr (assoc 8 (entget e)))))
                             out)))))))
   out
 )
@@ -429,10 +512,11 @@
 )
 
 ;;; 개구부 첫 점 p1·둘째 점(또는 방향점) p2 (월드, 벽 면 위) · wfix 폭 입력이면 그 폭 (nil = 두 점) → 벽 정보 / 안내 문자열
-;;;  벽 정보 = (fr W oO 면객체 묶음 lst) — fr 원점 = 첫 점을 벽 면에 내린 점, u = 둘째 점 쪽, 첫 점 아래 벽 면 o 0, 맞은편 면 o = oO
+;;;  벽 정보 = (fr W oO 면객체 묶음 lst cfg) — fr 원점 = 첫 점을 벽 면에 내린 점, u = 둘째 점 쪽, 첫 점 아래 벽 면 o 0, 맞은편 면 o = oO
+;;;  0.1.6 cfg (벽 구조체 기억이 바뀌었을 수 있음) 를 받아 끝에 돌려줌. 벽 면 = 첫 점 가까이의 벽 구조체 선
 ;;;  묶음 = 개구부에서 끊을 행 목록 (두 면과 그 사이, 바깥쪽 fin-gap 간격으로 이어진 선)
 ;;;  폭 입력: 방향점은 벽을 따라 정확히 찍지 않아도 됨 (첫 점에 닿은 벽 선 가운데 방향이 가장 가까운 것, 45도 안)
-(defun ed:WDR:find-wall (p1 p2 wfix / d du mid nd r ss i e lst ref u n org z fr W rows key o-best lo hi srt x go cl)
+(defun ed:WDR:find-wall (p1 p2 wfix cfg / d du mid nd r ss i e lst ref u n org z fr W rows key o-best lo hi srt x go cl wk f0)
   (setq d (ed:WDR:sub p2 p1) du (ed:WDR:unit d))
   (cond
     ((null du) (if wfix "방향점이 첫 점과 같습니다" "두 점이 같습니다"))
@@ -451,7 +535,20 @@
         (setq e (ssname ss i) i (1+ i))
         (if (and (ed:WDR:cuttable-p e) (ed:WDR:segs e)) (setq lst (cons e lst))))
       (setq ref (ed:WDR:pick-ref lst (if wfix p1 mid) d ed:WDR:*near*))
+      ;; 0.1.6 벽 구조체 구분 (BW 와 같음): 닿은 선의 방향으로 벽 선들을 모아 구조체를 정하고, 첫 점 가까이의 구조체 선을 벽 면으로
+      (if ref
+        (progn
+          (setq u (ed:WDR:unit (ed:WDR:sub (caddr ref) (cadr ref))) f0 (list (ed:WDR:p2 (cadr ref)) u (list (- (cadr u)) (car u)) 0.0)
+                wk (ed:WDR:wall-key (ed:WDR:rows lst f0 (ed:WDR:s-of f0 mid) cfg) cfg)
+                cfg (car wk))
+          (if (cdr wk)
+            (setq ref (ed:WDR:pick-ref (vl-remove-if-not '(lambda (e) (= (ed:WDR:key e cfg) (cdr wk))) lst) (if wfix p1 mid) d ed:WDR:*near*))
+            (setq ref 'nokey))))
       (cond
+        ((eq ref 'nokey) "벽 구조체를 정하지 못했습니다 (벽 구조체 선을 찍으세요)")
+        ((and (null ref) wk)
+          (strcat (if wfix "첫 점" "개구부") " 가까이(" (ed:WDR:num ed:WDR:*near*) " 안)에 벽 구조체(" (ed:WDR:key-txt (cdr wk) cfg)
+                  ") 면 선이 없습니다 (" (if wfix "첫 점을" "두 점을") " 벽 구조체 면 위에 찍으세요)"))
         ((null ref) (strcat "개구부 자리에서 벽 면 선을 찾지 못했습니다 (" (if wfix "첫 점을" "두 점을")
                             " 벽 구조체 면 위에 찍으세요. 닫힌 폴리선 벽은 분해 후)"))
         ((< (abs (ed:WDR:dot du (ed:WDR:unit (ed:WDR:sub (caddr ref) (cadr ref))))) (if wfix 0.7 0.999))
@@ -466,15 +563,15 @@
                           (+ (cadr org) (* (cadr u) (ed:WDR:dot (ed:WDR:sub p1 org) u))))
                 fr (list org u n z)
                 W (if wfix wfix (ed:WDR:s-of fr p2))
-                rows (ed:WDR:rows lst fr (/ W 2.0))
-                key (strcase (cdr (assoc 8 (entget (car ref))))))
+                rows (ed:WDR:rows lst fr (/ W 2.0) cfg)
+                key (cdr wk))
           ;; 맞은편 면: 같은 레이어, wall-min ~ wall-max 사이에서 가장 가까운 행
           (foreach x rows
             (if (and (= (cadr x) key) (> (abs (car x)) ed:WDR:*wall-min*) (<= (abs (car x)) ed:WDR:*wall-max*)
                      (or (null o-best) (< (abs (car x)) (abs o-best))))
               (setq o-best (car x))))
           (if (null o-best)
-            (strcat "맞은편 벽 면 선(레이어 " key ", " (ed:WDR:num ed:WDR:*wall-max*) " 안)을 찾지 못했습니다")
+            (strcat "맞은편 벽 면 선(" (ed:WDR:key-txt key cfg) ", " (ed:WDR:num ed:WDR:*wall-max*) " 안)을 찾지 못했습니다")
             (progn
               ;; 두 면 사이 + 바깥쪽으로 fin-gap 간격 안에 이어진 선
               (setq lo (min 0.0 o-best) hi (max 0.0 o-best)
@@ -485,7 +582,7 @@
                   (cond ((and (< x (- lo ed:WDR:*tol*)) (>= x (- lo ed:WDR:*fin-gap*))) (setq lo x go T))
                         ((and (> x (+ hi ed:WDR:*tol*)) (<= x (+ hi ed:WDR:*fin-gap*))) (setq hi x go T)))))
               (setq cl (vl-remove-if-not '(lambda (x) (<= (- lo ed:WDR:*tol*) (car x) (+ hi ed:WDR:*tol*))) rows))
-              (list fr W o-best (car ref) cl lst)))))))
+              (list fr W o-best (car ref) cl lst cfg)))))))
 )
 
 ;;; ---------- 벽 끊기·막기 ----------
@@ -527,40 +624,120 @@
         (list 'none nil)))
     (list 'none nil))
 )
-;;; 막는 선: s 위치에서 o1 ~ o2, 본뜰 객체 e 의 레이어·색·선종류·선종류 축척·선가중치 그대로 (ED_BW 0.2.8 의 do-close)
-(defun ed:WDR:do-close (fr s o1 o2 e / ed a b)
+;;; 객체의 곧은 구간 전부 ((a b) …), 월드 — 이미 있는 선 찾기용 (0.1.3, ED_BW 0.2.9 의 segs-any)
+;;;  ed:WDR:segs 와 달리 닫힌 경량 폴리선도 넣고, 닫는 구간(끝 → 처음)까지 넣음
+(defun ed:WDR:segs-any (e / ed tp pts bs z i n out x)
+  (setq ed (entget e) tp (cdr (assoc 0 ed)))
+  (cond
+    ((= tp "LINE") (list (list (cdr (assoc 10 ed)) (cdr (assoc 11 ed)))))
+    ((= tp "LWPOLYLINE")
+      (setq z (cond ((cdr (assoc 38 ed))) (0.0)))
+      (foreach x ed
+        (cond ((= (car x) 10) (setq pts (cons (list (cadr x) (caddr x) z) pts) bs (cons 0.0 bs)))
+              ((and (= (car x) 42) bs) (setq bs (cons (cdr x) (cdr bs))))))
+      (setq pts (reverse pts) bs (reverse bs) n (length pts) i 0)
+      (while (< i n)
+        (if (and (or (< i (1- n)) (= 1 (logand 1 (cdr (assoc 70 ed)))))
+                 (equal (nth i bs) 0.0 1e-9))
+          (setq out (cons (list (nth i pts) (nth (rem (1+ i) n) pts)) out)))
+        (setq i (1+ i)))
+      (reverse out)))
+)
+;;; 이미 있는 선으로 보지 않는 레이어인가: 끊지 않는 레이어 (중심선 *CEN*·*CNTL*, 창호 WID·HID) (0.1.3)
+(defun ed:WDR:skip-p (e / ly)
+  (setq ly (strcase (cdr (assoc 8 (entget e)))))
+  (or (wcmatch ly (strcase ed:WDR:*excl*))
+      (member ly (list (strcase ed:WDR:*lay-w*) (strcase ed:WDR:*lay-h*))))
+)
+;;; 선분 a-b(월드) 자리에 이미 있는 선이 덮은 구간 → ((t1 t2) …), t = a 에서 잰 거리 (0.1.3, ED_BW 0.2.9 의 covered)
+;;;  같은 줄(평행, 거리 ed:WDR:*on* 이하)에 겹친 곧은 구간만. 끝점만 닿은 선은 셈에 넣지 않음
+;;;  0.1.6 레이어 lay 의 선만 셈 (막는 선과 같은 레이어 — 다른 레이어 선이 있어도 막는 선을 그림)
+;;;  찾기는 지금 화면의 걸침 선택(ssget _C, 사용자 좌표) — 화면 밖 선은 못 찾고 전처럼 그림
+(defun ed:WDR:covered (a b lay / on u len c1 c2 ss i e sg p q ta tb out)
+  (setq on ed:WDR:*on* u (ed:WDR:unit (ed:WDR:sub b a)) len (distance (ed:WDR:p2 a) (ed:WDR:p2 b))
+        c1 (trans a 0 1) c2 (trans b 0 1))
+  (if u
+    (setq ss (vl-catch-all-apply 'ssget
+               (list "_C"
+                     (list (- (min (car c1) (car c2)) on) (- (min (cadr c1) (cadr c2)) on))
+                     (list (+ (max (car c1) (car c2)) on) (+ (max (cadr c1) (cadr c2)) on))
+                     '((0 . "LINE,LWPOLYLINE"))))))
+  (if (and ss (not (vl-catch-all-error-p ss)))
+    (progn
+      (setq i 0)
+      (repeat (sslength ss)
+        (setq e (ssname ss i) i (1+ i))
+        (if (and (not (ed:WDR:skip-p e)) (= (strcase (cdr (assoc 8 (entget e)))) (strcase lay)))
+          (foreach sg (ed:WDR:segs-any e)
+            (setq p (car sg) q (cadr sg))
+            (if (and (ed:WDR:unit (ed:WDR:sub q p))
+                     (< (abs (ed:WDR:cross u (ed:WDR:unit (ed:WDR:sub q p)))) ed:WDR:*par*)
+                     (<= (abs (ed:WDR:cross u (ed:WDR:sub p a))) on))
+              (progn
+                (setq ta (ed:WDR:dot (ed:WDR:sub p a) u) tb (ed:WDR:dot (ed:WDR:sub q a) u))
+                (setq p (max 0.0 (min ta tb)) q (min len (max ta tb)))
+                (if (> (- q p) on) (setq out (cons (list p q) out))))))))))
+  out
+)
+;;; 0~len 에서 덮인 구간 cov 를 뺀 나머지 → ((t1 t2) …), ed:WDR:*on* 보다 긴 것만 (0.1.3, ED_BW 0.2.9 의 gaps)
+(defun ed:WDR:gaps (len cov / cur x out)
+  (setq cur 0.0)
+  (foreach x (vl-sort cov '(lambda (m k) (< (car m) (car k))))
+    (if (> (car x) (+ cur ed:WDR:*on*)) (setq out (cons (list cur (car x)) out)))
+    (setq cur (max cur (cadr x))))
+  (if (> len (+ cur ed:WDR:*on*)) (setq out (cons (list cur len) out)))
+  (reverse out)
+)
+;;; 막는 선: s 위치에서 o1 ~ o2, 본뜰 객체 e 의 레이어·색·선종류·선종류 축척·선가중치 그대로 (ED_BW 0.2.9 의 do-close)
+;;;  0.1.3 그 자리에 이미 선이 있으면 덮인 부분은 그리지 않음
+;;;  → (그은 선 수 안그림) 안그림 = 1 (모두 덮여 하나도 안 그음) / 0
+(defun ed:WDR:do-close (fr s o1 o2 e / ed a b x len u g n pa pb ly)
   (setq ed (if (entget e) (entget e))
-        a (ed:WDR:W fr s o1) b (ed:WDR:W fr s o2))
+        a (ed:WDR:W fr s o1) b (ed:WDR:W fr s o2) n 0
+        ly (if ed (cdr (assoc 8 ed)) (getvar "CLAYER")))
   (if (> (distance a b) ed:WDR:*tol*)
-    (entmakex (append (list '(0 . "LINE") (cons 8 (if ed (cdr (assoc 8 ed)) (getvar "CLAYER"))))
-                      (if ed (vl-remove-if-not '(lambda (x) (member (car x) '(6 62 370 48 420))) ed))
-                      (list (cons 10 a) (cons 11 b)))))
+    (progn
+      (setq len (distance (ed:WDR:p2 a) (ed:WDR:p2 b)) u (ed:WDR:unit (ed:WDR:sub b a))
+            g (ed:WDR:gaps len (ed:WDR:covered a b ly)))
+      (foreach x g
+        (setq pa (if (equal (car x) 0.0 1e-9) a
+                   (list (+ (car a) (* (car u) (car x))) (+ (cadr a) (* (cadr u) (car x))) (caddr a)))
+              pb (if (equal (cadr x) len 1e-9) b
+                   (list (+ (car a) (* (car u) (cadr x))) (+ (cadr a) (* (cadr u) (cadr x))) (caddr a))))
+        (if (entmakex (append (list '(0 . "LINE") (cons 8 ly))
+                              (if ed (vl-remove-if-not '(lambda (x) (member (car x) '(6 62 370 48 420))) ed))
+                              (list (cons 10 pa) (cons 11 pb))))
+          (setq n (1+ n))))
+      (list n (if g 0 1)))
+    (list 0 0))
 )
-;;; 한쪽 바깥 행들이 모두 실내 마감 레이어인가
-(defun ed:WDR:fin-p (rs)
-  (and rs (vl-every '(lambda (x) (wcmatch (cadr x) (strcase ed:WDR:*fin*))) rs))
+;;; 한쪽 바깥 행들이 모두 실내 마감 레이어인가 — 0.1.6 레이어(행의 넷째)로, 실내 마감 레이어는 대화창 칸 fin (쉼표로 여러 개)
+(defun ed:WDR:fin-p (rs fin)
+  (and rs fin (/= (vl-string-trim " " fin) "")
+       (vl-every '(lambda (x) (wcmatch (nth 3 x) (strcase (vl-string-trim " " fin)))) rs))
 )
-;;; 벽 정보 wl 의 개구부 0 ~ W 를 끊고 끝을 막음 → (끊은수 막은수 실패수)
-(defun ed:WDR:cut-wall (wl / fr W oO eF cl lst lo hi res r nc nl fail x side out sE)
+;;; 벽 정보 wl 의 개구부 0 ~ W 를 끊고 끝을 막음 → (끊은수 막은수 실패수 안그린막는선수)
+(defun ed:WDR:cut-wall (wl / fr W oO eF cl lst lo hi res r nc nl fail ns x side out sE)
   (setq fr (nth 0 wl) W (nth 1 wl) oO (nth 2 wl) eF (nth 3 wl) cl (nth 4 wl) lst (nth 5 wl)
-        lo (min 0.0 oO) hi (max 0.0 oO) nc 0 nl 0 fail 0)
+        lo (min 0.0 oO) hi (max 0.0 oO) nc 0 nl 0 fail 0 ns 0)
   (foreach x cl
     (setq r (ed:WDR:do-cut (append lst res) (car x) 0.0 W (caddr x) fr))
     (cond ((eq (car r) 'ok) (setq nc (1+ nc) res (append res (cadr r))))
           ((eq (car r) 'fail) (setq fail (1+ fail)))))
   (foreach sE (list 0.0 W)
-    ;; 구조체 두 면 사이
-    (if (ed:WDR:do-close fr sE 0.0 oO eF) (setq nl (1+ nl)))
+    ;; 구조체 두 면 사이 (0.1.3 그 자리에 이미 선이 있으면 그 부분은 그리지 않음)
+    (setq r (ed:WDR:do-close fr sE 0.0 oO eF) nl (+ nl (car r)) ns (+ ns (cadr r)))
     ;; 바깥쪽: 가장 바깥 선 → 구조체 면 (실내 마감만 있는 쪽은 막지 않음)
     (foreach side (list (list (vl-remove-if-not '(lambda (x) (< (car x) (- lo ed:WDR:*tol*))) cl) lo 'min)
                         (list (vl-remove-if-not '(lambda (x) (> (car x) (+ hi ed:WDR:*tol*))) cl) hi 'max))
-      (if (and (car side) (not (ed:WDR:fin-p (car side))))
+      (if (and (car side) (not (ed:WDR:fin-p (car side) (ed:c1:cfg-get (nth 6 wl) "fin"))))
         (progn
           (setq out (car side))
           (foreach x (car side)
             (if (if (eq (caddr side) 'min) (< (car x) (car (car out))) (> (car x) (car (car out)))) (setq out (list x))))
-          (if (ed:WDR:do-close fr sE (car (car out)) (cadr side) (caddr (car out))) (setq nl (1+ nl)))))))
-  (list nc nl fail)
+          (setq r (ed:WDR:do-close fr sE (car (car out)) (cadr side) (caddr (car out)))
+                nl (+ nl (car r)) ns (+ ns (cadr r)))))))
+  (list nc nl fail ns)
 )
 
 ;;; ---------- 그리기 ----------
@@ -627,12 +804,88 @@
   (entmakex (list '(0 . "LINE") (cons 8 ly) (cons 62 ed:WDR:*c-frame*) (list 10 (car p) (cadr p) z) (cons 11 q)))
 )
 
+;;; ---------- 창 위치 기준 (0.1.6) ----------
+;;; 벽 양쪽의 선: (("E" 면o 바깥부호 (선o …)) ("I" …)) — E 외부 쪽, I 실내 쪽. 선은 구조체 면에서 가까운 차례 (같은 자리는 하나로)
+(defun ed:WDR:side-lines (wl sI / oO cl TW oE oI out sd f sg vs v prev)
+  (setq oO (nth 2 wl) cl (nth 4 wl) TW (abs oO)
+        oE (if (> sI 0) (min 0.0 oO) (max 0.0 oO)) oI (+ oE (* sI TW)))
+  (foreach sd '("E" "I")
+    (setq f (if (= sd "E") oE oI) sg (if (= sd "E") (- sI) sI) vs nil prev nil)
+    (foreach v (vl-sort (vl-remove-if-not '(lambda (v) (> (* (- v f) sg) ed:WDR:*tol*)) (mapcar 'car cl))
+                        '(lambda (a b) (< (* (- a f) sg) (* (- b f) sg))))
+      (if (or (null prev) (> (abs (- v prev)) ed:WDR:*tol*)) (setq vs (cons v vs) prev v)))
+    (setq out (cons (list sd f sg (reverse vs)) out)))
+  (reverse out)
+)
+;;; 점 o 값 po 에 가장 가까운 벽 선 → 기준 문자열 "쪽,번째,가장바깥,거리" (번째 0 = 구조체 면, 거리 = 선에서 바깥쪽으로)
+(defun ed:WDR:make-ref (lns po / best bd x k v d)
+  (foreach x lns
+    (setq k 0)
+    (foreach v (cons (cadr x) (cadddr x))
+      (setq d (abs (- po v)))
+      (if (or (null bd) (< d (- bd ed:WDR:*tol*)))
+        (setq bd d best (list (car x) k (and (> k 0) (= k (length (cadddr x)))) (* (- po v) (caddr x)))))
+      (setq k (1+ k))))
+  (strcat (car best) "," (itoa (cadr best)) "," (if (caddr best) "1" "0") "," (ed:WDR:num (cadddr best)))
+)
+;;; 문자열을 쉼표로 나눔
+(defun ed:WDR:split (str / i out)
+  (while (setq i (vl-string-search "," str))
+    (setq out (cons (substr str 1 i) out) str (substr str (+ i 2))))
+  (reverse (cons str out))
+)
+;;; 기준 문자열 → (쪽 번째 가장바깥 거리) / nil
+(defun ed:WDR:parse-ref (rule / p)
+  (setq p (if (and rule (/= rule "")) (ed:WDR:split rule)))
+  (if (and (= (length p) 4) (member (car p) '("E" "I")) (distof (cadddr p) 2))
+    (list (car p) (atoi (cadr p)) (= (caddr p) "1") (distof (cadddr p) 2)))
+)
+;;; 기준 → 이 벽에서의 o 값 / nil. 가장 바깥 선 기준인데 이 벽에 그쪽 선이 없으면 구조체 면,
+;;;  n번째 선이 없으면 가장 바깥 선(없으면 구조체 면)
+(defun ed:WDR:ref-o (lns rule / r x vs o)
+  (if (and (setq r (ed:WDR:parse-ref rule)) (setq x (assoc (car r) lns)))
+    (progn
+      (setq vs (cadddr x)
+            o (cond ((caddr r) (if vs (last vs) (cadr x)))
+                    ((= (cadr r) 0) (cadr x))
+                    ((<= (cadr r) (length vs)) (nth (1- (cadr r)) vs))
+                    (vs (last vs))
+                    (T (cadr x))))
+      (+ o (* (caddr x) (cadddr r)))))
+)
+;;; 기준 글 (명령창 안내)
+(defun ed:WDR:ref-txt (rule / r e)
+  (if (setq r (ed:WDR:parse-ref rule))
+    (progn
+      (setq e (= (car r) "E"))
+      (strcat (cond ((caddr r) (if e "외부 마감선(외부 쪽 가장 바깥 선)" "내부 마감선(실내 쪽 가장 바깥 선)"))
+                    ((= (cadr r) 0) (if e "구조체 외부 면" "구조체 내부 면"))
+                    (T (strcat (if e "외부" "실내") " 쪽 " (itoa (cadr r)) "번째 선")))
+              (if (equal (cadddr r) 0.0 1e-6) "" (strcat " + " (ed:WDR:num (cadddr r))))))
+    "?")
+)
+;;; 기억한 창 위치 → place 의 ploc (끝 기준 돌출) / nil (벽 중심)
+(defun ed:WDR:last-loc (cfg / l)
+  (setq l (ed:c1:cfg-get cfg "wloc"))
+  (if (and (member l '("O" "I")) (ed:WDR:parse-ref (ed:c1:cfg-get cfg "wref")))
+    (list l (ed:c1:cfg-get cfg "wref") (cond ((distof (cond ((ed:c1:cfg-get cfg "wprot")) ("")) 2)) (0.0))))
+)
+(defun ed:WDR:loc-txt (cfg / l)
+  (if (setq l (ed:WDR:last-loc cfg))
+    (strcat (if (= (car l) "O") "외부 끝" "내부 끝") " → " (ed:WDR:ref-txt (cadr l)) " · 돌출 " (ed:WDR:num (caddr l)))
+    "벽 중심")
+)
+
 ;;; ---------- 한 자리 넣기 ----------
 ;;; wl 벽 정보, typ 종류, 점은 모두 월드 (nil 가능)
 ;;;  문: popen 열리는 쪽 벽 선을 선택한 점 (nil = 지난번과 같은 쪽). 문틀은 벽 중심에 맞춤 (양쪽 돌출)
 ;;;  창: pext·pint 외부·내부 모서리 (nil = 그쪽 창대 선 없음) — 실내 쪽은 이 점으로 정함 (둘 다 없으면 지난번 쪽)
-;;;  → (cfg 끊은수 막은수 실패수 그린객체목록) / 안내 문자열
-(defun ed:WDR:place (wl typ popen pext pint cfg / fr W oO mid sI up oExt TW D lf lays made c pc)
+;;;      ploc 창 위치 (0.1.4) = nil (벽 중심) / (끝 기준 돌출) 끝 "O" 외부 끝 · "I" 내부 끝
+;;;           기준 = 점(월드) 이면 그 점에 가장 가까운 벽 선을 기준으로 삼아 cfg 에 기억 (0.1.6), 문자열이면 기억한 기준
+;;;      → 그 창틀 끝이 점에서 돌출만큼 바깥(외부 끝은 외부 쪽, 내부 끝은 실내 쪽)에 오도록 창 전체를 벽 두께 방향으로 옮김
+;;;      0.1.5 내부 끝("I")이면 내부 쪽 창대 선(pint)은 그리지 않음 (pint 는 실내 쪽 정하기에만 씀)
+;;;  → (cfg 끊은수 막은수 실패수 그린객체목록 안그린막는선수) / 안내 문자열
+(defun ed:WDR:place (wl typ popen pext pint ploc cfg / fr W oO mid sI up oExt TW D lf lays made c pc yp sh lns rule po)
   (setq fr (nth 0 wl) W (nth 1 wl) oO (nth 2 wl) mid (/ oO 2.0) TW (abs oO) D (ed:WDR:depth cfg TW))
   (cond
     ((< W (ed:WDR:nth-type ed:WDR:*min-w* typ))
@@ -655,20 +908,39 @@
               lf (list fr (+ oExt (* sI TW)) (- sI))
               up T
               cfg (ed:c1:cfg-set cfg "side" (if (> sI 0) "L" "R"))))
+      ;; 0.1.4 창 위치: 지역 y (실내 면 0 → 외부 면 TW) 로 점을 읽고 창틀 끝이 점 + 돌출에 오게 옮김
+      ;;  0.1.6 기준: 점이면 가장 가까운 벽 선으로 기준을 만들어 기억, 문자열이면 그 기준의 선을 이 벽에서 찾음
+      (if (and ploc (not (ed:WDR:door-p typ)))
+        (progn
+          (setq lns (ed:WDR:side-lines wl sI)
+                rule (if (= (type (cadr ploc)) 'STR) (cadr ploc) (ed:WDR:make-ref lns (ed:WDR:o-of fr (cadr ploc))))
+                po (ed:WDR:ref-o lns rule))
+          (if po
+            (setq yp (* (- po (cadr lf)) (caddr lf))
+                  sh (if (= (car ploc) "O")
+                       (- (+ yp (caddr ploc)) (+ (/ TW 2.0) (ed:WDR:win-hw typ)))
+                       (- (- yp (caddr ploc)) (- (/ TW 2.0) (ed:WDR:win-hw typ))))
+                  lf (list fr (+ (cadr lf) (* (caddr lf) sh)) (caddr lf))
+                  cfg (ed:c1:cfg-set (ed:c1:cfg-set (ed:c1:cfg-set cfg "wloc" (car ploc)) "wref" rule) "wprot" (ed:WDR:num (caddr ploc))))
+            (setq ploc nil))))
       (setq c (ed:WDR:cut-wall wl))
       (setq lays (list (cons "W" (ed:WDR:layer ed:WDR:*lay-w* ed:WDR:*col-w* nil))
                        (cons "H" (ed:WDR:layer ed:WDR:*lay-h* ed:WDR:*col-h* ed:WDR:*lt-h*))))
       (foreach pc (ed:WDR:shape typ W TW up D)
         (if (setq pc (ed:WDR:emit lf pc lays)) (setq made (cons pc made))))
       (if (not (ed:WDR:door-p typ))
-        (foreach pc (list pext pint)
+        (foreach pc (list pext (if (/= (car ploc) "I") pint))
           (if (and pc (setq pc (ed:WDR:sill fr W pc (cdr (assoc "W" lays))))) (setq made (cons pc made)))))
-      (list cfg (car c) (cadr c) (caddr c) (reverse made))))
+      (list cfg (car c) (cadr c) (caddr c) (reverse made) (cadddr c))))
 )
-;;; 시험·다른 곳에서 부르기: 두 점(폭 입력이면 첫 점·방향점)부터 한 번에 → place 결과 / 안내 문자열
-(defun ed:WDR:run (typ p1 p2 popen pext pint cfg / wl)
-  (setq wl (ed:WDR:find-wall p1 p2 (ed:WDR:wfix cfg typ)))
-  (if (= (type wl) 'STR) wl (ed:WDR:place wl typ popen pext pint cfg))
+;;; 시험·다른 곳에서 부르기: 두 점(폭 입력이면 첫 점·방향점)부터 한 번에 → place 결과 / 안내 문자열 (창 위치는 벽 중심)
+(defun ed:WDR:run (typ p1 p2 popen pext pint cfg)
+  (ed:WDR:run-loc typ p1 p2 popen pext pint nil cfg)
+)
+;;; 창 위치 ploc 까지 (0.1.4, place 의 ploc 와 같음)
+(defun ed:WDR:run-loc (typ p1 p2 popen pext pint ploc cfg / wl)
+  (setq wl (ed:WDR:find-wall p1 p2 (ed:WDR:wfix cfg typ) cfg))
+  (if (= (type wl) 'STR) wl (ed:WDR:place wl typ popen pext pint ploc (nth 6 wl)))
 )
 
 ;;; ---------- 대화창 ----------
@@ -705,7 +977,17 @@
     "      : edit_box { key = \"ddep\"; label = \"깊이\"; edit_width = 6; fixed_width = true; }"
     "    }"
     "  }"
-    "  : text { label = \"창틀은 크기 고정, 벽 두께와 상관없이 벽 중심. 레이어: 창호 WID · 열린 문짝·레일 상자 HID\"; }"
+    "  : boxed_column { label = \"벽 구조체 구분\";"
+    "    : radio_row { key = \"key\";"
+    "      : radio_button { key = \"lay\"; label = \"레이어로\"; }"
+    "      : radio_button { key = \"col\"; label = \"보이는 색으로\"; }"
+    "    }"
+    "    : text { key = \"wallt\"; width = 60; }"
+    "    : toggle { key = \"wreset\"; label = \"다음에 넣을 때 벽 구조체 선을 다시 찍어 고름\"; }"
+    "    : edit_box { key = \"fin\"; label = \"실내 마감 레이어 (이 쪽 끝은 막지 않음, 쉼표로 여러 개)\"; edit_width = 16; }"
+    "  }"
+    "  : text { key = \"wloct\"; width = 72; }"
+    "  : text { label = \"창틀은 크기 고정. 레이어: 창호 WID · 열린 문짝·레일 상자 HID\"; }"
     "  : text { key = \"flow\"; width = 72; }"
     "  : text { key = \"msg\"; width = 72; }"
     "  : row { fixed_width = true; alignment = centered;"
@@ -727,7 +1009,7 @@
 (defun ed:WDR:flow-txt (typ)
   (if (ed:WDR:door-p typ)
     "넣는 순서: 첫 점 → 둘째 점(쪽) → 열리는 쪽 벽 선 선택"
-    "넣는 순서: 첫 점 → 둘째 점(쪽) → 외부 쪽 모서리 → 내부 쪽 모서리 (각 모서리에서 창대 선)")
+    "넣는 순서: 첫 점 → 둘째 점(쪽) → 내부 쪽 모서리 → 외부 쪽 모서리 (각 모서리에서 창대 선) → 창 위치 (빈 Enter = 지난 기준)")
 )
 (defun ed:WDR:dlg-sync (/ door)
   (setq door (ed:WDR:door-p ed:WDR:*dtyp*))
@@ -738,6 +1020,13 @@
   (set_tile "widt" (strcat (ed:WDR:nth-type ed:WDR:*names* ed:WDR:*dtyp*) " - "
                            (ed:WDR:num (ed:WDR:nth-type ed:WDR:*min-w* ed:WDR:*dtyp*)) " 이상"))
   (set_tile "flow" (ed:WDR:flow-txt ed:WDR:*dtyp*))
+)
+;;; 지금 벽 구조체 글 (0.1.6, BW 와 같음)
+(defun ed:WDR:wall-txt (cfg)
+  (set_tile "wallt"
+    (cond ((/= (get_tile "key") (if (= (ed:c1:cfg-get cfg "key") "col") "col" "lay")) "지금 벽 구조체: (구분을 바꿨으므로 다음에 넣을 때 다시 고름)")
+          ((= (ed:c1:cfg-get cfg "wall") "") "지금 벽 구조체: (한 벽에 여러 가지면 처음 넣을 때 선을 찍어 고름)")
+          (T (strcat "지금 벽 구조체: " (ed:WDR:key-txt (ed:c1:cfg-get cfg "wall") cfg)))))
 )
 ;;; 종류를 바꾸면 지금 폭 칸을 그 종류 몫으로 두고 새 종류의 폭을 보임
 (defun ed:WDR:on-type (v / n)
@@ -760,13 +1049,20 @@
   (set_tile "prot" (ed:c1:cfg-get cfg "prot"))
   (set_tile "ddep" (ed:c1:cfg-get cfg "ddep"))
   (set_tile "msg" "")
+  ;; 0.1.6 벽 구조체 구분·실내 마감 레이어·창 위치 기준
+  (set_tile "key" (if (= (ed:c1:cfg-get cfg "key") "col") "col" "lay"))
+  (set_tile "wreset" "0")
+  (set_tile "fin" (cond ((ed:c1:cfg-get cfg "fin")) ("")))
+  (set_tile "wloct" (strcat "창 위치 기준: " (ed:WDR:loc-txt cfg) " (명령창 창 위치 물음에서 바꿈, C = 벽 중심)"))
+  (ed:WDR:wall-txt cfg)
+  (action_tile "key" "(ed:WDR:wall-txt cfg)")
   (action_tile "type" "(ed:WDR:on-type $value)")
   (action_tile "mode" "(ed:WDR:dlg-sync)")
   (action_tile "dmode" "(ed:WDR:dlg-sync)")
   (ed:WDR:dlg-sync)
 )
 ;;; 대화창 칸 → cfg (검사 없이)
-(defun ed:WDR:dlg-grab (cfg / i)
+(defun ed:WDR:dlg-grab (cfg / i v)
   (setq ed:WDR:*dtab* (ed:WDR:put-nth (1- ed:WDR:*dtyp*) (get_tile "wid") ed:WDR:*dtab*)
         cfg (ed:c1:cfg-set cfg "type" (itoa ed:WDR:*dtyp*)) i 1)
   (foreach w ed:WDR:*dtab*
@@ -774,7 +1070,12 @@
   (setq cfg (ed:c1:cfg-set cfg "mode" (if (= (get_tile "mode") "mp") "P" "W"))
         cfg (ed:c1:cfg-set cfg "dmode" (if (= (get_tile "dmode") "dd") "D" "A")))
   (foreach k '("prot" "ddep") (setq cfg (ed:c1:cfg-set cfg k (vl-string-trim " " (get_tile k)))))
-  cfg
+  ;; 0.1.6 구분을 바꾸거나 '다시 고름'이면 벽 구조체 기억을 지움 (BW 와 같음)
+  (setq v (get_tile "key"))
+  (if (and (member v '("lay" "col")) (/= v (if (= (ed:c1:cfg-get cfg "key") "col") "col" "lay")))
+    (setq cfg (ed:c1:cfg-set (ed:c1:cfg-set cfg "key" v) "wall" "")))
+  (if (= (get_tile "wreset") "1") (setq cfg (ed:c1:cfg-set cfg "wall" "")))
+  (ed:c1:cfg-set cfg "fin" (vl-string-trim " " (get_tile "fin")))
 )
 ;;; 값 검사 → 안내 글 / nil (문제 없음). 지금 종류의 폭과 (문이면) 문틀 깊이만
 (defun ed:WDR:dlg-check (cfg / typ w mn)
@@ -821,9 +1122,36 @@
           (if (ed:WDR:door-p typ)
             (strcat " · 문틀 깊이 " (if (= (ed:c1:cfg-get cfg "dmode") "D") (ed:WDR:num (ed:WDR:depth cfg 0.0))
                                        (strcat "벽 + 양쪽 " (ed:WDR:num (ed:WDR:prot cfg)))))
-            ""))
+            (strcat " · 창 위치 " (ed:WDR:loc-txt cfg))))
 )
 ;;; 열리는 쪽 벽 선 선택 → 선택한 점(월드) / nil (빈 Enter). 빗나가면 다시
+;;; 기준점 pb 가 있으면 그 점에서 고무줄 선 (0.1.8)
+(defun ed:WDR:getpt (pb msg) (if pb (getpoint pb msg) (getpoint msg)))
+;;; 벽 방향의 십자선 각도 (0.1.8): 지금 사용자 좌표계에서 벽 방향 u 의 각도 (SNAPANG 값, 0 ~ 2π)
+(defun ed:WDR:snapang (fr / a)
+  (setq a (angle '(0.0 0.0 0.0) (trans (cadr fr) 0 1 T)))
+  (if (< a 0.0) (+ a (* 2.0 pi)) a)
+)
+;;; 창 위치 묻기 (0.1.4, 0.1.6 기준 기억) → (ploc cfg) ploc = nil (벽 중심) / (끝 기준 돌출), 기준은 점(월드) 또는 기억한 기준
+;;;  빈 Enter = 지난 기준 (없으면 벽 중심), C = 벽 중심 (기억도 벽 중심으로), O·I → 점 → 돌출 길이
+;;;  0.1.8 pb (사용자 좌표, nil 가능) = 개구부 첫 점 — 점을 찍을 때 그 점에서 고무줄 선
+(defun ed:WDR:ask-loc (cfg pb / k p d d0 last)
+  (setq last (ed:WDR:last-loc cfg))
+  (initget "C O I")
+  (setq k (getkword (strcat "\n창 위치 [벽 중심(C)/외부 끝(O)/내부 끝(I)] <" (if last (strcat "지난 기준 — " (ed:WDR:loc-txt cfg)) "벽 중심") ">: ")))
+  (cond
+    ((null k) (list last cfg))
+    ((= k "C") (list nil (ed:c1:cfg-set cfg "wloc" "")))
+    (T
+      (setq p (ed:WDR:getpt pb (strcat "\n창틀 " (if (= k "O") "외부" "내부") " 끝을 맞출 벽 선 위의 점 지정 (그 선을 기준으로 기억) <벽 중심>: ")))
+      (if (null p)
+        (list nil (ed:c1:cfg-set cfg "wloc" ""))
+        (progn
+          (setq d0 (cond ((distof (cond ((ed:c1:cfg-get cfg "wprot")) ("")) 2)) (0.0)))
+          (setq d (getdist (strcat "\n돌출 길이 (선에서 " (if (= k "O") "외부" "실내") " 쪽으로, 음수 = 안으로) <" (ed:WDR:num d0) ">: ")))
+          (if (null d) (setq d d0))
+          (list (list k (trans p 1 0) d) cfg)))))
+)
 (defun ed:WDR:ask-open (cfg / s go)
   (setq go T)
   (while go
@@ -840,15 +1168,15 @@
   (if (and v (<= 1 v 6)) (ed:c1:cfg-set cfg "type" (itoa v)) cfg)
 )
 
-(defun c:ED_WDR (/ *error* st cfg c2 typ wf run worked p1 p2 wl popen pext pint r done fail ncut ncl)
+(defun c:ED_WDR (/ *error* st cfg c2 typ wf run worked p1 p2 wl popen pext pint ploc r done fail ncut ncl nsk pb sa0)
   (defun *error* (msg)
     (setq st (ed:c1:end st))
     (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_WDR] 오류: " msg)))
     (princ))
   (setq cfg (ed:c1:cfg-load "ED_WDR" ed:WDR:*defaults*))
-  (setq st (ed:c1:begin '("CMDECHO" "OSMODE")))
+  (setq st (ed:c1:begin '("CMDECHO" "OSMODE" "SNAPANG")) sa0 (getvar "SNAPANG"))
   (setvar "CMDECHO" 0)
-  (setq run T worked nil done 0 fail 0 ncut 0 ncl 0)
+  (setq run T worked nil done 0 fail 0 ncut 0 ncl 0 nsk 0)
   ;; 대화창이 먼저 (취소 = 끝)
   (cond ((ed:WDR:no-dlg-p))
         ((setq c2 (ed:WDR:dlg cfg)) (setq cfg c2))
@@ -871,29 +1199,37 @@
         (cond ((ed:WDR:no-dlg-p) (setq cfg (ed:WDR:ask-type cfg)) (ed:c1:cfg-save "ED_WDR" cfg))
               ((setq c2 (ed:WDR:dlg cfg)) (setq cfg c2))))
       ((setq p2 (getpoint p1 (if wf (strcat "\n둘째 점 쪽 방향 지정 (폭 " (ed:WDR:num wf) "): ") "\n개구부 둘째 점 지정: ")))
-        (setq p1 (trans p1 1 0) p2 (trans p2 1 0) wl (ed:WDR:find-wall p1 p2 wf))
+        (setq pb p1 p1 (trans p1 1 0) p2 (trans p2 1 0) wl (ed:WDR:find-wall p1 p2 wf cfg))
         (if (= (type wl) 'STR)
           (ed:c1:say (strcat "  → " wl))
           (progn
+            (setq cfg (nth 6 wl))
             (ed:c1:say (strcat "  벽 두께 " (ed:WDR:num (abs (nth 2 wl))) " · 개구부 폭 " (ed:WDR:num (nth 1 wl))))
-            (setq popen nil pext nil pint nil)
+            (setq popen nil pext nil pint nil ploc nil)
             (if (ed:WDR:door-p typ)
               (setq popen (ed:WDR:ask-open cfg))
               (progn
-                (setq pext (getpoint "\n외부 쪽 모서리 지정 (창대 선 시작) <창대 선 없음>: "))
+                ;; 0.1.4 내부 쪽 모서리 먼저, 그 다음 외부 쪽 모서리, 창 위치
+                ;; 0.1.8 개구부 첫 점(pb)에서 고무줄 선, 찍는 동안 십자선을 벽 방향에 (직교 F8 = 벽과 직각)
+                (setvar "SNAPANG" (ed:WDR:snapang (car wl)))
+                (setq pint (ed:WDR:getpt pb "\n내부 쪽 모서리 지정 (창대 선 시작, 첫 점에서 직교 F8) <창대 선 없음>: "))
+                (if pint (setq pint (trans pint 1 0)))
+                (setq pext (ed:WDR:getpt pb "\n외부 쪽 모서리 지정 (창대 선 시작, 첫 점에서 직교 F8) <창대 선 없음>: "))
                 (if pext (setq pext (trans pext 1 0)))
-                (setq pint (getpoint "\n내부 쪽 모서리 지정 (창대 선 시작) <창대 선 없음>: "))
-                (if pint (setq pint (trans pint 1 0)))))
-            (setq r (ed:WDR:place wl typ popen pext pint cfg))
+                (setq r (ed:WDR:ask-loc cfg pb) ploc (car r) cfg (cadr r))
+                (setvar "SNAPANG" sa0)))
+            (setq r (ed:WDR:place wl typ popen pext pint ploc cfg))
             (if (= (type r) 'STR)
               (ed:c1:say (strcat "  → " r))
               (progn
-                (setq cfg (car r) worked T done (1+ done) ncut (+ ncut (nth 1 r)) ncl (+ ncl (nth 2 r)) fail (+ fail (nth 3 r)))
+                (setq cfg (car r) worked T done (1+ done) ncut (+ ncut (nth 1 r)) ncl (+ ncl (nth 2 r)) fail (+ fail (nth 3 r)) nsk (+ nsk (nth 5 r)))
                 (ed:c1:cfg-save "ED_WDR" cfg)
                 (ed:c1:say (strcat "  → " (ed:WDR:nth-type ed:WDR:*names* typ) " W" (ed:WDR:num (nth 1 wl))
                                    " · 끊은 선 " (itoa (nth 1 r)) " · 막은 선 " (itoa (nth 2 r))
+                                   (if (> (nth 5 r) 0) (strcat " · 이미 선이 있어 안 그림 " (itoa (nth 5 r))) "")
                                    (if (> (nth 3 r) 0) (strcat " · 끊지 못함 " (itoa (nth 3 r))) ""))))))))))
   (if (> done 0) (ed:c1:say (strcat "[ED_WDR] 넣은 창호 " (itoa done) " · 끊은 선 " (itoa ncut) " · 막은 선 " (itoa ncl)
+                                    (if (> nsk 0) (strcat " · 이미 선이 있어 안 그림 " (itoa nsk)) "")
                                     (if (> fail 0) (strcat " · 끊지 못함 " (itoa fail)) ""))))
   (setq st (ed:c1:end st))
   (princ)

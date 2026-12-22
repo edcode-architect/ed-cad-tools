@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_SCD
 ;;;@유형      B
-;;;@버전      0.1.6
-;;;@기준버전  0.1.5
+;;;@버전      0.1.7
+;;;@기준버전  0.1.6
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-12-08)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 G6)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.6 선종류 - 숨은선 HID·중심선 CEN 은 사무소 선종류 파일에만 있어 다른 PC 에서는 HIDDEN·CENTER 로 그려져 모양이 달랐음 → 도면·선종류 파일에 없으면 사무소 정의(HID 1.5,-0.8 · CEN 60,-1,0,-1)로 직접 만들고, 도면에 HIDDEN·CENTER 만 있어도 HID·CEN 을 먼저 씀 (관리자 결정 2026-12-10) / 0.1.5 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.4 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.3 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.2 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) · 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.1 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-08 대화창·그룹별 모양·기준점·레이어·리본 아이콘, 동작 같음) / 0.1.0 최초 작성 — 철골 부재 단위 중량표(KS)의 규격대로 철골 부재 단면을 닫힌 폴리선으로 그림. 대화창에서 6개 그룹(H형강 48 — 기둥 그리기 COD 목록 그대로·필렛까지, ㄱ형강 등변 47, ㄷ형강 14, C형강 31, 각형강관 정사각형 59·직사각형 61, 원형강관 49) 가운데 그룹과 규격을 선택, 클릭한 점 = 그룹마다 정한 기준점(H형강·각형강관·원형강관 부재 중심, ㄱ형강 두 변이 만나는 모서리, ㄷ형강·C형강 긴 변(웨브 바깥면) 가운데), 레이어는 그룹마다(아래), 반복 그리기(명령창 U = 방금 그린 부재 지우기, S = 대화창, Enter = 끝), 그룹과 그룹마다 마지막 규격 기억, 각형강관만 가운데에 X 오픈 표시(안쪽 사각형 대각선 2개, CEN 레이어 선), 레이어는 H형강 COL(2번)·ㄱ형강·ㄷ형강·각형강관·원형강관 STL(7번)·C형강 COR(4번) (관리자 2026-12-08)
+;;;@변경      0.1.7 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.6 선종류 - 숨은선 HID·중심선 CEN 은 사무소 선종류 파일에만 있어 다른 PC 에서는 HIDDEN·CENTER 로 그려져 모양이 달랐음 → 도면·선종류 파일에 없으면 사무소 정의(HID 1.5,-0.8 · CEN 60,-1,0,-1)로 직접 만들고, 도면에 HIDDEN·CENTER 만 있어도 HID·CEN 을 먼저 씀 (관리자 결정 2026-12-10) / 0.1.5 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.4 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.3 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.2 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) · 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.1 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-08 대화창·그룹별 모양·기준점·레이어·리본 아이콘, 동작 같음) / 0.1.0 최초 작성 — 철골 부재 단위 중량표(KS)의 규격대로 철골 부재 단면을 닫힌 폴리선으로 그림. 대화창에서 6개 그룹(H형강 48 — 기둥 그리기 COD 목록 그대로·필렛까지, ㄱ형강 등변 47, ㄷ형강 14, C형강 31, 각형강관 정사각형 59·직사각형 61, 원형강관 49) 가운데 그룹과 규격을 선택, 클릭한 점 = 그룹마다 정한 기준점(H형강·각형강관·원형강관 부재 중심, ㄱ형강 두 변이 만나는 모서리, ㄷ형강·C형강 긴 변(웨브 바깥면) 가운데), 레이어는 그룹마다(아래), 반복 그리기(명령창 U = 방금 그린 부재 지우기, S = 대화창, Enter = 끝), 그룹과 그룹마다 마지막 규격 기억, 각형강관만 가운데에 X 오픈 표시(안쪽 사각형 대각선 2개, CEN 레이어 선), 레이어는 H형강 COL(2번)·ㄱ형강·ㄷ형강·각형강관·원형강관 STL(7번)·C형강 COR(4번) (관리자 2026-12-08)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -50,6 +50,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -59,6 +60,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -137,12 +139,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))

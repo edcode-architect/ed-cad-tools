@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_PTD
 ;;;@유형      A
-;;;@버전      0.1.3
-;;;@기준버전  0.1.2
+;;;@버전      0.1.4
+;;;@기준버전  0.1.3
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD, 관리자 확인 2026-12-10)
 ;;;@시험CAD   AutoCAD LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD (자동 시험 PTD, 대안 CAD 는 관리자 실행 확인)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.3 선 놓는 기준에 '선택한 변에서 시작' 더함 (벽 타일 입면용, 관리자 요청 2026-12-10) - 영역을 정한 뒤 변의 가운데를 선택하면 그 변과 직각 방향은 변에서 온 칸으로 시작하고 자른 칸은 반대쪽, 변을 따라가는 방향은 가운데 기준 그대로. 가운데 기준이 기본 / 0.1.2 @상태 CAD 실행 검증 (관리자가 LT·대안 CAD 3종에서 실행 확인, 동작 같음) / 0.1.1 머리말 그룹 줄 문구만 바꿈 (사용설명서에 실리게, 동작 같음) / 0.1.0 처음 만듦 - 닫힌 영역(점 지정·닫힌 객체 선택·두 구석 박스) 안에 가로 × 세로 크기의 사각 패턴 선을 그림. 영역 가운데를 기준으로 가운데에 선을 두거나 가운데에서 반 칸 옮겨, 상하좌우 끝 칸이 한 칸의 절반 이상 남게 놓음. 각도·레이어(기본 HAT, 없으면 색 8번으로 만듦) 대화창, 영역마다 그린 선을 이름 없는 그룹으로 묶음(대화창에서 끔), 계속 그리기 (타일·천장 텍스용, 관리자 요청 2026-12-10)
+;;;@변경      0.1.4 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.3 선 놓는 기준에 '선택한 변에서 시작' 더함 (벽 타일 입면용, 관리자 요청 2026-12-10) - 영역을 정한 뒤 변의 가운데를 선택하면 그 변과 직각 방향은 변에서 온 칸으로 시작하고 자른 칸은 반대쪽, 변을 따라가는 방향은 가운데 기준 그대로. 가운데 기준이 기본 / 0.1.2 @상태 CAD 실행 검증 (관리자가 LT·대안 CAD 3종에서 실행 확인, 동작 같음) / 0.1.1 머리말 그룹 줄 문구만 바꿈 (사용설명서에 실리게, 동작 같음) / 0.1.0 처음 만듦 - 닫힌 영역(점 지정·닫힌 객체 선택·두 구석 박스) 안에 가로 × 세로 크기의 사각 패턴 선을 그림. 영역 가운데를 기준으로 가운데에 선을 두거나 가운데에서 반 칸 옮겨, 상하좌우 끝 칸이 한 칸의 절반 이상 남게 놓음. 각도·레이어(기본 HAT, 없으면 색 8번으로 만듦) 대화창, 영역마다 그린 선을 이름 없는 그룹으로 묶음(대화창에서 끔), 계속 그리기 (타일·천장 텍스용, 관리자 요청 2026-12-10)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -48,6 +48,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -57,6 +58,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -135,12 +137,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))

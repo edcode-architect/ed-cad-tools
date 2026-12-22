@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_AF
 ;;;@유형      B
-;;;@버전      0.2.10
-;;;@기준버전  0.2.9
+;;;@버전      0.2.11
+;;;@기준버전  0.2.10
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-12-06)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.2.10 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.9 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SC 축척 설정 다시 쓰기(scl-set) / 0.2.8 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.7 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) · 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.2.6 외벽 구조 두께가 200 이 아니어도 알아봄 - 외벽 종류의 구조 두께들(기본 200 늘 포함)만큼 떨어진 COL 두 선을 콘크리트 띠로, 그 길이의 COL 끝막음을 벽 끝으로 봄 (AW 0.2.9 외벽 종류 구조 종류·두께 칸과 함께). 종류 목록 줄에 구조 표시, 수정해도 구조 칸은 그대로 (구조는 AW 대화창에서 고침). 공통 벽 정의 WL 7칸 기록 (관리자 2026-12-06) / 0.2.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.3 대화창의 'BATTING 축척 기준' 칸을 없앰 - BATTING 크기는 단열 두께·LTSCALE 로 자동(공통 값 0.05 그대로), 안내 한 줄로 (AW·AI 0.2.5 와 함께, 관리자 2026-11-16) / 0.2.2 공통 벽 정의(WL)를 AW·AI 와 같게 - BATTING 객체 선종류 축척을 '축척 기준'(LTSCALE 100·두께 100 일 때 축척, 기본 0.05, 결정 35·39) 으로 계산하고 대화창 칸도 'BATTING 축척 기준' 으로 (옛 'BATTING 기준 높이 20.32' 없앰, 두께 100·LTSCALE 100 에서 0.0492 → 0.05). AF 가 ED_WALL.txt 를 저장할 때 AW·AI 의 축척 기준·내벽 종류 목록(bs·itypes·icur)을 지우던 문제도 없어짐 (관리자 Q1 2026-11-13) / 0.2.1 주석만 바꿈 - 개인 리습 이름을 '참고 리습'으로, 줄바꿈 CRLF 로 (동작 같음, 검증 1단계 11-13) / 0.2.0 칸막이 두께를 여러 개(쉼표, 예 100,200) 받음 - 대화창 '칸막이(WAL) 두께' 칸, ED_AF.txt pt (빈칸이면 ED_WALL part 하나). 두께 200 WAL 내벽에 FIN 이 안 생기던 문제(01.dxf 가운데 내벽, 칸막이 100 만 알아봤음) · 칸막이 끝 닫는 선이 다른 칸막이 옆면과 한 줄이면 끝 마감선이 감기지 않던 문제(01 욕실 문 옆) · 화면 문구 '창 반환선' → '창 측면 마감선' (관리자 2026-11-13) / 0.1.9 대화창에서 선택한 외벽 종류로 적용 - 창 옆 벽 끝(끝 닫는 선)에서 마감을 개구부 쪽으로 마감 두께만큼 감고(최외부 선 늘림 + 감는 선), 창대 외부선(WID)을 새 최외부 선 줄로 옮겨 감는 선에 맞춤(관리자 화면 검토) · 선택한 벽의 외벽 면마다 최외부 선(바깥쪽 가장 먼 WAL·종류 레이어 선)을 T 자리로 옮기고(모서리·끝 닫는 선 따라옴, 끌 수 있음), 옛 ISL·INS·마감 안쪽 선은 새 자리로 바꿈. 같은 T 금지 없앰 (0.1.8 은 최외부 선 거리 T 로만 종류를 알아봐 150·125 밖에 안 되었음, 관리자 Q4 A안 2026-11-11) / 0.1.8 대화창 - 명령을 치면 대화창이 먼저 뜸(외벽 종류 목록 추가·수정·삭제, 단열재 모양, BATTING 기준 높이, 창 반환선·창호선·CHK). 벽 선택 전 빈 Enter = 대화창 다시, 스크립트 실행 중에는 대화창 없이. 같은 두께 T 인 종류는 만들지 않음 (관리자 2026-11-11) / 0.1.7 다시 실행해도 곡선 단열재를 겹쳐 그리지 않음(이미 있음 판정을 띠 가운데 줄 → 띠 안으로) · 최외부 선을 외벽 종류 레이어(WAL 말고, 예 석재 STN)에 그려도 외벽으로 알아봄 (G6 AF2 시험에서 찾음, 관리자 Q3 2026-11-11) / 0.1.6 관리자 화면 검토 반영 (2026-11-11): WAL 이 감싼 외벽 끝도 단열(INS·ISL)을 감음(결정 15 바꿈) · 외벽 안쪽 모서리 칸(WAL 모서리~COL 모서리)도 외벽으로 봐 단열이 만남 · 칸막이 마감선이 바깥 모서리·닫힌 끝을 감음 / 0.1.5 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.4 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.3 문틀 블록이 닿은 벽 끝도 감음(0.1.2 규칙 취소), 외벽 선 안쪽 모서리는 이웃도 외벽일 때만 줄임(ISL 이 INS 와 같이 시작) / 0.1.2 관리자 검토 반영: 벽 끝 판정 구역 깊이 30→160, 창호선 기본 고침, CHK 원 1×·글자 0.5×축척, 단열재 ISL.dxf 모양 / 0.1.1 외벽 단열 구역 안의 벽 토막에 마감선을 그리지 않음 (01.dxf) / 0.1.0 최초 작성 (참고 리습 v2.8 판단 규칙 + 벽 끝 감기 규칙, 결정 15·18·20)
+;;;@변경      0.2.11 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.2.10 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.9 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SC 축척 설정 다시 쓰기(scl-set) / 0.2.8 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.7 대화창 문구의 긴 줄표(—)를 하이픈(-)으로 바꿈 - BricsCAD 는 임시 대화창 파일을 한글 ANSI(CP949)로 써서 CP949 에 없는 '—' 에서 줄이 잘려 '구문 오류 - 의외 기호' 로 대화창이 뜨지 않았음 (동작 같음, 대안 CAD 시험 2026-12-09) · 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.2.6 외벽 구조 두께가 200 이 아니어도 알아봄 - 외벽 종류의 구조 두께들(기본 200 늘 포함)만큼 떨어진 COL 두 선을 콘크리트 띠로, 그 길이의 COL 끝막음을 벽 끝으로 봄 (AW 0.2.9 외벽 종류 구조 종류·두께 칸과 함께). 종류 목록 줄에 구조 표시, 수정해도 구조 칸은 그대로 (구조는 AW 대화창에서 고침). 공통 벽 정의 WL 7칸 기록 (관리자 2026-12-06) / 0.2.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.3 대화창의 'BATTING 축척 기준' 칸을 없앰 - BATTING 크기는 단열 두께·LTSCALE 로 자동(공통 값 0.05 그대로), 안내 한 줄로 (AW·AI 0.2.5 와 함께, 관리자 2026-11-16) / 0.2.2 공통 벽 정의(WL)를 AW·AI 와 같게 - BATTING 객체 선종류 축척을 '축척 기준'(LTSCALE 100·두께 100 일 때 축척, 기본 0.05, 결정 35·39) 으로 계산하고 대화창 칸도 'BATTING 축척 기준' 으로 (옛 'BATTING 기준 높이 20.32' 없앰, 두께 100·LTSCALE 100 에서 0.0492 → 0.05). AF 가 ED_WALL.txt 를 저장할 때 AW·AI 의 축척 기준·내벽 종류 목록(bs·itypes·icur)을 지우던 문제도 없어짐 (관리자 Q1 2026-11-13) / 0.2.1 주석만 바꿈 - 개인 리습 이름을 '참고 리습'으로, 줄바꿈 CRLF 로 (동작 같음, 검증 1단계 11-13) / 0.2.0 칸막이 두께를 여러 개(쉼표, 예 100,200) 받음 - 대화창 '칸막이(WAL) 두께' 칸, ED_AF.txt pt (빈칸이면 ED_WALL part 하나). 두께 200 WAL 내벽에 FIN 이 안 생기던 문제(01.dxf 가운데 내벽, 칸막이 100 만 알아봤음) · 칸막이 끝 닫는 선이 다른 칸막이 옆면과 한 줄이면 끝 마감선이 감기지 않던 문제(01 욕실 문 옆) · 화면 문구 '창 반환선' → '창 측면 마감선' (관리자 2026-11-13) / 0.1.9 대화창에서 선택한 외벽 종류로 적용 - 창 옆 벽 끝(끝 닫는 선)에서 마감을 개구부 쪽으로 마감 두께만큼 감고(최외부 선 늘림 + 감는 선), 창대 외부선(WID)을 새 최외부 선 줄로 옮겨 감는 선에 맞춤(관리자 화면 검토) · 선택한 벽의 외벽 면마다 최외부 선(바깥쪽 가장 먼 WAL·종류 레이어 선)을 T 자리로 옮기고(모서리·끝 닫는 선 따라옴, 끌 수 있음), 옛 ISL·INS·마감 안쪽 선은 새 자리로 바꿈. 같은 T 금지 없앰 (0.1.8 은 최외부 선 거리 T 로만 종류를 알아봐 150·125 밖에 안 되었음, 관리자 Q4 A안 2026-11-11) / 0.1.8 대화창 - 명령을 치면 대화창이 먼저 뜸(외벽 종류 목록 추가·수정·삭제, 단열재 모양, BATTING 기준 높이, 창 반환선·창호선·CHK). 벽 선택 전 빈 Enter = 대화창 다시, 스크립트 실행 중에는 대화창 없이. 같은 두께 T 인 종류는 만들지 않음 (관리자 2026-11-11) / 0.1.7 다시 실행해도 곡선 단열재를 겹쳐 그리지 않음(이미 있음 판정을 띠 가운데 줄 → 띠 안으로) · 최외부 선을 외벽 종류 레이어(WAL 말고, 예 석재 STN)에 그려도 외벽으로 알아봄 (G6 AF2 시험에서 찾음, 관리자 Q3 2026-11-11) / 0.1.6 관리자 화면 검토 반영 (2026-11-11): WAL 이 감싼 외벽 끝도 단열(INS·ISL)을 감음(결정 15 바꿈) · 외벽 안쪽 모서리 칸(WAL 모서리~COL 모서리)도 외벽으로 봐 단열이 만남 · 칸막이 마감선이 바깥 모서리·닫힌 끝을 감음 / 0.1.5 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.4 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.3 문틀 블록이 닿은 벽 끝도 감음(0.1.2 규칙 취소), 외벽 선 안쪽 모서리는 이웃도 외벽일 때만 줄임(ISL 이 INS 와 같이 시작) / 0.1.2 관리자 검토 반영: 벽 끝 판정 구역 깊이 30→160, 창호선 기본 고침, CHK 원 1×·글자 0.5×축척, 단열재 ISL.dxf 모양 / 0.1.1 외벽 단열 구역 안의 벽 토막에 마감선을 그리지 않음 (01.dxf) / 0.1.0 최초 작성 (참고 리습 v2.8 판단 규칙 + 벽 끝 감기 규칙, 결정 15·18·20)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -54,6 +54,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -63,6 +64,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -141,12 +143,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))

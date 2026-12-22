@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_PKS
 ;;;@유형      B
-;;;@버전      0.1.1
-;;;@기준버전  0.1.0
+;;;@버전      0.1.2
+;;;@기준버전  0.1.1
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD, 관리자 확인 2026-12-11)
 ;;;@시험CAD   AutoCAD LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD (자동 시험 PKS — GstarCAD 는 스크립트 U 한 번만 다름, 키보드 U 는 관리자 확인)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.1 @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-11, 대안 CAD 3종 포함). 미리보기 중 F8·Ctrl+L = 직교 켜기/끄기, F3 = 객체 스냅 켜기/끄기 (미리보기(grread)에서는 CAD 가 이 키를 처리하지 않아 모든 CAD 에서 직교를 바꿀 수 없었음, Ctrl+L 은 미리보기를 끝내 버렸음). GstarCAD 는 미리보기를 XOR 로 그리고 앞 그림을 한 번 더 그려 지움 (redraw 로 지워지지 않아 커서를 따라 자국이 남았음, 겹치는 선은 한 번만). [0.1.0] 처음 만듦 -대화창에서 구획 종류(일반형 2.5×5.0 · 경형 2.0×3.6 · 장애인전용 3.3×5.0 · 전기차 2.5×5.0)·배치(두 점 / 연접 3·4·5대)·스토퍼·번호를 정하고 구획을 그림. 모양은 관리자 예시 도면(2026-12-11) 그대로 - 칸마다 닫힌 폴리선, 스토퍼가 없으면 / 대각선, 장애인은 보조 공간 1.0(빗금)·휠체어 기호·보조 표시, 전기차는 충전 기호, 번호 P1 꼴(/ 가 닿지 않는 아래쪽 모서리, 장애인은 차 자리 — 보조 공간에는 쓰지 않음). 연접은 일반형만 앞뒤로 세움(/ 형식). 구획 끝에서 차로 쪽으로 6m 떨어진 곳에 차로선(Defpoints 레이어, 선종류 HID, 151번색). 클릭하기 전까지 구획이 커서를 따라다니는 미리보기
+;;;@변경      0.1.2 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.1 @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-11, 대안 CAD 3종 포함). 미리보기 중 F8·Ctrl+L = 직교 켜기/끄기, F3 = 객체 스냅 켜기/끄기 (미리보기(grread)에서는 CAD 가 이 키를 처리하지 않아 모든 CAD 에서 직교를 바꿀 수 없었음, Ctrl+L 은 미리보기를 끝내 버렸음). GstarCAD 는 미리보기를 XOR 로 그리고 앞 그림을 한 번 더 그려 지움 (redraw 로 지워지지 않아 커서를 따라 자국이 남았음, 겹치는 선은 한 번만). [0.1.0] 처음 만듦 -대화창에서 구획 종류(일반형 2.5×5.0 · 경형 2.0×3.6 · 장애인전용 3.3×5.0 · 전기차 2.5×5.0)·배치(두 점 / 연접 3·4·5대)·스토퍼·번호를 정하고 구획을 그림. 모양은 관리자 예시 도면(2026-12-11) 그대로 - 칸마다 닫힌 폴리선, 스토퍼가 없으면 / 대각선, 장애인은 보조 공간 1.0(빗금)·휠체어 기호·보조 표시, 전기차는 충전 기호, 번호 P1 꼴(/ 가 닿지 않는 아래쪽 모서리, 장애인은 차 자리 — 보조 공간에는 쓰지 않음). 연접은 일반형만 앞뒤로 세움(/ 형식). 구획 끝에서 차로 쪽으로 6m 떨어진 곳에 차로선(Defpoints 레이어, 선종류 HID, 151번색). 클릭하기 전까지 구획이 커서를 따라다니는 미리보기
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -53,6 +53,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -62,6 +63,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -140,12 +142,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))

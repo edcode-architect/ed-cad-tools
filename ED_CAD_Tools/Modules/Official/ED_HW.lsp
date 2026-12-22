@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_HW
 ;;;@유형      A
-;;;@버전      0.2.8
-;;;@기준버전  0.2.7
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-12)
+;;;@버전      0.2.10
+;;;@기준버전  0.2.9
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-15)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.2.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 해치 만들기 - GstarCAD 의 -HATCH 는 속성(P) 에서 패턴 축척·각도를 넘기면 해치가 생기지 않고 명령이 끊겼음 → GstarCAD 에서 SOLID 가 아닌 패턴은 해치 변수(HPNAME·HPSCALE·HPANG)를 잠시 바꾸고 객체 선택만 넘김 · 해치 패턴 목록 - GstarCAD 의 기본 패턴 파일(gcadiso.pat·gcad.pat)을 찾지 못해 기본 15개만 보였음 → GstarCAD 일 때만 이 두 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.2.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.5 BricsCAD 에서는 만든 해치의 섬 방식을 '바깥쪽'으로 바꿔 다시 계산 - BricsCAD -HATCH 는 늘 '일반'으로 만들어 벽 고리 속 다른 벽 고리까지 칠해지던 문제 (AutoCAD·LT 는 그대로, 대안 CAD 시험 2026-12-09) / 0.2.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.2 경계 찾기를 늘 선택한 벽 선만으로 - 첫 후보가 선택한 선만으로 닫히지 않으면 그 뒤를 모두 '화면 전체 객체'로 바꿔 찾던 장치를 없앰. 바뀐 뒤에는 벽 가운데 중심선 위의 후보 점이 '점이 객체상에 있습니다'로 실패하고 중심선·다른 레이어 선이 경계가 되어 해치가 대부분 빠졌음 (관리자 2026-11-12) / 0.2.1 대화창 패턴 목록에 등록된 해치 패턴을 모두 보임 (기본 패턴 파일 + 지원 경로의 .pat, 해치 공통 HT — HS 와 같이, 관리자 2026-11-11) / 0.2.0 대화창 - 명령을 치면 대화창(패턴·축척·각도·레이어·검색 거리·최소 벽 두께·벽 레이어)이 먼저 뜨고, 벽 선 선택 때 빈 Enter 도 대화창. 명령창 설정 메뉴는 없앰 (해치 공통 HT 에 대화창 칸 — HS 와 같이, 관리자 2026-11-11) / 0.1.7 기능 이름만 바꿈 - '벽체 닫힌 부분 찾아 해치' → '벽 사이 칸 해치' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.6 안내 문구만 바꿈 - 레이어 객체 선택 안내 다시 씀 (동작 같음, 관리자 2026-11-09) / 0.1.5 머리말만 바꿈 - @분류 Modify → Architecture (메뉴 건축 그리기로 옮김, 동작 같음, 관리자 2026-11-07) / 0.1.4 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 ·@상태 '관리자 시험' → '관리자 시험' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.3 만든 해치를 맨 뒤로 보냄(DRAWORDER 뒤로 — ED_HB 와 같은 방식, 관리자 2026-11-05 12:23)
+;;;@변경      0.2.10 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.2.9 경계 레이어 - 대화창에 '경계 레이어' 칸(쉼표로 여러 개, [선을 찍어 정함...])을 더함. 선택한 선 중 경계 레이어 선은 벽 끝을 막는 경계로만 쓰고(경계 찾기 후보에 넣음) 후보 점은 만들지 않음 - 벽 선에서 수직으로 가장 가까운 선이 경계 선이면 후보 없음(창호·문틀 칸). 벽 선은 경계 선과 만나는 자리에서 나눠 조각마다 후보 점. 찾은 칸이 경계 선만으로 둘러싸인 칸(평균 폭이 검색 거리 이하, 기둥 등) 안이면 해치하지 않음. 같은 레이어를 벽·경계 두 칸에 넣으면 안내. 경계 레이어가 비면 0.2.8 과 같음 (관리자 요청 2026-12-15) / 0.2.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 해치 만들기 - GstarCAD 의 -HATCH 는 속성(P) 에서 패턴 축척·각도를 넘기면 해치가 생기지 않고 명령이 끊겼음 → GstarCAD 에서 SOLID 가 아닌 패턴은 해치 변수(HPNAME·HPSCALE·HPANG)를 잠시 바꾸고 객체 선택만 넘김 · 해치 패턴 목록 - GstarCAD 의 기본 패턴 파일(gcadiso.pat·gcad.pat)을 찾지 못해 기본 15개만 보였음 → GstarCAD 일 때만 이 두 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.2.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.5 BricsCAD 에서는 만든 해치의 섬 방식을 '바깥쪽'으로 바꿔 다시 계산 - BricsCAD -HATCH 는 늘 '일반'으로 만들어 벽 고리 속 다른 벽 고리까지 칠해지던 문제 (AutoCAD·LT 는 그대로, 대안 CAD 시험 2026-12-09) / 0.2.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.2 경계 찾기를 늘 선택한 벽 선만으로 - 첫 후보가 선택한 선만으로 닫히지 않으면 그 뒤를 모두 '화면 전체 객체'로 바꿔 찾던 장치를 없앰. 바뀐 뒤에는 벽 가운데 중심선 위의 후보 점이 '점이 객체상에 있습니다'로 실패하고 중심선·다른 레이어 선이 경계가 되어 해치가 대부분 빠졌음 (관리자 2026-11-12) / 0.2.1 대화창 패턴 목록에 등록된 해치 패턴을 모두 보임 (기본 패턴 파일 + 지원 경로의 .pat, 해치 공통 HT — HS 와 같이, 관리자 2026-11-11) / 0.2.0 대화창 - 명령을 치면 대화창(패턴·축척·각도·레이어·검색 거리·최소 벽 두께·벽 레이어)이 먼저 뜨고, 벽 선 선택 때 빈 Enter 도 대화창. 명령창 설정 메뉴는 없앰 (해치 공통 HT 에 대화창 칸 — HS 와 같이, 관리자 2026-11-11) / 0.1.7 기능 이름만 바꿈 - '벽체 닫힌 부분 찾아 해치' → '벽 사이 칸 해치' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.6 안내 문구만 바꿈 - 레이어 객체 선택 안내 다시 씀 (동작 같음, 관리자 2026-11-09) / 0.1.5 머리말만 바꿈 - @분류 Modify → Architecture (메뉴 건축 그리기로 옮김, 동작 같음, 관리자 2026-11-07) / 0.1.4 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 ·@상태 '관리자 시험' → '관리자 시험' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.3 만든 해치를 맨 뒤로 보냄(DRAWORDER 뒤로 — ED_HB 와 같은 방식, 관리자 2026-11-05 12:23)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -22,8 +22,9 @@
 ;;; 최소 벽 두께: 기본 0(끔). 켜면 이보다 가까운 선(창호 두 줄·마감선 등)은 짝으로 보지 않고 그다음 선을 짝으로
 ;;;          (주의: 벽 레이어 없이 도곽 전체를 고른 채 켜면 CAD '내부 고립영역 분석 오류' 창이 반복될 수 있음)
 ;;; 벽 레이어: 대화창에서 선을 찍어 레이어를 기억하면 고른 것 중 그 레이어 선만 씀 (도곽 전체를 골라도 됨). 빈 값 = 고른 선 모두
+;;; 경계 레이어: 창호·문틀·기둥 등. 선택한 것 중 그 레이어 선은 벽 끝을 막는 경계로만 쓰고, 경계 선으로 둘러싸인 칸은 해치 안 함 (0.2.9). 빈 값 = 쓰지 않음
 ;;; 주의   : 선이 아주 많으면 느림 → 해치할 벽만 고르세요 (또는 벽 레이어 기억)
-;;; 기억   : 패턴(기본 SOLID)·축척·각도·레이어, 검색 거리, 최소 벽 두께, 벽 레이어
+;;; 기억   : 패턴(기본 SOLID)·축척·각도·레이어, 검색 거리, 최소 벽 두께, 벽 레이어, 경계 레이어
 ;;; 되돌리기: U 한 번으로 이번 실행 전체
 ;;;
 ;;; [해치 공통 HT]은 ED_HS·HW가 같은 코드입니다. 고칠 때는 함께 고칩니다.
@@ -46,6 +47,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -55,6 +57,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -133,12 +136,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
@@ -535,8 +565,9 @@
 ;;;   srch : 내부 점 찾기 검색 거리 (도면 단위, 기본 1500 — 벽 두께·기둥보다 크게)
 ;;;   minw : 최소 벽 두께 (도면 단위, 기본 0 = 끔 — 켜면 이보다 가까운 선은 짝으로 보지 않음) (0.1.2)
 ;;;   wlay : 벽 레이어 (쉼표로 여러 개, 빈 값 = 고른 선 모두 씀) (0.1.2)
+;;;   blay : 경계 레이어 (쉼표로 여러 개, 빈 값 = 쓰지 않음) — 벽 끝을 막는 경계로만 쓰고, 그 선으로 둘러싸인 칸은 해치 안 함 (0.2.9)
 (setq ed:HW:*defaults* '(("pat" . "SOLID") ("sc" . "1") ("ang" . "0") ("lay" . "")
-                         ("srch" . "1500") ("minw" . "0") ("wlay" . "")))
+                         ("srch" . "1500") ("minw" . "0") ("wlay" . "") ("blay" . "")))
 (setq ed:HW:*filter* '((0 . "LINE,ARC,CIRCLE,LWPOLYLINE,POLYLINE")))
 ;;; 짝 선까지 거리가 선 길이의 이 배를 넘으면 후보로 쓰지 않음 (문틀 같은 짧은 선이 문 너머를 잡는 것 방지)
 (setq ed:HW:*len-ratio* 2.0)
@@ -658,16 +689,50 @@
 
 ;;; 모든 구간 → 후보 점 목록 ((|거리| . 점) …) 가까운 것부터
 ;;;  segs = ((구간 . 외곽) …),  minw = 최소 벽 두께 — 이보다 가까운 선은 짝으로 보지 않음 (0.1.2, 0 = 끔)
-(defun ed:HW:candidates (segs srch minw / out m p n l best t1 o x)
+;;;  (0.2.9 경계 레이어가 없을 때와 같음 — 시험 파일이 직접 부름)
+(defun ed:HW:candidates (segs srch minw) (ed:HW:cands2 segs nil srch minw))
+
+;;; 벽 구간 s 를 경계 구간과 만나는 자리에서 나눈 조각 목록 (0.2.9). 직선만 나눔, 경계가 없거나 호면 그대로
+;;;  (벽 선이 기둥 등 경계를 지나가면 경계 양쪽 벽 조각마다 후보 점이 생기게)
+(defun ed:HW:pieces (s bsegs / a b l p n r ts x t1 prev out)
+  (if (or (null bsegs) (/= (car s) "L"))
+    (list s)
+    (progn
+      (setq a (cadr s) b (caddr s) l (distance a b) r (/ l 2.0)
+            p (list (/ (+ (car a) (car b)) 2.0) (/ (+ (cadr a) (cadr b)) 2.0))
+            n (list (/ (- (car b) (car a)) l) (/ (- (cadr b) (cadr a)) l)))
+      (foreach x bsegs
+        (if (ed:HW:box-hit (cdr x) p r)
+          (foreach t1 (ed:HW:hits p n r (car x))
+            (if (< (abs t1) (- r 1e-6)) (setq ts (cons t1 ts))))))
+      (if (null ts)
+        (list s)
+        (progn
+          (setq ts (vl-sort (append (list (- r) r) ts) '<) prev (car ts))
+          (foreach t1 (cdr ts)
+            (if (> (- t1 prev) 1e-6)
+              (setq out (cons (list "L" (list (+ (car p) (* (car n) prev)) (+ (cadr p) (* (cadr n) prev)))
+                                        (list (+ (car p) (* (car n) t1)) (+ (cadr p) (* (cadr n) t1))))
+                              out)
+                    prev t1)))
+          (reverse out)))))
+)
+
+;;; 후보 점 (0.2.9 경계 레이어): segs = 벽 구간, bsegs = 경계 구간 ((구간 . 외곽) …)
+;;;  벽 구간(경계에서 나눈 조각)마다 수직으로 가장 가까운 선을 찾되, 그 선이 벽 선일 때만 후보 — 경계 선이 더 가까우면 후보 없음
+;;;  (창호·문틀 같은 경계 선 사이 칸은 후보가 생기지 않음). bsegs 가 nil 이면 0.2.8 과 같음
+(defun ed:HW:cands2 (segs bsegs srch minw / out m p n l best bw t1 o x pc grp)
   (foreach o segs
-    (setq m (ed:HW:mid (car o)) p (car m) n (cadr m) l (caddr m) best nil)
-    (foreach x segs
-      (if (ed:HW:box-hit (cdr x) p srch)
-        (foreach t1 (ed:HW:hits p n srch (car x))
-          (if (and (> (abs t1) ed:HW:*self-tol*) (>= (abs t1) minw) (or (null best) (< (abs t1) (abs best))))
-            (setq best t1)))))
-    (if (and best (<= (abs best) srch) (<= (abs best) (* ed:HW:*len-ratio* l)))
-      (setq out (cons (cons (abs best) (list (+ (car p) (* (car n) (/ best 2.0))) (+ (cadr p) (* (cadr n) (/ best 2.0))))) out))))
+    (foreach pc (ed:HW:pieces (car o) bsegs)
+      (setq m (ed:HW:mid pc) p (car m) n (cadr m) l (caddr m) best nil bw nil)
+      (foreach grp (list (cons T segs) (cons nil bsegs))
+        (foreach x (cdr grp)
+          (if (ed:HW:box-hit (cdr x) p srch)
+            (foreach t1 (ed:HW:hits p n srch (car x))
+              (if (and (> (abs t1) ed:HW:*self-tol*) (>= (abs t1) minw) (or (null best) (< (abs t1) (abs best))))
+                (setq best t1 bw (car grp)))))))
+      (if (and best bw (<= (abs best) srch) (<= (abs best) (* ed:HW:*len-ratio* l)))
+        (setq out (cons (cons (abs best) (list (+ (car p) (* (car n) (/ best 2.0))) (+ (cadr p) (* (cadr n) (/ best 2.0))))) out)))))
   (vl-sort out '(lambda (a b) (< (car a) (car b))))
 )
 
@@ -682,10 +747,14 @@
   (if (> pe 0.0) (/ (* 2.0 (- big (- tot big))) pe))
 )
 
-;;; ---------- 벽 레이어 (0.1.2) ----------
+;;; ---------- 벽 레이어 (0.1.2) · 경계 레이어 (0.2.9) ----------
 ;;; 설정의 벽 레이어 목록 (대문자) / nil = 쓰지 않음
-(defun ed:HW:wlays (cfg / s p out)
-  (setq s (vl-string-trim " " (cond ((ed:c1:cfg-get cfg "wlay")) (""))))
+(defun ed:HW:wlays (cfg) (ed:HW:lays cfg "wlay"))
+;;; 설정의 경계 레이어 목록 (대문자) / nil = 쓰지 않음 (0.2.9)
+(defun ed:HW:blays (cfg) (ed:HW:lays cfg "blay"))
+;;; 설정 key 의 쉼표 레이어 목록 (대문자)
+(defun ed:HW:lays (cfg key / s p out)
+  (setq s (vl-string-trim " " (cond ((ed:c1:cfg-get cfg key)) (""))))
   (while (/= s "")
     (if (setq p (vl-string-search "," s))
       (setq out (cons (strcase (vl-string-trim " " (substr s 1 p))) out) s (substr s (+ p 2)))
@@ -705,9 +774,36 @@
       (if (> (sslength out) 0) out))
     ss)
 )
-;;; 벽 레이어 정하기: 선을 찍어 그 레이어들을 기억 (BW 처럼). 대화창 [선을 찍어 정함...] 에서 (0.2.0)
-(defun ed:HW:wset (cfg / ss i ls l s)
-  (ed:c1:say "  벽 레이어로 쓸 선을 선택하세요 (레이어마다 하나씩이면 됨)")
+;;; 선택 세트 → (벽 세트 경계 세트), 없는 쪽은 nil (0.2.9)
+;;;  경계 레이어 선 = 경계 세트. 나머지 중 벽 레이어 선(벽 레이어가 비면 모두) = 벽 세트. 두 칸에 같은 레이어가 있으면 경계로 봄
+(defun ed:HW:split-ss (ss cfg / wl bl ws bs i e l)
+  (setq wl (ed:HW:wlays cfg) bl (ed:HW:blays cfg) ws (ssadd) bs (ssadd) i 0)
+  (repeat (sslength ss)
+    (setq e (ssname ss i) i (1+ i) l (strcase (cdr (assoc 8 (entget e)))))
+    (cond ((member l bl) (ssadd e bs))
+          ((or (null wl) (member l wl)) (ssadd e ws))))
+  (list (if (> (sslength ws) 0) ws) (if (> (sslength bs) 0) bs))
+)
+;;; 두 선택 세트 합치기
+(defun ed:HW:ss+ (a b / out i)
+  (setq out (ssadd) i 0)
+  (repeat (sslength a) (ssadd (ssname a i) out) (setq i (1+ i)))
+  (if b (progn (setq i 0) (repeat (sslength b) (ssadd (ssname b i) out) (setq i (1+ i)))))
+  out
+)
+;;; 경계 레이어 칸인가 (0.2.9): 점 c 를 경계 선만으로 둘러싼 닫힌 칸(평균 폭 ≤ 검색 거리)이 있으면 그 칸의 점 목록들 / nil
+;;;  (기둥처럼 경계 선으로 둘러싸인 곳 — 벽 선이 지나가도 해치하지 않음. 방만 한 큰 칸은 경계 칸으로 보지 않음)
+(defun ed:HW:barea (c bs srch / new loops w)
+  (if (setq new (ed:HW:boundary c bs))
+    (progn
+      (setq loops (mapcar 'ed:HW:poly-pts new) w (ed:HW:width new))
+      (ed:HW:kill new)
+      (if (and w (<= w srch) (ed:HW:in-region c loops)) loops)))
+)
+;;; 레이어 정하기: 선을 찍어 그 레이어들을 key(wlay 벽 / blay 경계)에 기억 (BW 처럼). 대화창 [선을 찍어 정함...] 에서 (0.2.0, 0.2.9 경계)
+(defun ed:HW:wset (cfg key / ss i ls l s what)
+  (setq what (if (= key "blay") "경계" "벽"))
+  (ed:c1:say (strcat "  " what " 레이어로 쓸 선을 선택하세요 (레이어마다 하나씩이면 됨)"))
   (if (setq ss (ssget ed:HW:*filter*))
     (progn
       (setq i 0)
@@ -716,8 +812,8 @@
         (if (not (member (strcase l) (mapcar 'strcase ls))) (setq ls (append ls (list l)))))
       (setq s (car ls))
       (foreach l (cdr ls) (setq s (strcat s "," l)))
-      (setq cfg (ed:c1:cfg-set cfg "wlay" s))
-      (ed:c1:say (strcat "  → 벽 레이어: " s))))
+      (setq cfg (ed:c1:cfg-set cfg key s))
+      (ed:c1:say (strcat "  → " what " 레이어: " s))))
   cfg
 )
 
@@ -741,6 +837,12 @@
     "      : button { key = \"wpick\"; label = \"선을 찍어 정함...\"; fixed_width = true; }"
     "    }"
     "    : text { label = \"벽 레이어가 비면 선택한 선을 모두 씁니다 (쉼표로 여러 개).\"; }"
+    "    : row { fixed_width = true; alignment = left;"
+    "      : edit_box { key = \"blay\"; label = \"경계 레이어\"; edit_width = 30; fixed_width = true; }"
+    "      : button { key = \"bpick\"; label = \"선을 찍어 정함...\"; fixed_width = true; }"
+    "    }"
+    "    : text { label = \"경계 레이어(창호·문틀·기둥 등) 선은 벽 끝을 막는 경계로만 쓰고, 그 선으로 둘러싸인 칸은 해치하지 않습니다.\"; }"
+    "    : text { label = \"경계 레이어가 비면 쓰지 않습니다.\"; }"
     "  }"
     "  : text { key = \"msg\"; width = 60; }"
     "  : row { fixed_width = true; alignment = centered;"
@@ -751,29 +853,31 @@
 
 (defun ed:HW:dlg-init (cfg / k)
   (ed:HW:ht-init cfg)
-  (foreach k '("srch" "minw" "wlay") (set_tile k (ed:c1:cfg-get cfg k)))
+  (foreach k '("srch" "minw" "wlay" "blay") (set_tile k (cond ((ed:c1:cfg-get cfg k)) (""))))
   (set_tile "msg" "")
 )
 
 ;;; 대화창 칸 → cfg (검사 없이)
 (defun ed:HW:dlg-grab (cfg / k)
   (setq cfg (ed:HW:ht-grab cfg))
-  (foreach k '("srch" "minw" "wlay") (setq cfg (ed:c1:cfg-set cfg k (vl-string-trim " " (get_tile k)))))
+  (foreach k '("srch" "minw" "wlay" "blay") (setq cfg (ed:c1:cfg-set cfg k (vl-string-trim " " (get_tile k)))))
   cfg
 )
 
 ;;; 대화창 값 검사 → 안내 글 / nil
-(defun ed:HW:dlg-check (cfg / v)
+(defun ed:HW:dlg-check (cfg / v l)
   (cond
     ((not (and (setq v (distof (ed:c1:cfg-get cfg "srch") 2)) (> v 0.0))) "검색 거리는 0보다 큰 숫자로 넣으세요.")
     ((not (and (setq v (distof (ed:c1:cfg-get cfg "minw") 2)) (>= v 0.0))) "최소 벽 두께는 0 이상의 숫자로 넣으세요.")
+    ((progn (setq l (vl-remove-if-not '(lambda (x) (member x (ed:HW:wlays cfg))) (ed:HW:blays cfg))) l)
+      (strcat "\"" (car l) "\" 레이어가 벽 레이어와 경계 레이어에 함께 있습니다. 한쪽에서 빼세요."))
     ((ed:HW:ht-check cfg)))
 )
 
 ;;; 대화창 → (번호 . cfg). 1 = 벽 선 선택 / 0 = 취소 / -1 = 열지 못함
 (defun ed:HW:dialog (cfg / path id st er)
   (setq st 2)
-  (while (member st '(2 3 4))
+  (while (member st '(2 3 4 5))
     (setq path (ed:c1:dcl-write (append ed:HW:*dcl-head* ed:HW:*ht-dcl* ed:HW:*dcl-tail*)) st -1 id -1)
     (if path (setq id (load_dialog path)))
     (if (and (>= id 0) (new_dialog "ed_hw" id))
@@ -783,13 +887,15 @@
         (action_tile "htp" "(setq cfg (ed:HW:dlg-grab cfg)) (done_dialog 2)")
         (action_tile "layo" "(setq cfg (ed:HW:dlg-grab cfg)) (done_dialog 3)")
         (action_tile "wpick" "(setq cfg (ed:HW:dlg-grab cfg)) (done_dialog 4)")
+        (action_tile "bpick" "(setq cfg (ed:HW:dlg-grab cfg)) (done_dialog 5)")
         (action_tile "cancel" "(done_dialog 0)")
         (setq st (start_dialog)))
       (ed:c1:say "[ED_HW] 대화창을 열 수 없습니다."))
     (if (>= id 0) (unload_dialog id))
     (ed:c1:dcl-delete path)
     (cond ((member st '(2 3)) (setq cfg (ed:HW:ht-pick cfg st)))
-          ((= st 4) (setq cfg (ed:HW:wset cfg)))))
+          ((= st 4) (setq cfg (ed:HW:wset cfg "wlay")))
+          ((= st 5) (setq cfg (ed:HW:wset cfg "blay")))))
   (cons st cfg)
 )
 
@@ -807,7 +913,7 @@
 
 ;;; ---------- 명령 ----------
 (defun c:ED_HW (/ *error* st cfg run ss i e segs s cands c groups rejects new loops w
-                  calls bset h done fail wide c2 g found n0 hs)
+                  calls bset h done fail wide c2 g found n0 hs r bss bsegs bl barn srch)
   (defun *error* (msg)
     (setq st (ed:c1:end st))
     (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_HW] 오류: " msg)))
@@ -827,6 +933,7 @@
   (while run
     (ed:c1:say (strcat "[ED_HW] " (ed:HW:props cfg) " · 검색 거리 " (ed:HW:str (ed:HW:num cfg "srch" 1500.0))
                        " · 최소 벽 두께 " (ed:HW:str (ed:HW:num cfg "minw" 0.0)) " · 벽 레이어 " (ed:HW:wlay-str cfg)
+                       (if (ed:HW:blays cfg) (strcat " · 경계 레이어 " (ed:c1:cfg-get cfg "blay")) "")
                        " — 벽 선 선택 (선·호·원·폴리선, 빈 상태 Enter = 대화창)"))
     (setq ss (ssget ed:HW:*filter*))
     (cond (ss (setq run nil))
@@ -834,24 +941,43 @@
           ((setq c2 (ed:HW:ask cfg)) (setq cfg c2))
           (T (setq run nil))))
   ;; 0.1.2 벽 레이어를 기억했으면 고른 것 중 그 레이어 선만 씀
-  (if (and ss (ed:HW:wlays cfg))
+  ;; 0.2.9 경계 레이어 선은 따로 모아 경계로만 씀 (후보 점을 만들지 않음)
+  (if ss
     (progn
-      (setq n0 (sslength ss) ss (ed:HW:wfilter ss cfg))
-      (if ss
-        (ed:c1:say (strcat "  → 벽 레이어 " (ed:c1:cfg-get cfg "wlay") " 의 선만 씀: 선택한 " (itoa n0) "개 중 " (itoa (sslength ss)) "개"))
-        (ed:c1:say (strcat "[ED_HW] 선택한 " (itoa n0) "개 중 벽 레이어(" (ed:c1:cfg-get cfg "wlay")
-                           ") 선이 없습니다 — 대화창의 벽 레이어를 바꾸세요.")))))
+      (setq n0 (sslength ss) r (ed:HW:split-ss ss cfg) ss (car r) bss (cadr r))
+      (cond
+        ((not (or (ed:HW:wlays cfg) (ed:HW:blays cfg))))
+        ((null ss)
+          (ed:c1:say (strcat "[ED_HW] 선택한 " (itoa n0) "개 중 "
+                             (if (ed:HW:wlays cfg)
+                               (strcat "벽 레이어(" (ed:c1:cfg-get cfg "wlay") ") 선이 없습니다 — 대화창의 벽 레이어를 바꾸세요.")
+                               "벽 선이 없습니다 (모두 경계 레이어 선)."))))
+        (T
+          (ed:c1:say (strcat "  → " (if (ed:HW:wlays cfg) (strcat "벽 레이어 " (ed:c1:cfg-get cfg "wlay") " 의 선만 씀") "벽 선")
+                             ": 선택한 " (itoa n0) "개 중 " (itoa (sslength ss)) "개"))
+          (if (ed:HW:blays cfg)
+            (ed:c1:say (strcat "  → 경계 레이어 " (ed:c1:cfg-get cfg "blay")
+                               (if bss (strcat " 의 선 " (itoa (sslength bss)) "개를 경계로만 씀 (그 선으로 둘러싸인 칸은 해치 안 함)")
+                                       " 선이 선택에 없습니다"))))))))
   (if (and ss (ed:HW:lay-ready cfg))
     (progn
       ;; 1) 구간과 후보 점
-      (setq i 0 segs nil)
+      (setq i 0 segs nil bsegs nil srch (ed:HW:num cfg "srch" 1500.0))
       (repeat (sslength ss)
         (setq e (ssname ss i) i (1+ i))
         (foreach s (ed:HW:segs e) (setq segs (cons (cons s (ed:HW:box s)) segs))))
-      (setq cands (ed:HW:candidates segs (ed:HW:num cfg "srch" 1500.0) (ed:HW:num cfg "minw" 0.0)))
-      (ed:c1:say (strcat "  → 구간 " (itoa (length segs)) " / 벽 속 후보 점 " (itoa (length cands))))
-      ;; 2) 닫힌 영역 찾기
-      (setq groups nil rejects nil calls 0 wide 0 fail 0 done 0 bset ss)
+      (if bss
+        (progn
+          (setq i 0)
+          (repeat (sslength bss)
+            (setq e (ssname bss i) i (1+ i))
+            (foreach s (ed:HW:segs e) (setq bsegs (cons (cons s (ed:HW:box s)) bsegs))))))
+      (setq cands (ed:HW:cands2 segs bsegs srch (ed:HW:num cfg "minw" 0.0)))
+      (ed:c1:say (strcat "  → 구간 " (itoa (length segs))
+                         (if bsegs (strcat " (경계 " (itoa (length bsegs)) ")") "")
+                         " / 벽 속 후보 점 " (itoa (length cands))))
+      ;; 2) 닫힌 영역 찾기 (경계 후보 = 벽 선 + 경계 레이어 선)
+      (setq groups nil rejects nil calls 0 wide 0 fail 0 done 0 barn 0 bset (if bss (ed:HW:ss+ ss bss) ss))
       (foreach c cands
         (setq c (cdr c) found nil)
         (foreach g groups (if (and (not found) (ed:HW:in-region c (cdr g))) (setq found T)))
@@ -866,8 +992,11 @@
                 (setq loops (mapcar 'ed:HW:poly-pts new) w (ed:HW:width new))
                 (cond
                   ((not (ed:HW:in-region c loops)) (ed:HW:kill new) (setq rejects (cons loops rejects) fail (1+ fail)))
-                  ((or (null w) (> w (ed:HW:num cfg "srch" 1500.0)))
+                  ((or (null w) (> w srch))
                     (ed:HW:kill new) (setq rejects (cons loops rejects) wide (1+ wide)))
+                  ;; 0.2.9 경계 레이어 선만으로 둘러싸인 칸(기둥 등) 안이면 해치하지 않음
+                  ((and bss (setq bl (ed:HW:barea c bss srch)))
+                    (ed:HW:kill new) (setq rejects (cons loops (cons bl rejects)) barn (1+ barn)))
                   (T (setq groups (cons (cons new loops) groups)))))
               (setq fail (1+ fail))))))
       ;; 3) 해치
@@ -880,11 +1009,13 @@
           (ed:c1:say "  → 해치를 뒤로 보내지 못했습니다 — ED_HB 로 보내세요.")))
       (ed:c1:say (strcat "[ED_HW] 해치한 벽 영역 " (itoa done)
                          (if (> wide 0) (strcat " / 폭이 검색 거리보다 넓어 뺀 영역(방 등) " (itoa wide)) "")
+                         (if (> barn 0) (strcat " / 경계 레이어 칸이라 뺀 영역 " (itoa barn)) "")
                          (if (> fail 0) (strcat " / 닫히지 않았거나 찾지 못한 후보 " (itoa fail)) "")
                          (if (>= calls ed:HW:*max-calls*) " / 최대 횟수에서 멈춤 — 나누어 선택하세요" "")))
       (if (= done 0)
         (progn
-          (ed:c1:say "  → 벽 끝이 닫혀 있는지(문틀 선 등), 검색 거리가 벽 두께보다 큰지 확인하세요.")
+          (ed:c1:say (strcat "  → 벽 끝이 닫혀 있는지(문틀 선 등), 검색 거리가 벽 두께보다 큰지 확인하세요."
+                             (if (ed:HW:blays cfg) "" " 벽 끝을 창호·문틀 선이 막으면 대화창의 경계 레이어로 정하세요.")))
           (ed:c1:say (strcat "  → 창호·마감선 등이 섞여 있으면 벽 레이어 선만 선택하세요"
                              (if (ed:HW:wlays cfg) "." " — 대화창의 벽 레이어 [선을 찍어 정함...] 으로 정해 두면 다음부터 그 레이어 선만 씁니다.")))))))
   (setq st (ed:c1:end st))

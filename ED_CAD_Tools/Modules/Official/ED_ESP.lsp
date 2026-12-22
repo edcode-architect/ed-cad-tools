@@ -3,13 +3,13 @@
 ;;;@분류      Sheet
 ;;;@명령      ED_ESP
 ;;;@유형      B
-;;;@버전      0.3.9
-;;;@기준버전  0.3.8
+;;;@버전      0.3.10
+;;;@기준버전  0.3.9
 ;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-07)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.3.9 용지 크기 - GstarCAD 는 용지 정식 이름(User76 등)에 크기가 없어 도곽에 맞는 용지를 찾지 못했음 → GstarCAD 일 때만 지역 이름에서 크기를 읽음 · 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.8 ZWCAD 플로터(.pc5, DWG to PDF.pc5 등)를 고르면 '파일로 저장' 이 저절로 켜지게 함 - 전에는 .pc3 만 파일 플로터로 봄 (LT 에는 .pc5 가 없어 동작 같음, 대안 CAD 2026-12-10) / 0.3.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SH 도곽 설정 덧붙은 키 읽기(sh-extra) / 0.3.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.5 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-07 [파일 선택]·[파일 목록...], 동작 같음) / 0.3.4 대화창 글자만 바꿈 - 대상 도면 [도면 목록] → [파일 선택], 오른쪽 버튼 [도면 목록...] → [파일 목록...] (동작 같음, 관리자 2026-12-07) / 0.3.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) · @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-04) / 0.3.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.1 머리말만 - 사용설명서에 나오는 설명 문장 다듬음 ('파일' 두 줄을 한 칸으로, 판 번호 메모 뺌, 문장 끝맺음. 동작 같음) / 0.3.0 PDF 병합 (관리자 2026-11-30): 파일 칸 [PDF 한 파일로 병합] (PDF 장치·파일로 저장일 때, 기본 끔, 기억함) + '병합 파일 위치' 칸·[찾기...] (빈 칸 = 출력 폴더의 도면이름_병합.pdf, 칸 아래 줄에 실제로 저장될 곳, 같은 이름은 '같은 이름' 설정대로, 개별 PDF 폴더 칸 이름은 '출력 폴더'). 출력 폴더 [찾기...] 저장 창에 이름 '이 폴더 선택' 을 미리 넣어 폴더로 들어가 [저장] 만 누르면 됨 (전에는 아무 글자나 써야 했음) — 개별로 모두 출력한 뒤 출력 순서대로 한 파일로 합치고, 성공하면 개별 PDF 를 지움 (실패면 개별 PDF 그대로 + 까닭). 도면 목록은 모든 도면을 목록 순서로 한 파일에. 병합은 이 파일 안에 든 보조 PowerShell 을 %LOCALAPPDATA%\ED_CAD_Tools 에 써서 창 없이 부름 / 0.2.3 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-11-26 직전 저장본 ED_SHEET_prev.txt 생김, 동작 같음) / 0.2.2 (SR 과 같은 블록) SH 0.2.2 (도곽 공통, 관리자 2026-11-26 '도곽 등록이 계속 사라짐 - 판이 바뀌어도 언제나 기존 설정을 읽도록'): ED_SHEET 저장할 때 바로 앞 내용을 ED_SHEET_prev.txt 로 남기고 ED_SHEET.txt 가 없으면 되살림, 이 판이 모르는 키·칸 조각·| 뒷자리·읽지 못한 등록 줄도 지우지 않고 그대로 다시 씀 (저장 자리·줄 모양 그대로) / 0.2.1 @상태 CAD 실행 검증 (동작 같음, 관리자 2026-11-24) / 0.2.0 기능 ID·명령 ED_GSP → ED_ESP, 설정 파일 ED_GSP.txt → ED_ESP.txt (없으면 옛 ED_GSP.txt 를 이어 읽음), 여러 도면 기록 ED_ESP_batch·rows·used. 파일 이름 '공백 제거' 옵션 — 켜면 이름 틀로 만든 파일 이름에서 빈칸을 모두 지움 (기본 끔, 기억함) (관리자 2026-11-18) / 0.1.20 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인, 확인표 1 도곽·출력 2026-11-13, 동작 같음) / 0.1.19 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.18 지난번 출력 장치 기억 - [플롯] 때 플로터·용지·플롯 스타일·파일로 저장을 기억하고 다음 실행의 처음 값으로 씀 (그 플로터가 없으면 지금 공간 설정, 용지·스타일이 없으면 그 장치의 처음 값) (관리자 2026-11-08) / 0.1.17 도곽 공통 SH (검증 GSP-3): 배치 이름의 . # [ ] @ 를 글자 그대로 비교, (검증 GSP-4) 덮어쓰기 출력이 실패하면 있던 PDF 를 그대로 둠, 주석의 개인 리습 이름 → 일반 표현 (검증 1단계 Q2·Q3) / 0.1.16 여러 도면 PB (검증 GSP-1): 열리지 않는 목록 도면(손상 등)을 스크립트에 넣지 않음, 스크립트가 다른 도면에서 이어지면 처리하지 않음 (ED_SDW 0.3.2 와 공통 블록) / 0.1.15 여러 도면 PB: 결과 파일을 만드는 까닭에서 모듈이 정한 조용한 알림(*bquiet*)을 뺌 - ED_GSP 는 다른 탭 안내만이라 동작 같음 (ED_SDW 0.3.1 과 공통 블록, 관리자 결정 J2·J4 2026-11-06)
+;;;@변경      0.3.10 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.3.9 용지 크기 - GstarCAD 는 용지 정식 이름(User76 등)에 크기가 없어 도곽에 맞는 용지를 찾지 못했음 → GstarCAD 일 때만 지역 이름에서 크기를 읽음 · 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.8 ZWCAD 플로터(.pc5, DWG to PDF.pc5 등)를 고르면 '파일로 저장' 이 저절로 켜지게 함 - 전에는 .pc3 만 파일 플로터로 봄 (LT 에는 .pc5 가 없어 동작 같음, 대안 CAD 2026-12-10) / 0.3.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SH 도곽 설정 덧붙은 키 읽기(sh-extra) / 0.3.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.5 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-07 [파일 선택]·[파일 목록...], 동작 같음) / 0.3.4 대화창 글자만 바꿈 - 대상 도면 [도면 목록] → [파일 선택], 오른쪽 버튼 [도면 목록...] → [파일 목록...] (동작 같음, 관리자 2026-12-07) / 0.3.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) · @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-04) / 0.3.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.1 머리말만 - 사용설명서에 나오는 설명 문장 다듬음 ('파일' 두 줄을 한 칸으로, 판 번호 메모 뺌, 문장 끝맺음. 동작 같음) / 0.3.0 PDF 병합 (관리자 2026-11-30): 파일 칸 [PDF 한 파일로 병합] (PDF 장치·파일로 저장일 때, 기본 끔, 기억함) + '병합 파일 위치' 칸·[찾기...] (빈 칸 = 출력 폴더의 도면이름_병합.pdf, 칸 아래 줄에 실제로 저장될 곳, 같은 이름은 '같은 이름' 설정대로, 개별 PDF 폴더 칸 이름은 '출력 폴더'). 출력 폴더 [찾기...] 저장 창에 이름 '이 폴더 선택' 을 미리 넣어 폴더로 들어가 [저장] 만 누르면 됨 (전에는 아무 글자나 써야 했음) — 개별로 모두 출력한 뒤 출력 순서대로 한 파일로 합치고, 성공하면 개별 PDF 를 지움 (실패면 개별 PDF 그대로 + 까닭). 도면 목록은 모든 도면을 목록 순서로 한 파일에. 병합은 이 파일 안에 든 보조 PowerShell 을 %LOCALAPPDATA%\ED_CAD_Tools 에 써서 창 없이 부름 / 0.2.3 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-11-26 직전 저장본 ED_SHEET_prev.txt 생김, 동작 같음) / 0.2.2 (SR 과 같은 블록) SH 0.2.2 (도곽 공통, 관리자 2026-11-26 '도곽 등록이 계속 사라짐 - 판이 바뀌어도 언제나 기존 설정을 읽도록'): ED_SHEET 저장할 때 바로 앞 내용을 ED_SHEET_prev.txt 로 남기고 ED_SHEET.txt 가 없으면 되살림, 이 판이 모르는 키·칸 조각·| 뒷자리·읽지 못한 등록 줄도 지우지 않고 그대로 다시 씀 (저장 자리·줄 모양 그대로) / 0.2.1 @상태 CAD 실행 검증 (동작 같음, 관리자 2026-11-24) / 0.2.0 기능 ID·명령 ED_GSP → ED_ESP, 설정 파일 ED_GSP.txt → ED_ESP.txt (없으면 옛 ED_GSP.txt 를 이어 읽음), 여러 도면 기록 ED_ESP_batch·rows·used. 파일 이름 '공백 제거' 옵션 — 켜면 이름 틀로 만든 파일 이름에서 빈칸을 모두 지움 (기본 끔, 기억함) (관리자 2026-11-18) / 0.1.20 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인, 확인표 1 도곽·출력 2026-11-13, 동작 같음) / 0.1.19 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.18 지난번 출력 장치 기억 - [플롯] 때 플로터·용지·플롯 스타일·파일로 저장을 기억하고 다음 실행의 처음 값으로 씀 (그 플로터가 없으면 지금 공간 설정, 용지·스타일이 없으면 그 장치의 처음 값) (관리자 2026-11-08) / 0.1.17 도곽 공통 SH (검증 GSP-3): 배치 이름의 . # [ ] @ 를 글자 그대로 비교, (검증 GSP-4) 덮어쓰기 출력이 실패하면 있던 PDF 를 그대로 둠, 주석의 개인 리습 이름 → 일반 표현 (검증 1단계 Q2·Q3) / 0.1.16 여러 도면 PB (검증 GSP-1): 열리지 않는 목록 도면(손상 등)을 스크립트에 넣지 않음, 스크립트가 다른 도면에서 이어지면 처리하지 않음 (ED_SDW 0.3.2 와 공통 블록) / 0.1.15 여러 도면 PB: 결과 파일을 만드는 까닭에서 모듈이 정한 조용한 알림(*bquiet*)을 뺌 - ED_GSP 는 다른 탭 안내만이라 동작 같음 (ED_SDW 0.3.1 과 공통 블록, 관리자 결정 J2·J4 2026-11-06)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -70,6 +70,7 @@
 ;;; 2026-12-09 관리자 승인으로 ed:c1:dcl-write 한 곳만 고침 (ZWCAD 대화창 인코딩, AutoCAD·LT·BricsCAD 동작 같음)
 ;;; 2026-12-10 관리자 승인으로 ed:c1:cfg-load 한 곳만 고침 (UTF-8 이 아닌 설정 파일을 인코딩 없이 다시 읽음, UTF-8 파일은 동작 같음)
 ;;; 2026-12-10 관리자 요청으로 ed:c1:open·cmd-s 를 더하고 dcl-write 에 GstarCAD 를 넣음 (GstarCAD 는 open 에 인코딩 인자를 받지 않고, vl-catch-all-apply 로 command-s 를 부르지 못함. 그 밖 CAD 동작 같음)
+;;; 2026-12-22 관리자 승인으로 ed:c1:cfg-save 를 고치고 ed:c1:u8-save 를 더함 (BricsCAD 는 "utf8" 을 주어도 CP949 로 써서 '창' 같은 글자가 다음에 다른 글자로 읽힘 → BricsCAD 일 때만 UTF-8 로 씀. 그 밖 CAD 동작 같음)
 ;;; 제공 함수
 ;;;   ed:c1:say        명령창에 한 줄 출력
 ;;;   ed:c1:begin/end  시스템 변수 저장·복원 + UNDO 한 번에 되돌리기 묶음
@@ -79,6 +80,7 @@
 ;;;   ed:c1:open       파일 열기 (인코딩 인자를 받지 않는 GstarCAD 는 인코딩 없이)
 ;;;   ed:c1:cmd-s      명령 목록을 command-s 로 실행 (vl-catch-all-apply 로 부를 때 씀)
 ;;;   ed:c1:cfg-load/save/get/set  설정 기억 (%APPDATA%\ED_CAD_Tools\settings\ID.txt)
+;;;   ed:c1:u8-save                줄 목록을 UTF-8(BOM 없음) 파일로 쓰기 (BricsCAD 설정 저장용)
 ;;;   ed:c1:dcl-write/delete       대화창 내용을 임시 DCL 파일로 만들기/지우기
 ;;; ==========================================================================
 (vl-load-com)
@@ -157,12 +159,39 @@
   out
 )
 
+;; BricsCAD 는 (open f "w" "utf8") 을 CP949 로 씀 → '창'(C3 A2)처럼 우연히 올바른 UTF-8 이 되는 글자는 다음에 읽을 때 다른 글자가 됨
+;; → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음, 줄 끝 CRLF)로 씀. 안 되면 nil (cfg-save 가 원래 방식으로 씀)
+(defun ed:c1:u8-save (path lines / st bs r)
+  (setq r (vl-catch-all-apply
+            '(lambda ()
+               (setq st (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property st "Type" 2)
+               (vlax-put-property st "Charset" "utf-8")
+               (vlax-invoke st "Open")
+               (foreach ln lines (vlax-invoke st "WriteText" (strcat ln "\r\n")))
+               (vlax-put-property st "Position" 0)
+               (vlax-put-property st "Type" 1)
+               (vlax-put-property st "Position" 3)
+               (setq bs (vlax-create-object "ADODB.Stream"))
+               (vlax-put-property bs "Type" 1)
+               (vlax-invoke bs "Open")
+               (vlax-invoke st "CopyTo" bs)
+               (vlax-invoke bs "SaveToFile" path 2)
+               T)))
+  (foreach o (list st bs)
+    (if o (progn (vl-catch-all-apply 'vlax-invoke (list o "Close")) (vl-catch-all-apply 'vlax-release-object (list o)))))
+  (and (not (vl-catch-all-error-p r)) r)
+)
+
 (defun ed:c1:cfg-save (id alist / h)
-  (if (setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
-    (progn
-      (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
-      (close h)
-      T))
+  (cond
+    ((and (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*")
+          (ed:c1:u8-save (ed:c1:cfg-file id) (mapcar '(lambda (p) (strcat (car p) "=" (cdr p))) alist)))
+     T)
+    ((setq h (ed:c1:open (ed:c1:cfg-file id) "w" "utf8"))
+     (foreach p alist (write-line (strcat (car p) "=" (cdr p)) h))
+     (close h)
+     T))
 )
 
 (defun ed:c1:cfg-get (alist key) (cdr (assoc key alist)))
