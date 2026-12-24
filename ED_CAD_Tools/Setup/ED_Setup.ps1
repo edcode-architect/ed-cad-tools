@@ -1,5 +1,5 @@
 ﻿# ==========================================================================
-# ED CAD Tools 0.1.8 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
+# ED CAD Tools 0.1.9 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
 #  설치.bat / 제거.bat 이 부른다. 직접 실행하지 않아도 된다.
 #
 #  설치가 하는 일
@@ -46,7 +46,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ED_VERSION = '0.1.8'
+$ED_VERSION = '0.1.9'
 # 시험이 -RegRoot(LT 가짜 설정)만 넘기면 실제 AutoCAD·대안 CAD 설정은 건드리지 않음
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('RegRootAcad')) { $RegRootAcad = '' }
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('AltRoot')) { $AltRoot = '' }
@@ -678,7 +678,7 @@ function Do-Install {
   # ---------- 3) 메뉴 ----------
   if ($regDone) {
     Say ''
-    if (Ask-YN "[ED 설치] ④ ED 메뉴(리본 'ED Tools' 탭·풀다운 'ED_Tools')를 CAD 를 처음 켤 때 넣을까요?") {
+    if (Ask-YN "[ED 설치] ④ ED 메뉴(리본 'ED Tools 01·02' 탭·풀다운 'ED_Tools')를 CAD 를 처음 켤 때 넣을까요?") {
       foreach ($r in $releases) { Set-Val (Join-Path $r.Key 'FixedProfile\General') 'ED_MENU_PENDING' (Fwd $dst) }
       $menuDone = $true
       $record.menu = $true
@@ -745,9 +745,9 @@ function Do-Install {
     Good ' 설치가 끝났습니다. 이제 CAD 를 켜세요.'
     if ($releases.Count -gt 0) { Say  "  · AutoCAD·AutoCAD LT: 명령창에 '[ED Tools] 자동 시작 확인 완료' 가 한 번 나오면 정상입니다." }
     if ($altReg) { Say  "  · BricsCAD·ZWCAD·GstarCAD: 도면을 열 때 명령창에 '[ED CAD Tools $ED_VERSION] 기능 …개' 가 나오면 정상입니다." }
-    if ($menuDone) { Say "  · 리본에 'ED Tools' 탭이 생깁니다. (풀다운 'ED_Tools' 가 안 보이면 명령 ED_SHOW_MENUBAR)" }
+    if ($menuDone) { Say "  · 리본에 'ED Tools 01·02' 탭이 생깁니다. (풀다운 'ED_Tools' 가 안 보이면 명령 ED_SHOW_MENUBAR)" }
     Say  '  · 기능 찾기: 명령 ED_TOOLS  /  설치 상태: ED_SETUP_STATUS'
-    if ($scDone) { Say '  · 단축키: 명령창에 LFF 처럼 입력 (목록은 명령_한눈에_보기.docx)' }
+    if ($scDone) { Say '  · 단축키: 명령창에 LFF 처럼 입력 (목록은 명령_한눈에_보기.pdf)' }
     Say  '  · 처음 켤 때 보안 경고가 나오면 [항상 로드] 를 누르세요.'
   } else {
     Good ' 파일 복사가 끝났습니다. 남은 일 (CAD 안에서):'
@@ -835,7 +835,7 @@ function Do-Uninstall {
   $rec = Join-Path $DataDir 'setup\install_record.json'
   if (Test-Path -LiteralPath $rec) { Remove-Item -LiteralPath $rec -Force }
   Say ''
-  Say ' 제거가 끝났습니다. CAD 를 켰을 때 리본에 ED Tools 탭이 남아 있으면 CUIUNLOAD → ED → [언로드].'
+  Say ' 제거가 끝났습니다. CAD 를 켰을 때 리본에 ED Tools 01·02 탭이 남아 있으면 CUIUNLOAD → ED → [언로드].'
   Finish 0
 }
 

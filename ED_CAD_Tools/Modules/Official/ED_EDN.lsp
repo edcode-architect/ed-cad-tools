@@ -3,13 +3,13 @@
 ;;;@분류      Sheet
 ;;;@명령      ED_EDN
 ;;;@유형      B
-;;;@버전      0.1.22
-;;;@기준버전  0.1.21
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-11-26)
+;;;@버전      0.1.24
+;;;@기준버전  0.1.23
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.22 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.21 머리말 - 변경 기록에서 다른 상용 도구 이름을 뺌 (동작 같음) / 0.1.20 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.19 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SH 도곽 설정 덧붙은 키 읽기(sh-extra) / 0.1.18 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.17 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.16 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.15 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-11-26 직전 저장본 ED_SHEET_prev.txt 생김, 동작 같음) / 0.1.14 (SR 과 같은 블록) SH 0.2.2 (도곽 공통, 관리자 2026-11-26 '도곽 등록이 계속 사라짐 - 판이 바뀌어도 언제나 기존 설정을 읽도록'): ED_SHEET 저장할 때 바로 앞 내용을 ED_SHEET_prev.txt 로 남기고 ED_SHEET.txt 가 없으면 되살림, 이 판이 모르는 키·칸 조각·| 뒷자리·읽지 못한 등록 줄도 지우지 않고 그대로 다시 씀 (저장 자리·줄 모양 그대로) / 0.1.13 기능 ID·명령 ED_GSN → ED_EDN (ESN 은 다른 도구 명령과 겹쳐 EDN), 설정 파일 ED_GSN.txt → ED_EDN.txt (없으면 옛 ED_GSN.txt 를 이어 읽음), 동작 같음 (관리자 2026-11-18) / 0.1.12 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인, 확인표 1 도곽·출력 2026-11-13, 동작 같음) / 0.1.11 대화창 머리말·시작·증가·자리수 칸: 글자와 칸을 붙이고 칸 사이를 띄움 (글자가 앞 칸에 붙어 헷갈리던 것, 관리자 2026-11-10) / 0.1.10 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.9 도곽 공통 SH (검증 GSP-3): 배치 이름의 . # [ ] @ 를 글자 그대로 비교 (그 배치 도곽을 놓치거나 다른 배치 도곽을 잡던 결함), 화면 문구 '고르다' → '선택' 꼴·주석의 개인 리습 이름 → 일반 표현 (검증 1단계 Q2·Q3) / 0.1.8 @상태를 '구현 완료' 로 내림 - 0.1.8 등은 문자열만 바뀐 판이라 시험을 거쳐 다시 승격 (관리자 결정 J4 2026-11-06), 코드는 같음
+;;;@변경      0.1.24 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.23 축척 칸도 쓰기 - 1/100 처럼 적힌 칸이 100 으로 바뀌던 것 고침, 1/100 · 1:100 · S=1/100 은 적힌 꼴을 지키고 숫자만 바꿈 (숫자만 있는 칸은 그대로) (2026-12-24) / 0.1.22 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.21 머리말 - 변경 기록에서 다른 상용 도구 이름을 뺌 (동작 같음) / 0.1.20 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.19 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) · 같은 방식으로 SH 도곽 설정 덧붙은 키 읽기(sh-extra) / 0.1.18 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.17 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.16 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.15 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-11-26 직전 저장본 ED_SHEET_prev.txt 생김, 동작 같음) / 0.1.14 (SR 과 같은 블록) SH 0.2.2 (도곽 공통, 관리자 2026-11-26 '도곽 등록이 계속 사라짐 - 판이 바뀌어도 언제나 기존 설정을 읽도록'): ED_SHEET 저장할 때 바로 앞 내용을 ED_SHEET_prev.txt 로 남기고 ED_SHEET.txt 가 없으면 되살림, 이 판이 모르는 키·칸 조각·| 뒷자리·읽지 못한 등록 줄도 지우지 않고 그대로 다시 씀 (저장 자리·줄 모양 그대로) / 0.1.13 기능 ID·명령 ED_GSN → ED_EDN (ESN 은 다른 도구 명령과 겹쳐 EDN), 설정 파일 ED_GSN.txt → ED_EDN.txt (없으면 옛 ED_GSN.txt 를 이어 읽음), 동작 같음 (관리자 2026-11-18) / 0.1.12 머리말만 바꿈 - @상태 CAD 실행 검증 (관리자 화면 확인, 확인표 1 도곽·출력 2026-11-13, 동작 같음) / 0.1.11 대화창 머리말·시작·증가·자리수 칸: 글자와 칸을 붙이고 칸 사이를 띄움 (글자가 앞 칸에 붙어 헷갈리던 것, 관리자 2026-11-10) / 0.1.10 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.1.9 도곽 공통 SH (검증 GSP-3): 배치 이름의 . # [ ] @ 를 글자 그대로 비교 (그 배치 도곽을 놓치거나 다른 배치 도곽을 잡던 결함), 화면 문구 '고르다' → '선택' 꼴·주석의 개인 리습 이름 → 일반 표현 (검증 1단계 Q2·Q3) / 0.1.8 @상태를 '구현 완료' 로 내림 - 0.1.8 등은 문자열만 바뀐 판이라 시험을 거쳐 다시 승격 (관리자 결정 J4 2026-11-06), 코드는 같음
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -18,6 +18,7 @@
 ;;; 쓰는 방법 : 숫자만 바꿈(기본 — A- 406 처럼 나뉜 번호도 숫자 조각만) / 형식대로(머리말 + 번호, ? 자리) / CSV 목록
 ;;; 번호 칸에 문자가 없으면 TXT 레이어(없으면 7번색)에 새로 씀. 있으면 문자 내용만 바꿈 (스타일·위치·레이어 그대로)
 ;;; 축척 칸도 쓰기 : 도곽 축척 × 배수 (축척 칸에 NONE 처럼 숫자가 아닌 글이 있는 도곽은 그대로)
+;;;          1/100 · 1:100 · S=1/100 처럼 적힌 칸은 적힌 꼴을 지키고 끝 숫자만 바꿈
 ;;; 대상   : 모든 도곽 / 고른 도곽만,  모형 + 모든 배치 / 지금 공간만
 ;;; 적용   : 모두 바꾼 뒤 하나라도 실패하면 모두 되돌림
 ;;; 기억   : 방법·머리말·시작·증가·자리수·축척 칸·대상·CSV 파일 (ED_EDN.txt), 도곽 등록은 ED_SHEET.txt
@@ -992,8 +993,23 @@
 )
 ;;; 머리말 pre 로 시작하면 떼어 냄
 (defun ed:EDN:unpre (s pre) (if (and pre (/= pre "") (= (substr s 1 (strlen pre)) pre)) (substr s (1+ (strlen pre))) s))
-;;; 숫자로만 된 값인가 (빈 값 포함 — 축척 칸에 써도 되는가)
-(defun ed:EDN:numval-p (s) (or (= s "") (and (ed:EDN:num s) (not (vl-string-search " " (vl-string-trim " " s))))))
+;;; 숫자로만 된 값인가 (빈 값 포함 — 축척 칸에 써도 되는가). distof 는 "3/100" 도 숫자로 읽으므로 / 가 있으면 아님 (0.1.23)
+(defun ed:EDN:numval-p (s) (or (= s "") (and (ed:EDN:num s) (not (vl-string-search "/" s)) (not (vl-string-search " " (vl-string-trim " " s))))))
+;;; 축척 꼴로 적힌 글의 앞부분 (0.1.23): "1/100" → "1/", "S = 1 : 100" → "S = 1 : ", 축척 꼴이 아니면 nil
+;;;  받는 꼴 — 1/ 1: 앞에 S · S= · S: · SCALE · SCALE= · SCALE: 이 붙어도 됨 (빈칸 무시)
+(defun ed:EDN:schead (s / i j h c)
+  (setq s (vl-string-right-trim " " s) i (strlen s) h "" j 1)
+  (while (and (> i 0) (wcmatch (substr s i 1) "#,`.")) (setq i (1- i)))
+  (if (and (> i 0) (< i (strlen s)) (ed:EDN:num (substr s (1+ i))))
+    (progn
+      (while (<= j i) (setq c (substr s j 1) j (1+ j)) (if (/= c " ") (setq h (strcat h c))))
+      (if (wcmatch (strcase h) "1[/:],S1[/:],S[=:]1[/:],SCALE1[/:],SCALE[=:]1[/:]") (substr s 1 i))))
+)
+;;; 축척 칸 k 의 숫자 앞에 쓸 글 / nil (숫자가 아닌 글이 있어 쓰지 않음) — 적힌 꼴이 먼저, 아니면 등록 설정의 머리말
+(defun ed:EDN:scpre (fr k / v p)
+  (setq v (ed:EDN:fval fr k) p (cond ((ed:EDN:reg-op (car fr) (strcat k "p"))) ("")))
+  (cond ((ed:EDN:schead v)) ((ed:EDN:numval-p (ed:EDN:unpre v p)) p))
+)
 ;;; CSV 읽기 → 첫 칸 목록 (빈 줄 뺌, 따옴표 벗김). 사용자가 고친 파일이므로 인코딩 인자 없이 읽음 (지침 7장)
 (defun ed:EDN:csv-read (path / h ln out v)
   (if (and path (findfile path) (setq h (open path "r")))
@@ -1058,14 +1074,13 @@
     (if r (setq plan (cons r plan) ch (1+ ch)))
     ;; 축척 칸 (숫자가 아닌 글이 있으면 이 도곽은 그대로, 외부참조 도곽은 쓰지 않음)
     (if (and (= (ed:c1:cfg-get cfg "sc") "1") (not (ed:EDN:xref-p fr)))
-      (if (vl-some '(lambda (k) (and (ed:EDN:reg-item (car fr) k)
-                                     (not (ed:EDN:numval-p (ed:EDN:unpre (ed:EDN:fval fr k) (ed:EDN:reg-op (car fr) (strcat k "p")))))))
+      (if (vl-some '(lambda (k) (and (ed:EDN:reg-item (car fr) k) (null (ed:EDN:scpre fr k))))
                    '("s1" "s2"))
         (setq line (strcat line "   축척: 그대로(숫자 아님)"))
         (foreach k '("s1" "s2")
           (if (ed:EDN:reg-item (car fr) k)
             (progn
-              (setq sv (strcat (cond ((ed:EDN:reg-op (car fr) (strcat k "p"))) ("")) (ed:EDN:nstr (* (nth 8 fr) (ed:EDN:smul (car fr) k))))
+              (setq sv (strcat (ed:EDN:scpre fr k) (ed:EDN:nstr (* (nth 8 fr) (ed:EDN:smul (car fr) k))))
                     scl (ed:EDN:put fr k sv))
               (cond
                 ((= (type scl) 'STR) (setq line (strcat line "   " (ed:EDN:kname k) ": " scl)))
@@ -1097,7 +1112,7 @@
     "    : edit_box { key = \"csv\"; label = \"CSV 파일\"; edit_width = 48; }"
     "    : button { key = \"csvb\"; label = \"찾기...\"; width = 10; fixed_width = true; }"
     "  }"
-    "  : toggle { key = \"sc\"; label = \"축척 칸도 쓰기 (도곽 축척 × 배수, 숫자가 아닌 글이 있는 도곽은 그대로)\"; }"
+    "  : toggle { key = \"sc\"; label = \"축척 칸도 쓰기 (도곽 축척 × 배수, 1/100 꼴은 지킴, 숫자가 아닌 글이 있는 도곽은 그대로)\"; }"
     "  : row {"
     "    : radio_row {"
     "      key = \"tgt\";"

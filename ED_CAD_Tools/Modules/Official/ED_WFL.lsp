@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_WFL
 ;;;@유형      A
-;;;@버전      0.1.3
-;;;@기준버전  0.1.2
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-12-22)
+;;;@버전      0.1.6
+;;;@기준버전  0.1.5
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 WFL)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.3 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.2 (@상태 CAD 실행 검증 - 관리자 화면 확인 2026-12-22) 벽이 만나는 곳 - 세로 벽 면 선이 개구부 막는 선을 겸해 가로 벽 반대쪽 면까지 한 선으로 그려진 경우, 메운 뒤 그 선의 벽 두께 안 부분이 남았음 → 이은 벽 선 끝에서 이어져 나간 다른 방향 벽 면 선은 반대쪽 이은 벽 선까지 줄임 (관리자 도면 확인 2026-12-22) / 0.1.1 기둥 옆·벽이 만나는 곳 - 짝 없는 벽 끝(끝막이 있음)은 사각형 안에서 처음 닿는 벽 선(기둥 테두리·다른 벽 면)까지 늘임 · 두 조각 사이를 다른 벽 선이 막으면 잇지 않음(교차부에서 다른 벽 면을 넘어 잇던 것) · 끝막이는 닿은 벽 끝이 모두 이어졌거나 그 끝막이와 나란히 이어지는 벽 면일 때만 지움(기둥 테두리 선은 남김). 해치는 그대로 (관리자 2026-12-22) / 0.1.0 처음 만듦 - 개구부를 사각형(두 구석)으로 감싸면 사각형 안에 완전히 든 창호(창호 레이어 WID·HID)와 이을 벽 선 끝에 닿은 끝막이 선을 지우고, 사각형을 가로지르는 벽 선 조각 가운데 같은 줄·같은 레이어로 마주 보는 두 조각을 하나로 이음 (ED_BW·ED_WDR 의 반대, 관리자 2026-12-22)
+;;;@변경      0.1.6 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-24), 동작은 0.1.5 그대로 / 0.1.5 기둥·벽 모서리에서 꺾이는 마감선도 이음 - 마주 보는 짝이 없는 벽 선 끝을, 같은 레이어의 꺾인 선 끝(모서리)까지 늘임 (이 개구부에서 다른 벽 선이 이어진 구간 안의 모서리만). ED_WDR 0.1.11·ED_AF 가 그리는 창 옆 마감 감는 선도 지움 (관리자 2026-12-24) / 0.1.4 끊긴 곡선 단열재(ED_AW·AI·AF 가 그리는 폴리선)도 이음 - 남은 조각의 무늬를 되풀이해 이어 그리고, 반대쪽 조각과 무늬가 맞으면 폴리선 하나로, 맞지 않으면 반대쪽 조각 끝까지 채움. 기둥까지 늘인 벽 끝에서는 단열재도 기둥 면까지. 끝막이 가운데에 닿은 선(단열 경계선)도 기둥까지 늘임, 기둥 면에 겹친 끝막이도 지움 (관리자 2026-12-24) / 0.1.3 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.2 (@상태 CAD 실행 검증 - 관리자 화면 확인 2026-12-22) 벽이 만나는 곳 - 세로 벽 면 선이 개구부 막는 선을 겸해 가로 벽 반대쪽 면까지 한 선으로 그려진 경우, 메운 뒤 그 선의 벽 두께 안 부분이 남았음 → 이은 벽 선 끝에서 이어져 나간 다른 방향 벽 면 선은 반대쪽 이은 벽 선까지 줄임 (관리자 도면 확인 2026-12-22) / 0.1.1 기둥 옆·벽이 만나는 곳 - 짝 없는 벽 끝(끝막이 있음)은 사각형 안에서 처음 닿는 벽 선(기둥 테두리·다른 벽 면)까지 늘임 · 두 조각 사이를 다른 벽 선이 막으면 잇지 않음(교차부에서 다른 벽 면을 넘어 잇던 것) · 끝막이는 닿은 벽 끝이 모두 이어졌거나 그 끝막이와 나란히 이어지는 벽 면일 때만 지움(기둥 테두리 선은 남김). 해치는 그대로 (관리자 2026-12-22) / 0.1.0 처음 만듦 - 개구부를 사각형(두 구석)으로 감싸면 사각형 안에 완전히 든 창호(창호 레이어 WID·HID)와 이을 벽 선 끝에 닿은 끝막이 선을 지우고, 사각형을 가로지르는 벽 선 조각 가운데 같은 줄·같은 레이어로 마주 보는 두 조각을 하나로 이음 (ED_BW·ED_WDR 의 반대, 관리자 2026-12-22)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -27,6 +27,10 @@
 ;;;          늘이고 끝막이를 지웁니다. 닿을 선이 없으면(벽 끝의 문 등) 끝막이와 함께 그대로 둡니다.
 ;;; 줄임   : 이은 벽 선 끝에서 이어져 나간 다른 방향 벽 면 선(벽이 만나는 곳에서 막는 선을 겸해 반대쪽 면까지 그린 선)은
 ;;;          벽 두께 안 부분을 잘라 반대쪽 이은 벽 선까지 줄입니다.
+;;; 모서리 : 기둥·직각 벽을 돌아 꺾이는 마감선은 마주 보는 짝이 없으므로, 같은 레이어 꺾인 선의 끝까지 늘여 모서리를 맞춤.
+;;;          창 옆 마감을 감은 선(마감선 → 창틀, WDR·AF)도 지움
+;;; 단열재 : 이은(늘인) 벽 선 옆의 곡선 단열재(AW·AI·AF 가 그린 폴리선)는 남은 조각의 무늬를 되풀이해 이음.
+;;;          반대쪽 조각과 무늬가 맞으면(한 단열재를 끊은 것) 폴리선 하나로, 아니면 반대쪽 조각 끝까지 채우고 두 개로 둠
 ;;; 해치   : 다시 만들지 않습니다 (메운 자리 해치는 따로).
 ;;; 대상   : 선, 열린 경량 폴리선(사각형 안 끝 구간이 곧은 것). 제외 레이어(기본 *CEN*,*CNTL*)는 벽 선으로 보지 않음.
 ;;;          지금 화면에 보이는 객체로 찾습니다. 잠긴 레이어는 건너뜀
@@ -217,6 +221,11 @@
 (setq ed:WFL:*side* 0.17)
 ;;; 짝 사이를 막거나 늘인 끝이 닿는 벽 선으로 보는 객체 종류 (0.1.1)
 (setq ed:WFL:*curves* "LINE,LWPOLYLINE,POLYLINE,ARC,CIRCLE,ELLIPSE,SPLINE")
+
+;;; 꺾인 마감선의 모서리를 이은 벽 선 구간 밖으로 이만큼까지 봄 (0.1.5)
+(setq ed:WFL:*cor-gap* 200.0)
+;;; 곡선 단열재로 보는 가장 큰 두께 (0.1.4)
+(setq ed:WFL:*wave-max* 400.0)
 
 ;;; ---------- 계산 ----------
 (defun ed:WFL:p2 (p) (list (car p) (cadr p)))
@@ -467,12 +476,73 @@
     (setq out (cons g out)))
   out
 )
-;;; 지울 끝막이 고르기 (0.1.1) → 객체 목록
+;;; ---------- 꺾이는 마감선 (0.1.5) ----------
+;;; 점 q 의 조각 f 축 좌표 (안쪽 끝이 0, 사각형 안쪽으로 +) → (s 옆거리)
+(defun ed:WFL:ax (f q / d)
+  (setq d (ed:WFL:sub q (nth 3 f)))
+  (list (ed:WFL:dot d (nth 5 f)) (ed:WFL:cross (nth 5 f) d))
+)
+;;; 조각 f 가 나아가는 줄 위에 끝이 있는, 같은 레이어의 나란하지 않은 선·열린 폴리선의 끝 → 가장 가까운 (s . 점) / nil
+(defun ed:WFL:corner (f objs lo hi / e p a d best)
+  (foreach e objs
+    (if (and (not (eq e (car f))) (entget e) (= (strcase (cdr (assoc 8 (entget e)))) (nth 7 f)))
+      (foreach p (ed:WFL:ends e)
+        (setq a (ed:WFL:ax f p))
+        (if (and (> (car a) ed:WFL:*on*) (<= (abs (cadr a)) ed:WFL:*on*) (ed:WFL:in-p p lo hi)
+                 (setq d (ed:WFL:dir-at e p)) (not (ed:WFL:par-p d (nth 5 f)))
+                 (or (null best) (< (car a) (car best))))
+          (setq best (cons (car a) p))))))
+  best
+)
+;;; 이은·늘인 벽 선(jn = ((점 점) …)) 가운데 나란하고 조각 끝 ~ s 의 절반 넘게 지나며 s 가 그 구간(± cor-gap) 안인 것이 있는가
+(defun ed:WFL:span-p (f s jn)
+  (vl-some '(lambda (x / p q a b)
+              (setq p (ed:WFL:ax f (car x)) q (ed:WFL:ax f (cadr x)) a (min (car p) (car q)) b (max (car p) (car q)))
+              (and (<= (abs (- (cadr p) (cadr q))) ed:WFL:*on*)
+                   (<= (- a ed:WFL:*cor-gap*) s (+ b ed:WFL:*cor-gap*))
+                   (>= (- (min s b) (max 0.0 a)) (* 0.5 s)))) jn)
+)
+;;; 모서리 c = (s . 점) 에서 같은 줄로 더 이어지는 짧은 같은 레이어 선 (창 옆 마감 감기로 기둥 쪽에 남은 토막) → (객체 . 먼 끝점) / nil
+(defun ed:WFL:tail (f c cands / e a b sa sb out)
+  (foreach e cands
+    (if (and (null out) (entget e) (= (cdr (assoc 0 (entget e))) "LINE") (= (strcase (cdr (assoc 8 (entget e)))) (nth 7 f)))
+      (progn
+        (setq a (cdr (assoc 10 (entget e))) b (cdr (assoc 11 (entget e))) sa (ed:WFL:ax f a) sb (ed:WFL:ax f b))
+        (if (and (<= (abs (cadr sa)) ed:WFL:*on*) (<= (abs (cadr sb)) ed:WFL:*on*))
+          (cond ((and (ed:WFL:near a (cdr c)) (> (car sb) (+ (car c) ed:WFL:*on*))) (setq out (cons e b)))
+                ((and (ed:WFL:near b (cdr c)) (> (car sa) (+ (car c) ed:WFL:*on*))) (setq out (cons e a))))))))
+  out
+)
+;;; 창 옆 마감을 감은 선: 이은 조각의 옛 안쪽 끝(또는 맞춘 모서리)에 한 끝이 닿고, 다른 끝은 이은 다른 벽 선 쪽(벽 속)을 향하며
+;;;  벽 선에 닿지 않는 같은 레이어 선 → 객체 목록. pts = ((점 조각) …), objs = 벽 선 레이어 객체, jn = 이은·늘인 벽 선 ((점 점) …)
+(defun ed:WFL:returns (cands pts objs jn / e a b q qf out)
+  (foreach e cands
+    (if (and (entget e) (= (cdr (assoc 0 (entget e))) "LINE"))
+      (progn
+        (setq a (cdr (assoc 10 (entget e))) b (cdr (assoc 11 (entget e))) q nil)
+        (foreach x pts
+          (if (= (nth 7 (cadr x)) (strcase (cdr (assoc 8 (entget e)))))
+            (cond ((ed:WFL:near a (car x)) (setq q b qf (cadr x))) ((ed:WFL:near b (car x)) (setq q a qf (cadr x))))))
+        (if (and q (not (ed:WFL:par-p (ed:WFL:unit (ed:WFL:sub b a)) (nth 5 qf)))
+                 (vl-some '(lambda (x / o) (setq o (cadr (ed:WFL:ax qf (car x)))) (and (> (abs o) ed:WFL:*on*) (> (* o (cadr (ed:WFL:ax qf q))) 0.0))) jn)
+                 (not (vl-some '(lambda (o) (and (not (eq o e)) (entget o) (ed:WFL:on-p q o))) objs)))
+          (setq out (cons e out))))))
+  out
+)
+;;; 선 e 가 곡선 목록 bs 가운데 하나와 처음부터 끝까지 겹치는가 (양 끝·가운데 세 점)
+(defun ed:WFL:cover-p (e bs / a b m)
+  (if (= (cdr (assoc 0 (entget e))) "LINE")
+    (progn
+      (setq a (cdr (assoc 10 (entget e))) b (cdr (assoc 11 (entget e))) m (mapcar '(lambda (x y) (/ (+ x y) 2.0)) a b))
+      (vl-some '(lambda (c) (and (ed:WFL:on-p a c) (ed:WFL:on-p m c) (ed:WFL:on-p b c))) bs)))
+)
+;;; 지울 끝막이 선택하기 (0.1.1) → 객체 목록
 ;;;  묶음마다: 닿은 벽 선 끝(조각의 안쪽 끝) 가운데 이은(짝·늘임) 것이 하나 이상이고,
 ;;;  닿은 끝은 모두 이은 것이거나 끝막이와 나란히 이어지는 벽 면(벽이 만나는 곳)이며,
 ;;;  묶음의 끝점은 모두 벽 선 끝·묶음 안 다른 끝점·이은 벽 선 위에 있을 때만 지움
 ;;;  → 짝이 없는 벽 끝(벽 끝의 문)의 끝막이, 기둥 테두리 선은 남음
-(defun ed:WFL:closers (cands frs acc aents / out g tch ok anch ends all f d)
+;;;  닿은 조각이 없는 묶음(기둥 쪽 끝막이)은 늘인 벽 선에 닿고, 막는 선 blk(기둥 테두리)와 완전히 겹친 것만 지움 (0.1.4)
+(defun ed:WFL:closers (cands frs acc aents blk / out g tch ok anch ends all f d)
   (foreach g (ed:WFL:groups cands)
     (setq tch nil ok T anch T all nil)
     (foreach e g (setq all (append (ed:WFL:ends e) all)))
@@ -487,17 +557,208 @@
                    (> (length (vl-remove-if-not '(lambda (q) (ed:WFL:near p q)) all)) 1)
                    (vl-some '(lambda (e) (ed:WFL:on-p p e)) aents)))
         (setq anch nil)))
-    (if (and ok anch (vl-some '(lambda (f) (member (car f) acc)) tch))
+    (if (and ok anch
+             (if tch (vl-some '(lambda (f) (member (car f) acc)) tch)
+               (vl-every '(lambda (e) (ed:WFL:cover-p e (vl-remove-if '(lambda (b) (or (member b g) (member b aents))) blk))) g)))
       (setq out (append g out))))
   out
 )
 
+;;; ---------- 곡선 단열재 알아보기 (WV) — ED_WDR·BW·WFL 이 같은 코드 (접두사만 다름). 고칠 때는 함께 고칩니다 ----------
+;;; 폴리선 꼭짓점 → 벽 좌표 ((s o 볼록값) …). fr = (원점 u n z)
+(defun ed:WFL:pl-v (e fr / x d out)
+  (foreach x (entget e)
+    (cond ((= (car x) 10)
+            (setq d (ed:WFL:sub (cdr x) (car fr)) out (cons (list (ed:WFL:dot d (cadr fr)) (ed:WFL:dot d (caddr fr)) 0.0) out)))
+          ((and (= (car x) 42) out) (setq out (cons (list (car (car out)) (cadr (car out)) (cdr x)) (cdr out))))))
+  (reverse out)
+)
+;;; 곡선 단열재 모양인가 (두께는 안 봄): 도면 평면에 놓인 열린 경량 폴리선, 원호 둘 이상이 번갈아 반대로 휘고
+;;;  원호 사이 곧은 구간은 하나까지 (모서리를 둥글린 폴리선은 같은 쪽으로 휘어 걸러짐)
+(defun ed:WFL:wave-p (e / ed bs b last n ln ok)
+  (setq ed (entget e))
+  (if (and (= (cdr (assoc 0 ed)) "LWPOLYLINE") (= 0 (logand 1 (cdr (assoc 70 ed))))
+           (or (null (assoc 210 ed)) (equal (cdr (assoc 210 ed)) '(0.0 0.0 1.0) 1e-9)))
+    (progn
+      (setq bs (mapcar 'caddr (ed:WFL:pl-v e '((0.0 0.0) (1.0 0.0) (0.0 1.0) 0.0))) n 0 ln 0 ok T)
+      (while (and ok (cdr bs))
+        (setq b (car bs) bs (cdr bs))
+        (cond
+          ((equal b 0.0 1e-9) (setq ln (1+ ln)) (if (> ln 1) (setq ok nil)))
+          ((and last (> (* last b) 0.0)) (setq ok nil))
+          (T (setq last b n (1+ n) ln 0))))
+      (and ok (>= n 2))))
+)
+;;; 벽 방향 틀 fr 에서 곡선 단열재의 두께 범위 → (o최소 o최대 객체) / nil (모양이 아니거나 wave-max 보다 두꺼움)
+(defun ed:WFL:wave (e fr / v a b os)
+  (if (ed:WFL:wave-p e)
+    (progn
+      (setq v (ed:WFL:pl-v e fr) os (mapcar 'cadr v))
+      (while (cdr v)
+        (setq a (car v) b (cadr v) v (cdr v))
+        ;; 원호 가운데 점의 o = 현 가운데에서 볼록 값만큼 현의 오른쪽
+        (setq os (cons (- (/ (+ (cadr a) (cadr b)) 2.0) (* 0.5 (caddr a) (- (car b) (car a)))) os)))
+      (if (<= (- (apply 'max os) (apply 'min os)) ed:WFL:*wave-max*)
+        (list (apply 'min os) (apply 'max os) e))))
+)
+;;; 꼭짓점 목록 v 의 폴리선이 s = c 와 만나는 점들 → ((매개변수 s o) …), 매개변수 = 구간 번호 + 구간 안 비율(0~1)
+(defun ed:WFL:wave-xs (v c / i a b d ch th sg r h cx cy k a0 ac f ph out)
+  (setq i 0)
+  (while (cdr v)
+    (setq a (car v) b (cadr v) v (cdr v) d (ed:WFL:sub b a) ch (sqrt (ed:WFL:dot d d)))
+    (cond
+      ((< ch 1e-9))
+      ((equal (caddr a) 0.0 1e-9)
+        (if (and (> (abs (car d)) 1e-9) (<= 0.0 (setq f (/ (- c (car a)) (car d))) 1.0))
+          (setq out (cons (list (+ i f) c (+ (cadr a) (* f (cadr d)))) out))))
+      (T
+        (setq th (* 4.0 (atan (abs (caddr a)))) sg (if (> (caddr a) 0.0) 1.0 -1.0)
+              r (/ ch (* 2.0 (sin (/ th 2.0)))) h (* sg r (cos (/ th 2.0)))
+              cx (- (/ (+ (car a) (car b)) 2.0) (* (/ (cadr d) ch) h))
+              cy (+ (/ (+ (cadr a) (cadr b)) 2.0) (* (/ (car d) ch) h))
+              k (/ (- c cx) r))
+        (if (<= (abs k) 1.0)
+          (progn
+            (setq a0 (atan (- (cadr a) cy) (- (car a) cx)) ac (atan (sqrt (max 0.0 (- 1.0 (* k k)))) k))
+            (foreach ph (list ac (- ac))
+              (setq f (* sg (- ph a0)))
+              (while (< f -1e-9) (setq f (+ f (* 2.0 pi))))
+              (while (>= f (- (* 2.0 pi) 1e-9)) (setq f (- f (* 2.0 pi))))
+              (if (<= f (+ th 1e-9))
+                (setq out (cons (list (+ i (max 0.0 (min 1.0 (/ f th)))) c (+ cy (* r (sin ph)))) out))))))))
+    (setq i (1+ i)))
+  out
+)
+;;; ---------- 곡선 단열재 알아보기 끝 ----------
+;;; ---------- 곡선 단열재 잇기 (0.1.4) ----------
+;;; 꼭짓점 목록 ((s o 볼록값) …) 뒤집기
+(defun ed:WFL:wv-rev (v / b x out)
+  (setq b 0.0)
+  (foreach x v (setq out (cons (list (car x) (cadr x) b) out) b (- (caddr x))))
+  out
+)
+(defun ed:WFL:take (lst n / out)
+  (while (and lst (> n 0)) (setq out (cons (car lst) out) lst (cdr lst) n (1- n)))
+  (reverse out)
+)
+;;; 끝 하나만 사각형 안에 있는 단열재 조각 → (객체 안쪽끝 길이 레이어) / nil
+(defun ed:WFL:wv-frag (e lo hi / v z ia ib)
+  (setq v (ed:WFL:pl-v e '((0.0 0.0) (1.0 0.0) (0.0 1.0) 0.0)) z (ed:WFL:pl-z (entget e))
+        ia (ed:WFL:in-p (list (car (car v)) (cadr (car v)) z) lo hi)
+        ib (ed:WFL:in-p (list (car (last v)) (cadr (last v)) z) lo hi))
+  (if (or (and ia (not ib)) (and ib (not ia)))
+    (list e (if ia 'start 'end) (vlax-curve-getDistAtParam e (vlax-curve-getEndParam e)) (strcase (cdr (assoc 8 (entget e))))))
+)
+;;; 조각의 꼭짓점 (틀 fr) — 안쪽 끝이 마지막
+(defun ed:WFL:wv-v (f fr / v)
+  (setq v (ed:WFL:pl-v (car f) fr))
+  (if (eq (cadr f) 'start) (ed:WFL:wv-rev v) v)
+)
+;;; 조각의 틀 (원점 = 안쪽 끝, u = 무늬 한 주기 방향, 사각형 안쪽으로) / nil (한 주기를 알 수 없게 짧음)
+(defun ed:WFL:wv-fr (f / v u)
+  (setq v (ed:WFL:wv-v f '((0.0 0.0) (1.0 0.0) (0.0 1.0) 0.0)))
+  (if (and (>= (length v) 7) (setq u (ed:WFL:unit (ed:WFL:sub (nth 5 v) (nth 1 v)))))
+    (list (ed:WFL:p2 (last v)) u (list (- (cadr u)) (car u)) 0.0))
+)
+;;; 무늬 이어 그리기: 잘린 마지막 구간을 한 주기(꼭짓점 4개) 앞의 것으로 되살리고 s2 를 넘을 때까지 되풀이 → 꼭짓점 목록 / nil
+(defun ed:WFL:wv-ext (v s2 / m a b ds r x)
+  (setq m (1- (length v)))
+  (if (>= m 6)
+    (progn
+      (setq a (nth (- m 5) v) b (nth (1- m) v) ds (- (car b) (car a)))
+      (if (and (> ds 1e-3) (<= (abs (- (cadr b) (cadr a))) ed:WFL:*on*) (< (/ s2 ds) 20000.0))
+        (progn
+          (setq r (reverse (ed:WFL:take v (1- m))) r (cons (list (car b) (cadr b) (caddr a)) r))
+          (while (< (car (car r)) (+ s2 (* 2.0 ds)))
+            (setq x (nth 3 r) r (cons (list (+ (car x) ds) (cadr x) (caddr x)) r)))
+          (reverse r)))))
+)
+;;; 이어 그린 무늬 w 를 s = s2 에 처음 닿는 곳에서 자름 (m = 원래 조각의 마지막 구간 번호부터 봄) → 꼭짓점 목록 / nil
+(defun ed:WFL:wv-end (w m s2 / x i f b)
+  (setq x (car (vl-sort (vl-remove-if '(lambda (k) (< (car k) m)) (ed:WFL:wave-xs w s2)) '(lambda (p q) (< (car p) (car q))))))
+  (if x
+    (progn
+      (setq i (fix (+ (car x) 1e-9)) f (- (car x) i))
+      (if (< f 1e-6)
+        (ed:WFL:take w (1+ i))
+        (progn
+          (setq b (caddr (nth i w)) f (* f (atan b)))
+          (append (ed:WFL:take w i)
+                  (list (list (car (nth i w)) (cadr (nth i w)) (/ (sin f) (cos f))) (list (cadr x) (caddr x) 0.0)))))))
+)
+;;; 객체 e 의 꼭짓점을 v (틀 fr) 로 바꿈 → T / nil
+(defun ed:WFL:wv-put (e v fr / sp o u n)
+  (setq sp (ed:WFL:pl-split (entget e)) o (car fr) u (cadr fr) n (caddr fr))
+  (entmod (ed:WFL:pl-join (car sp)
+    (mapcar '(lambda (x) (list (list 10 (+ (car o) (* (car u) (car x)) (* (car n) (cadr x))) (+ (cadr o) (* (cadr u) (car x)) (* (cadr n) (cadr x))))
+                               '(40 . 0.0) '(41 . 0.0) (cons 42 (caddr x)))) v)
+    (caddr sp)))
+)
+;;; 두께 범위 rng 에서 o 까지 거리 (안이면 0)
+(defun ed:WFL:wv-od (o rng) (max 0.0 (- (car rng) o) (- o (cadr rng))))
+;;; 0 ~ s2 의 절반 넘게 이은 벽 선(jn = ((점 점) …), 나란하고 가까운 것)이 옆에 있는가
+(defun ed:WFL:wv-side-p (fr rng s2 jn)
+  (vl-some '(lambda (x / p q)
+              (setq p (ed:WFL:sub (car x) (car fr)) q (ed:WFL:sub (cadr x) (car fr))
+                    p (list (ed:WFL:dot p (cadr fr)) (ed:WFL:dot p (caddr fr))) q (list (ed:WFL:dot q (cadr fr)) (ed:WFL:dot q (caddr fr))))
+              (and (<= (abs (- (cadr p) (cadr q))) ed:WFL:*on*) (<= (ed:WFL:wv-od (cadr p) rng) ed:WFL:*wave-max*)
+                   (>= (- (min s2 (max (car p) (car q))) (max 0.0 (min (car p) (car q)))) (* 0.5 s2)))) jn)
+)
+;;; 짝 없는 조각: 같은 자리에서 늘인 벽 선(ex = ((옛끝 새끝) …)) 가운데 단열재에 가장 가까운 것의 새 끝 s / nil
+(defun ed:WFL:wv-goal (fr rng ex / x p q d best bd)
+  (foreach x ex
+    (setq p (ed:WFL:sub (car x) (car fr)) q (ed:WFL:sub (cadr x) (car fr))
+          p (list (ed:WFL:dot p (cadr fr)) (ed:WFL:dot p (caddr fr))) q (list (ed:WFL:dot q (cadr fr)) (ed:WFL:dot q (caddr fr)))
+          d (ed:WFL:wv-od (cadr p) rng))
+    (if (and (<= (abs (- (cadr p) (cadr q))) ed:WFL:*on*) (<= (abs (car p)) ed:WFL:*on*) (> (car q) ed:WFL:*on*)
+             (<= d ed:WFL:*wave-max*) (or (null bd) (< d bd)))
+      (setq best (car q) bd d)))
+  best
+)
+;;; 단열재 조각들 잇기: fs = 조각 목록, jn = 이은 벽 선의 (안쪽끝 안쪽끝), ex = 늘인 벽 선의 (옛끝 새끝) → (이은 곳 · 못 이은 끝)
+;;;  긴 조각부터 그 무늬로 이음 (짧은 조각은 한 주기를 알 수 없을 수 있음)
+(defun ed:WFL:wv-fill (fs jn ex / a b fr v rng vb rb s2 best w m k i nb used ok)
+  (setq nb 0)
+  (foreach a (vl-sort fs '(lambda (p q) (> (caddr p) (caddr q))))
+    (if (and (not (member (car a) used)) (setq fr (ed:WFL:wv-fr a)) (setq rng (ed:WFL:wave (car a) fr)))
+      (progn
+        (setq v (ed:WFL:wv-v a fr) m (1- (length v)) best nil s2 nil ok nil)
+        ;; 마주 보는 조각: 같은 레이어·같은 두께 자리, 가장 가까운 것
+        (foreach b fs
+          (if (and (not (eq (car a) (car b))) (not (member (car b) used)) (= (cadddr a) (cadddr b))
+                   (setq rb (ed:WFL:wave (car b) fr))
+                   (>= (car rb) (- (car rng) ed:WFL:*on*)) (<= (cadr rb) (+ (cadr rng) ed:WFL:*on*)))
+            (progn
+              (setq vb (ed:WFL:wv-rev (ed:WFL:wv-v b fr)))
+              (if (and (> (car (car vb)) ed:WFL:*on*) (> (car (last vb)) (car (car vb))) (or (null s2) (< (car (car vb)) s2)))
+                (setq best (cons b vb) s2 (car (car vb)))))))
+        (cond
+          ((and best (ed:WFL:wv-side-p fr rng s2 jn))
+            (if (setq w (ed:WFL:wv-ext v s2))
+              (progn
+                ;; 이어 그린 꼭짓점이 상대 조각의 첫 온전한 꼭짓점과 겹치면 한 폴리선으로
+                (setq vb (cdr (cdr best)) i m k nil)
+                (while (and (null k) (< i (length w)))
+                  (if (and (<= (distance (ed:WFL:p2 (nth i w)) (ed:WFL:p2 (car vb))) ed:WFL:*on*)
+                           (equal (caddr (nth i w)) (caddr (car vb)) 0.01))
+                    (setq k i))
+                  (setq i (1+ i)))
+                (if k
+                  (if (setq ok (ed:WFL:wv-put (car a) (append (ed:WFL:take w k) vb) fr)) (entdel (car (car best))))
+                  (if (setq w (ed:WFL:wv-end w (1- m) s2)) (setq ok (ed:WFL:wv-put (car a) w fr))))
+                (if ok (setq nb (1+ nb) used (cons (car a) (cons (car (car best)) used)))))))
+          ((and (setq s2 (ed:WFL:wv-goal fr rng ex)) (setq w (ed:WFL:wv-ext v s2)) (setq w (ed:WFL:wv-end w (1- m) s2))
+                (ed:WFL:wv-put (car a) w fr))
+            (setq nb (1+ nb) used (cons (car a) used)))))))
+  (list nb (if (or jn ex) (- (length fs) (length used)) 0))
+)
+
 ;;; 사각형 하나 메우기: p1 p2 = 사용자 좌표 구석 둘 (사각형은 화면에 나란함 — 선택 창과 같음)
-;;;  → (이은곳(짝·늘임) 지운창호 지운끝막이 짝없는벽끝 잠긴레이어 걸친창호 이음실패 줄인벽면선) / 안내 문자열
+;;;  → (이은곳(짝·늘임) 지운창호 지운끝막이 짝없는벽끝 잠긴레이어 걸친창호 이음실패 줄인벽면선 이은단열재 못이은단열재끝) / 안내 문자열
 ;;;  0.1.1 짝 사이를 다른 벽 선이 막으면 잇지 않음 · 짝 없는 벽 끝(끝막이 있음)은 사각형 안에서 처음 닿는 벽 선
 ;;;        (기둥 등)까지 늘임 · 0.1.2 이은 벽 선 끝에서 이어져 나간 다른 방향 벽 면 선은 반대쪽 이은 벽 선까지 줄임
 (defun ed:WFL:fill (p1 p2 cfg / a b lo hi diag win excl ins crs e f frs lays pr nj nw nd nl nk no nf
-                              dels cands blk acc aents h pts nt)
+                              dels cands blk acc aents h pts nt wfs jn ex cor cs late c tl)
   (setq a (trans p1 1 2) b (trans p2 1 2)
         lo (list (min (car a) (car b)) (min (cadr a) (cadr b)))
         hi (list (max (car a) (car b)) (max (cadr a) (cadr b)))
@@ -515,6 +776,10 @@
         (cond
           ((ed:WFL:lay-p e win) (setq no (1+ no)))
           ((or (ed:WFL:lay-p e excl) (not (wcmatch (cdr (assoc 0 (entget e))) "LINE,LWPOLYLINE"))))
+          ;; 0.1.4 곡선 단열재 조각은 벽 선으로 보지 않고 따로 이음
+          ((ed:WFL:wave-p e)
+            (if (setq f (ed:WFL:wv-frag e lo hi))
+              (if (ed:c1:locked-p e) (setq nk (1+ nk)) (setq wfs (cons f wfs)))))
           ((setq f (ed:WFL:frag e lo hi))
             (if (ed:c1:locked-p e)
               (setq nk (1+ nk))
@@ -525,7 +790,7 @@
       (foreach e ins
         (cond
           ((ed:WFL:lay-p e win) (if (ed:c1:locked-p e) (setq nk (1+ nk)) (setq dels (cons e dels))))
-          ((or (ed:WFL:lay-p e excl) (not (ed:WFL:curve-p e))
+          ((or (ed:WFL:lay-p e excl) (not (ed:WFL:curve-p e)) (ed:WFL:wave-p e)
                (not (member (strcase (cdr (assoc 8 (entget e)))) lays))))
           ((and (wcmatch (cdr (assoc 0 (entget e))) "LINE,LWPOLYLINE") (not (ed:WFL:closed-p e))
                 (not (ed:c1:locked-p e)))
@@ -533,7 +798,7 @@
           (T (if (ed:c1:locked-p e) (setq nk (1+ nk))) (setq blk (cons e blk)))))
       ;; 걸친 것 가운데 벽 선 레이어 곡선(조각 포함)도 막는 선
       (foreach e crs
-        (if (and (not (ed:WFL:lay-p e win)) (not (ed:WFL:lay-p e excl)) (ed:WFL:curve-p e)
+        (if (and (not (ed:WFL:lay-p e win)) (not (ed:WFL:lay-p e excl)) (ed:WFL:curve-p e) (not (ed:WFL:wave-p e))
                  (member (strcase (cdr (assoc 8 (entget e)))) lays))
           (setq blk (cons e blk))))
       (cond
@@ -544,13 +809,31 @@
           (setq pr (ed:WFL:pairs frs blk))
           (foreach x pr
             (if (ed:WFL:join x)
-              (setq nj (1+ nj) acc (cons (car (car x)) (cons (car (cadr x)) acc))
+              (setq nj (1+ nj) acc (cons (car (car x)) (cons (car (cadr x)) acc)) jn (cons (list (nth 3 (car x)) (nth 3 (cadr x))) jn)
                     aents (append (vl-remove-if-not 'entget (list (car (car x)) (car (cadr x)))) aents))
               (setq nf (1+ nf))))
           ;; 2) 짝 없는 벽 끝: 나란하지 않은 끝막이가 닿아 있으면 사각형 안에서 처음 닿는 막는 선까지 늘임
+          ;;    0.1.5 꺾인 같은 레이어 선의 끝(모서리)을 바라보는 조각은 뒤에 — 다른 벽 선이 이어진 구간의 모서리면 거기까지
+          (setq cs (append (mapcar 'car frs) cands))
           (foreach f frs
+            (if (and (not (member (car f) acc)) (entget (car f)) (ed:WFL:corner f cs lo hi)) (setq late (cons f late))))
+          (foreach f (append (vl-remove-if '(lambda (x) (member x late)) frs) (reverse late))
+            (if (and (member f late) (entget (car f)) (setq c (ed:WFL:corner f cs lo hi))
+                     (ed:WFL:span-p f (car c) (append jn ex))
+                     (not (vl-some '(lambda (x) (< ed:WFL:*on* (car x) (- (car c) ed:WFL:*on*)))
+                                   (ed:WFL:hits (nth 3 f) (list (cadr c) (caddr c) (caddr (nth 3 f))) (vl-remove (car f) (vl-remove-if-not 'entget blk)))))
+                     (progn (setq tl (ed:WFL:tail f c cands)) T)
+                     (ed:WFL:move-end f (mapcar '+ (if tl (cdr tl) (cdr c)) (list 0.0 0.0 0.0))))
+              (progn
+                (setq nj (1+ nj) acc (cons (car f) acc) aents (cons (car f) aents) ex (cons (list (nth 3 f) (if tl (cdr tl) (cdr c))) ex)
+                      cor (cons (list (cdr c) f) cor))
+                (if tl (progn (entdel (car tl)) (setq cands (vl-remove (car tl) cands))))))
             (if (and (not (member (car f) acc)) (entget (car f))
-                     (vl-some '(lambda (c) (not (ed:WFL:par-p (cdr c) (nth 5 f)))) (ed:WFL:caps-at f cands)))
+                     (or (vl-some '(lambda (c) (not (ed:WFL:par-p (cdr c) (nth 5 f)))) (ed:WFL:caps-at f cands))
+                         ;; 0.1.4 끝막이 선의 가운데에 닿은 끝 (바깥 마감 → 구조체 면 끝막이를 만나는 단열 경계선 등)
+                         (vl-some '(lambda (c) (and (= (cdr (assoc 0 (entget c))) "LINE") (ed:WFL:on-p (nth 3 f) c)
+                                                    (not (ed:WFL:par-p (ed:WFL:unit (ed:WFL:sub (cdr (assoc 11 (entget c))) (cdr (assoc 10 (entget c))))) (nth 5 f)))))
+                                  cands)))
               (progn
                 (setq h (vl-some '(lambda (x) (if (and (> (car x) ed:WFL:*on*) (ed:WFL:in-p (cdr x) lo hi)) x))
                                  (ed:WFL:hits (nth 3 f)
@@ -559,7 +842,7 @@
                 (cond
                   ((null h) (setq nl (1+ nl)))
                   ((ed:WFL:move-end f (list (car (cdr h)) (cadr (cdr h)) (caddr (nth 3 f))))
-                    (setq nj (1+ nj) acc (cons (car f) acc) aents (cons (car f) aents)))
+                    (setq nj (1+ nj) acc (cons (car f) acc) aents (cons (car f) aents) ex (cons (list (nth 3 f) (cdr h)) ex)))
                   (T (setq nf (1+ nf)))))))
           ;; 3) 벽이 만나는 곳: 이은 벽 선 끝에 닿아 있던 다른 방향 벽 면 선(막는 선을 겸해 반대쪽 벽 면까지 그린 선)은
           ;;    벽 두께 안 부분을 잘라 반대쪽 이은 벽 선까지 줄임 (0.1.2)
@@ -575,14 +858,19 @@
                 (if (and h (< (car h) (- (nth 6 f) ed:WFL:*on*))
                          (ed:WFL:move-end f (list (car (cdr h)) (cadr (cdr h)) (caddr (nth 3 f)))))
                   (setq nt (1+ nt))))))
+          ;; 곡선 단열재 (0.1.4) — 이은·늘인 벽 선 옆의 것만
+          (setq wfs (ed:WFL:wv-fill wfs jn ex))
           ;; 4) 지움: 창호 + 끝막이
-          (setq dels (append dels (ed:WFL:closers cands frs acc (vl-remove-if-not 'entget aents))))
+          (setq dels (append dels (ed:WFL:closers cands frs acc (vl-remove-if-not 'entget aents) (vl-remove-if-not 'entget blk))))
+          (foreach e (ed:WFL:returns cands (append cor (mapcar '(lambda (f) (list (nth 3 f) f)) (vl-remove-if-not '(lambda (f) (member (car f) acc)) frs)))
+                                     (append cands blk) (append jn ex))
+            (if (not (member e dels)) (setq dels (cons e dels))))
           (foreach e dels
             (if (entget e)
               (progn
                 (if (ed:WFL:lay-p e win) (setq nw (1+ nw)) (setq nd (1+ nd)))
                 (entdel e))))
-          (list nj nw nd nl nk no nf nt)))))
+          (list nj nw nd nl nk no nf nt (car wfs) (cadr wfs))))))
 )
 
 ;;; ---------- 설정 (명령창) ----------
@@ -632,7 +920,10 @@
             (setq worked T tj (+ tj (nth 0 r)) tw (+ tw (nth 1 r)) td (+ td (nth 2 r)) tk (+ tk (nth 4 r)))
             (ed:c1:say (strcat "  → 벽 선 이음 " (itoa (nth 0 r)) "곳 · 지운 창호 " (itoa (nth 1 r))
                                " · 지운 끝막이 " (itoa (nth 2 r))
-                               (if (> (nth 7 r) 0) (strcat " · 줄인 벽 면 선 " (itoa (nth 7 r))) "")))
+                               (if (> (nth 7 r) 0) (strcat " · 줄인 벽 면 선 " (itoa (nth 7 r))) "")
+                               (if (> (nth 8 r) 0) (strcat " · 이은 단열재 " (itoa (nth 8 r))) "")))
+            (if (> (nth 9 r) 0)
+              (ed:c1:say (strcat "  → 잇지 못한 단열재 끝 " (itoa (nth 9 r)) " (조각이 너무 짧거나 마주 보는 조각이 없음)")))
             (if (> (nth 3 r) 0)
               (ed:c1:say (strcat "  → 짝도 닿을 벽 선도 없어 그대로 둔 벽 끝 " (itoa (nth 3 r))
                                  " (같은 줄·같은 레이어 상대나 기둥·벽 면이 사각형 안에 없음)")))

@@ -15,9 +15,9 @@ body:
       options:
         - AutoCAD
         - AutoCAD LT
-        - ZWCAD (지원 준비 중)
-        - GstarCAD (지원 준비 중)
-        - BricsCAD (지원 준비 중)
+        - ZWCAD
+        - GstarCAD
+        - BricsCAD
         - CADian (지원 준비 중)
         - 기타
     validations:

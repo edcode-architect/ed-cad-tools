@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_BW
 ;;;@유형      A
-;;;@버전      0.2.12
-;;;@기준버전  0.2.11
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-22)
+;;;@버전      0.2.15
+;;;@기준버전  0.2.14
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 BW·G4)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.2.12 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-22), 동작은 0.2.11 그대로 / 0.2.11 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.2.10 닫는 선 자리의 '이미 있는 선' 은 닫는 선과 같은 레이어 선만 셈 - 구조체 끝은 구조체 레이어 선, 마감 끝은 그 마감 레이어 선만. 다른 레이어 선이 있어도 닫는 선을 그림 (ED_WDR 0.1.5 와 같음, 관리자 2026-12-21) / 0.2.9 벽 끝 닫는 선 자리에 이미 선이 있으면 그리지 않음 - 닫는 선과 같은 줄에 겹친 선(선·경량 폴리선의 곧은 구간, 닫힌 폴리선 포함, 제외 레이어 빼고)이 덮은 부분은 건너뛰고 남은 부분만 그림, 모두 덮이면 그 닫는 선은 안 그림. 지금 화면에 보이는 선으로 찾음. 명령창 결과에 '이미 선이 있어 안 그림' 개수 (관리자 2026-12-14) / 0.2.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.2.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-12-09 '구현 완료 부분은 실행한 것으로 한다') / 0.2.4 마감 정리를 끄면 실내 쪽 마감은 닫지 않음 - 벽 한쪽의 선이 모두 실내 마감 레이어(기본 FIN, 대화창 칸)이면 그 쪽은 끊기만, 외부 쪽(단열·외부 마감)만 가장 바깥 선에서 구조체 면까지 닫음. 머리말 설명 줄 끝에 마침표 (사용설명서 문장 붙음, 관리자 2026-12-06) / 0.2.3 마감 정리를 끄면 마감도 감싸지 않고 벽 끝 면(찍은 두 점)에서 닫음 - 벽 한쪽의 가장 바깥 선에서 구조체 면까지 닫는 선을 그음 (0.2.2 까지는 구조체만 닫고 마감 끝은 열어 둠, 관리자 2026-12-06) / 0.2.2 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.1 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.0 대화창 - 명령을 치면 대화창(끊는 방식·이격 거리·개구부 폭·마감 정리·벽 구조체 구분과 다시 고르기·간격 한도·제외 레이어)이 먼저 뜨고, 끊기 전 빈 Enter 도 대화창. 명령창 설정 메뉴는 없앰, 끊을 자리의 T·O·D·W 는 그대로 (관리자 2026-11-11) / 0.1.5 기능 이름만 바꿈 - '벽 두 점 사이 끊기' → '벽 구간 끊고 닫기' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.4 머리말만 바꿈 - @분류 Modify → Architecture (메뉴 건축 그리기로 옮김, 동작 같음, 관리자 2026-11-07) / 0.1.3 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.2 명령 실행 공통(CMD) 블록 갱신 — ED_BP 0.1.4와 같은 수정 (이 명령의 동작은 바뀌지 않음)
+;;;@변경      0.2.15 문구만 바꿈 - 대화창의 '찍어 고름'·'다시 고름'을 '찍어 선택'·'다시 선택'으로 (동작 같음, 관리자 요청 2026-12-24) / 0.2.14 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-24), 동작은 0.2.13 그대로 / 0.2.13 곡선 단열재(ED_AW·AI·AF 가 그리는, 원호가 좌우로 번갈아 휘는 열린 폴리선)도 끊음 - 단열재 바로 바깥 선(단열 경계선 등)과 같은 자리에서 끊어 마감 정리로 물러나거나 나온 만큼 함께 움직임, 원호·사선이 끊는 선을 여러 번 넘나들므로 처음 만나는 점 ~ 마지막 만나는 점 사이를 끊음 (관리자 2026-12-24) / 0.2.12 머리말만 - @상태 CAD 실행 검증 (관리자 화면 확인 2026-12-22), 동작은 0.2.11 그대로 / 0.2.11 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.2.10 닫는 선 자리의 '이미 있는 선' 은 닫는 선과 같은 레이어 선만 셈 - 구조체 끝은 구조체 레이어 선, 마감 끝은 그 마감 레이어 선만. 다른 레이어 선이 있어도 닫는 선을 그림 (ED_WDR 0.1.5 와 같음, 관리자 2026-12-21) / 0.2.9 벽 끝 닫는 선 자리에 이미 선이 있으면 그리지 않음 - 닫는 선과 같은 줄에 겹친 선(선·경량 폴리선의 곧은 구간, 닫힌 폴리선 포함, 제외 레이어 빼고)이 덮은 부분은 건너뛰고 남은 부분만 그림, 모두 덮이면 그 닫는 선은 안 그림. 지금 화면에 보이는 선으로 찾음. 명령창 결과에 '이미 선이 있어 안 그림' 개수 (관리자 2026-12-14) / 0.2.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.2.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.2.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.2.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-12-09 '구현 완료 부분은 실행한 것으로 한다') / 0.2.4 마감 정리를 끄면 실내 쪽 마감은 닫지 않음 - 벽 한쪽의 선이 모두 실내 마감 레이어(기본 FIN, 대화창 칸)이면 그 쪽은 끊기만, 외부 쪽(단열·외부 마감)만 가장 바깥 선에서 구조체 면까지 닫음. 머리말 설명 줄 끝에 마침표 (사용설명서 문장 붙음, 관리자 2026-12-06) / 0.2.3 마감 정리를 끄면 마감도 감싸지 않고 벽 끝 면(찍은 두 점)에서 닫음 - 벽 한쪽의 가장 바깥 선에서 구조체 면까지 닫는 선을 그음 (0.2.2 까지는 구조체만 닫고 마감 끝은 열어 둠, 관리자 2026-12-06) / 0.2.2 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.2.1 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.2.0 대화창 - 명령을 치면 대화창(끊는 방식·이격 거리·개구부 폭·마감 정리·벽 구조체 구분과 다시 고르기·간격 한도·제외 레이어)이 먼저 뜨고, 끊기 전 빈 Enter 도 대화창. 명령창 설정 메뉴는 없앰, 끊을 자리의 T·O·D·W 는 그대로 (관리자 2026-11-11) / 0.1.5 기능 이름만 바꿈 - '벽 두 점 사이 끊기' → '벽 구간 끊고 닫기' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.4 머리말만 바꿈 - @분류 Modify → Architecture (메뉴 건축 그리기로 옮김, 동작 같음, 관리자 2026-11-07) / 0.1.3 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.2 명령 실행 공통(CMD) 블록 갱신 — ED_BP 0.1.4와 같은 수정 (이 명령의 동작은 바뀌지 않음)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -25,7 +25,7 @@
 ;;;          벽 끝 면에서 닫음 (가장 바깥 선 → 구조체 면). 실내 쪽 마감(실내 마감 레이어, 기본 FIN)은 닫지 않음.
 ;;; 닫는 선: 그 자리(같은 줄)에 닫는 선과 같은 레이어 선이 이미 있으면 겹친 부분은 그리지 않음 (다른 레이어·제외 레이어 선은 없는 것으로 봄).
 ;;; 구분   : 벽 구조체는 레이어(또는 보이는 색)로 — 처음 한 번 선을 찍어 기억 (대화창에서 다시)
-;;; 대상   : 선, 열린 경량 폴리선의 곧은 구간. 닫힌 폴리선·호는 끊지 않음 (폭파 후 사용)
+;;; 대상   : 선, 열린 경량 폴리선의 곧은 구간, 곡선 단열재(AW·AI·AF 가 그린 폴리선 — 바로 바깥 선과 같은 자리에서 끊음). 닫힌 폴리선·호는 끊지 않음 (폭파 후 사용)
 ;;; 기억   : 방식, 이격 거리·개구부 폭(기본 100·900), 마감 정리, 실내 마감 레이어, 구분 기준, 벽 구조체, 간격 한도, 제외 레이어
 ;;; 되돌리기: U 한 번으로 이번 실행 전체
 ;;;
@@ -288,6 +288,8 @@
 ;;; 닫는 선 자리에 이미 있는 선으로 보는 거리 (같은 줄에서 이만큼 안, 도면 단위 — 0.2.9)
 ;;;  이보다 짧게 남는 부분도 그리지 않음
 (setq ed:BW:*on* 0.5)
+;;; 곡선 단열재로 보는 가장 큰 두께 (0.2.13)
+(setq ed:BW:*wave-max* 400.0)
 
 ;;; ---------- 계산 (순수 함수 — 모의 시험 대상) ----------
 ;;; 좌표: 벽 방향 s (u), 벽 두께 방향 o (n). 행(row) = (o 구분값 객체)
@@ -638,9 +640,118 @@
     (list 0 0))
 )
 
+;;; ---------- 곡선 단열재 알아보기 (WV) — ED_WDR·BW·WFL 이 같은 코드 (접두사만 다름). 고칠 때는 함께 고칩니다 ----------
+;;; 폴리선 꼭짓점 → 벽 좌표 ((s o 볼록값) …). fr = (원점 u n z)
+(defun ed:BW:pl-v (e fr / x d out)
+  (foreach x (entget e)
+    (cond ((= (car x) 10)
+            (setq d (ed:BW:sub (cdr x) (car fr)) out (cons (list (ed:BW:dot d (cadr fr)) (ed:BW:dot d (caddr fr)) 0.0) out)))
+          ((and (= (car x) 42) out) (setq out (cons (list (car (car out)) (cadr (car out)) (cdr x)) (cdr out))))))
+  (reverse out)
+)
+;;; 곡선 단열재 모양인가 (두께는 안 봄): 도면 평면에 놓인 열린 경량 폴리선, 원호 둘 이상이 번갈아 반대로 휘고
+;;;  원호 사이 곧은 구간은 하나까지 (모서리를 둥글린 폴리선은 같은 쪽으로 휘어 걸러짐)
+(defun ed:BW:wave-p (e / ed bs b last n ln ok)
+  (setq ed (entget e))
+  (if (and (= (cdr (assoc 0 ed)) "LWPOLYLINE") (= 0 (logand 1 (cdr (assoc 70 ed))))
+           (or (null (assoc 210 ed)) (equal (cdr (assoc 210 ed)) '(0.0 0.0 1.0) 1e-9)))
+    (progn
+      (setq bs (mapcar 'caddr (ed:BW:pl-v e '((0.0 0.0) (1.0 0.0) (0.0 1.0) 0.0))) n 0 ln 0 ok T)
+      (while (and ok (cdr bs))
+        (setq b (car bs) bs (cdr bs))
+        (cond
+          ((equal b 0.0 1e-9) (setq ln (1+ ln)) (if (> ln 1) (setq ok nil)))
+          ((and last (> (* last b) 0.0)) (setq ok nil))
+          (T (setq last b n (1+ n) ln 0))))
+      (and ok (>= n 2))))
+)
+;;; 벽 방향 틀 fr 에서 곡선 단열재의 두께 범위 → (o최소 o최대 객체) / nil (모양이 아니거나 wave-max 보다 두꺼움)
+(defun ed:BW:wave (e fr / v a b os)
+  (if (ed:BW:wave-p e)
+    (progn
+      (setq v (ed:BW:pl-v e fr) os (mapcar 'cadr v))
+      (while (cdr v)
+        (setq a (car v) b (cadr v) v (cdr v))
+        ;; 원호 가운데 점의 o = 현 가운데에서 볼록 값만큼 현의 오른쪽
+        (setq os (cons (- (/ (+ (cadr a) (cadr b)) 2.0) (* 0.5 (caddr a) (- (car b) (car a)))) os)))
+      (if (<= (- (apply 'max os) (apply 'min os)) ed:BW:*wave-max*)
+        (list (apply 'min os) (apply 'max os) e))))
+)
+;;; 꼭짓점 목록 v 의 폴리선이 s = c 와 만나는 점들 → ((매개변수 s o) …), 매개변수 = 구간 번호 + 구간 안 비율(0~1)
+(defun ed:BW:wave-xs (v c / i a b d ch th sg r h cx cy k a0 ac f ph out)
+  (setq i 0)
+  (while (cdr v)
+    (setq a (car v) b (cadr v) v (cdr v) d (ed:BW:sub b a) ch (sqrt (ed:BW:dot d d)))
+    (cond
+      ((< ch 1e-9))
+      ((equal (caddr a) 0.0 1e-9)
+        (if (and (> (abs (car d)) 1e-9) (<= 0.0 (setq f (/ (- c (car a)) (car d))) 1.0))
+          (setq out (cons (list (+ i f) c (+ (cadr a) (* f (cadr d)))) out))))
+      (T
+        (setq th (* 4.0 (atan (abs (caddr a)))) sg (if (> (caddr a) 0.0) 1.0 -1.0)
+              r (/ ch (* 2.0 (sin (/ th 2.0)))) h (* sg r (cos (/ th 2.0)))
+              cx (- (/ (+ (car a) (car b)) 2.0) (* (/ (cadr d) ch) h))
+              cy (+ (/ (+ (cadr a) (cadr b)) 2.0) (* (/ (car d) ch) h))
+              k (/ (- c cx) r))
+        (if (<= (abs k) 1.0)
+          (progn
+            (setq a0 (atan (- (cadr a) cy) (- (car a) cx)) ac (atan (sqrt (max 0.0 (- 1.0 (* k k)))) k))
+            (foreach ph (list ac (- ac))
+              (setq f (* sg (- ph a0)))
+              (while (< f -1e-9) (setq f (+ f (* 2.0 pi))))
+              (while (>= f (- (* 2.0 pi) 1e-9)) (setq f (- f (* 2.0 pi))))
+              (if (<= f (+ th 1e-9))
+                (setq out (cons (list (+ i (max 0.0 (min 1.0 (/ f th)))) c (+ cy (* r (sin ph)))) out))))))))
+    (setq i (1+ i)))
+  out
+)
+;;; ---------- 곡선 단열재 알아보기 끝 ----------
+;;; ---------- 곡선 단열재 끊기 (WVC) — ED_WDR·BW 가 같은 코드 (접두사만 다름). 고칠 때는 함께 고칩니다 ----------
+;;; 곡선 단열재 e 를 벽 좌표 s1 ~ s2 에서 끊음 → 'ok / 'none / 'fail
+;;;  원호·사선이 끊는 선을 여러 번 넘나들므로 처음 만나는 점 ~ 마지막 만나는 점 사이를 없앰 (AW 의 띠 끝 자르기와 같은 모양)
+;;;  끝이 s1 ~ s2 안에 있으면 그 끝까지, 모두 안에 있으면 지움
+(defun ed:BW:wave-cut (e fr s1 s2 / v z a b ina inb xs p q)
+  (setq v (ed:BW:pl-v e fr) z (cond ((cdr (assoc 38 (entget e)))) (0.0))
+        a (car v) b (last v)
+        ina (< (+ s1 ed:BW:*tol*) (car a) (- s2 ed:BW:*tol*)) inb (< (+ s1 ed:BW:*tol*) (car b) (- s2 ed:BW:*tol*))
+        xs (vl-sort (append (ed:BW:wave-xs v s1) (ed:BW:wave-xs v s2)) '(lambda (m k) (< (car m) (car k)))))
+  (cond
+    ((and ina inb) (if xs 'none (if (entdel e) 'ok 'fail)))
+    ((null xs) 'none)
+    (T
+      (setq p (if ina a (cdr (car xs))) q (if inb b (cdr (last xs)))
+            p (ed:BW:W fr (car p) (cadr p)) q (ed:BW:W fr (car q) (cadr q))
+            p (list (car p) (cadr p) z) q (list (car q) (cadr q) z))
+      (cond ((<= (distance p q) ed:BW:*tol*) 'none)
+            ((ed:BW:brk e p q) 'ok)
+            (T 'fail))))
+)
+;;; ---------- 곡선 단열재 끊기 끝 ----------
+;;; 개구부 자리를 지나는 곡선 단열재와 끊을 자리 (0.2.13) → ((객체 왼쪽 오른쪽) …)
+;;;  rows = 한 벽 묶음, cuts = 끊기 계획의 (o 왼쪽 오른쪽 객체) 목록. 구조체 바깥 단열재는 바로 바깥 선과 같은 자리,
+;;;  구조체 두 선 사이이거나 바깥 선이 없으면 벽 끝 면 (s1 ~ s2)
+(defun ed:BW:wave-cuts (lst fr rows wkey cuts s1 s2 lim / os oa ob e x m c k out)
+  (setq os (mapcar 'car (vl-remove-if-not '(lambda (x) (= (cadr x) wkey)) rows))
+        oa (apply 'min os) ob (apply 'max os) os (mapcar 'car rows))
+  (foreach e lst
+    (if (and (entget e) (setq x (ed:BW:wave e fr))
+             (<= (car x) (+ (apply 'max os) lim)) (>= (cadr x) (- (apply 'min os) lim))
+             (ed:BW:wave-xs (ed:BW:pl-v e fr) (/ (+ s1 s2) 2.0)))
+      (progn
+        (setq m (/ (+ (car x) (cadr x)) 2.0) c nil)
+        (foreach k cuts
+          (cond
+            ((and (< m oa) (<= (car k) (+ (car x) ed:BW:*on*)) (< (car k) (- oa ed:BW:*tol*)))
+              (if (or (null c) (> (car k) (car c))) (setq c k)))
+            ((and (> m ob) (>= (car k) (- (cadr x) ed:BW:*on*)) (> (car k) (+ ob ed:BW:*tol*)))
+              (if (or (null c) (< (car k) (car c))) (setq c k)))))
+        (setq out (cons (list e (if c (cadr c) s1) (if c (caddr c) s2)) out)))))
+  out
+)
+
 ;;; 한 자리 끊기: 점 p1·방향점 d (월드), 개구부 s1~s2 (s2 가 nil 이면 d 를 벽 방향에 투영한 거리)
 ;;;  → (cfg 끊음수 닫는선수 실패수 새조각목록 안그린닫는선수) / 안내 문자열
-(defun ed:BW:cut-at (lst p1 d s1 s2 cfg / lim ref u n org fr rows cl wk plan res c r nc nl fail ns x)
+(defun ed:BW:cut-at (lst p1 d s1 s2 cfg / lim ref u n org fr rows cl wk plan res c r nc nl fail ns x wv ln e0)
   (setq lim (ed:BW:num cfg "lim" 1000.0)
         ref (ed:BW:pick-ref lst p1 (ed:BW:sub d p1) lim))
   (if (null ref)
@@ -661,15 +772,23 @@
         ((null (cdr (setq wk (ed:BW:wall-key cl cfg)))) "벽 구조체를 정하지 못했습니다")
         ((= (type (setq plan (ed:BW:plan cl (cdr wk) s1 s2 (ed:BW:yes-p cfg "wrap") (ed:c1:cfg-get cfg "fin")))) 'STR) plan)
         (T
-          (setq nc 0 nl 0 fail 0 ns 0 res nil)
+          (setq nc 0 nl 0 fail 0 ns 0 res nil
+                wv (ed:BW:wave-cuts lst fr cl (cdr wk) (car plan) s1 s2 lim)
+                ln (vl-remove-if '(lambda (e) (assoc e wv)) lst))
           (foreach c (car plan)
             (if (> (- (caddr c) (cadr c)) ed:BW:*tol*)
               (progn
                 ;; 이번 자리에서 먼저 끊어 생긴 조각도 찾음 (한 폴리선이 벽 양쪽을 지날 때)
-                (setq r (ed:BW:do-cut (append lst res) c fr))
+                (setq r (ed:BW:do-cut (append ln res) c fr))
                 (cond ((eq (car r) 'ok) (setq nc (1+ nc) res (append res (cadr r))))
                       ((eq (car r) 'fail) (setq fail (1+ fail)))))
               (setq fail (1+ fail))))
+          ;; 0.2.13 곡선 단열재
+          (foreach c wv
+            (setq e0 (entlast)
+                  r (if (> (- (caddr c) (cadr c)) ed:BW:*tol*) (ed:BW:wave-cut (car c) fr (cadr c) (caddr c)) 'fail))
+            (cond ((eq r 'ok) (setq nc (1+ nc) res (append res (ed:BW:after e0))))
+                  ((eq r 'fail) (setq fail (1+ fail)))))
           ;; 0.2.9 닫는 선 자리에 이미 선이 있으면 그 부분은 그리지 않음
           (foreach c (cadr plan)
             (setq x (ed:BW:do-close c fr (ed:c1:cfg-get cfg "excl"))
@@ -699,7 +818,7 @@
     "      : radio_button { key = \"col\"; label = \"보이는 색으로\"; }"
     "    }"
     "    : text { key = \"wallt\"; width = 60; }"
-    "    : toggle { key = \"wreset\"; label = \"다음에 끊을 때 벽 구조체 선을 다시 찍어 고름\"; }"
+    "    : toggle { key = \"wreset\"; label = \"다음에 끊을 때 벽 구조체 선을 다시 찍어 선택\"; }"
     "    : row { fixed_width = true; alignment = left;"
     "      : edit_box { key = \"lim\"; label = \"한 벽으로 보는 선 간격 한도\"; edit_width = 8; fixed_width = true; }"
     "      : text { label = \"벽 두께보다 크게, 방 폭보다 작게\"; }"
@@ -719,8 +838,8 @@
 (defun ed:BW:dlg-sync (cfg / k)
   (foreach k '("gap" "wid") (mode_tile k (if (= (get_tile "mode") "open") 0 1)))
   (set_tile "wallt"
-    (cond ((/= (get_tile "key") (ed:c1:cfg-get cfg "key")) "지금 벽 구조체: (구분을 바꿨으므로 다음에 끊을 때 다시 고름)")
-          ((= (ed:c1:cfg-get cfg "wall") "") "지금 벽 구조체: (처음 끊을 때 선을 찍어 고름)")
+    (cond ((/= (get_tile "key") (ed:c1:cfg-get cfg "key")) "지금 벽 구조체: (구분을 바꿨으므로 다음에 끊을 때 다시 선택)")
+          ((= (ed:c1:cfg-get cfg "wall") "") "지금 벽 구조체: (처음 끊을 때 선을 찍어 선택)")
           (T (strcat "지금 벽 구조체: " (ed:BW:key-txt (ed:c1:cfg-get cfg "wall") cfg)))))
 )
 
@@ -736,7 +855,7 @@
   (action_tile "key" "(ed:BW:dlg-sync cfg)")
 )
 
-;;; 대화창 칸 → cfg (검사 없이). 구분을 바꾸거나 '다시 고름'이면 벽 구조체 기억을 지움
+;;; 대화창 칸 → cfg (검사 없이). 구분을 바꾸거나 '다시 찍어 선택'이면 벽 구조체 기억을 지움
 (defun ed:BW:dlg-grab (cfg / v k)
   (if (member (setq v (get_tile "mode")) '("two" "open")) (setq cfg (ed:c1:cfg-set cfg "mode" v)))
   (setq v (get_tile "key"))

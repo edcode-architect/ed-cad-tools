@@ -1,4 +1,5 @@
-;;; ED CAD Tools v0.1.8 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; ED CAD Tools v0.1.9 - 시작 파일 (APPLOAD 시작하기 세트에 등록)
+;;; 0.1.9: 판 올림 — 0.1.8 뒤 고친 명령 12개 (WDR·BW·WFL·RCP·KCH·TAB·EDN 등), 그림을 넣은 사용설명서(PDF) (2026-12-24)
 ;;; 0.1.8: 판 올림 — 0.1.7 뒤 새 명령 LWK·GRD·WFL·TRN·DPS (기능 150 → 155개), BricsCAD 설정 한글 저장 고침 (2026-12-22)
 ;;; 0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개) (2026-12-11). BricsCAD 메뉴 맞추기 — BricsCAD 는 cuix 를 불러올 때 만든 .cui·.resz 를 계속 써서 메뉴가 바뀌어도
 ;;;   옛 메뉴가 남음 → ED 메뉴의 .cui 가 cuix 보다 오래되었으면 켤 때 내리고 지운 뒤 cuix 를 다시 불러옴 (BricsCAD 만)

@@ -3,13 +3,13 @@
 ;;;@분류      Modify
 ;;;@명령      ED_RCP
 ;;;@유형      A
-;;;@버전      0.1.9
-;;;@기준버전  0.1.8
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 묶음 1b 시험 — 2026-10-31 관리자 확인)
+;;;@버전      0.1.11
+;;;@기준버전  0.1.10
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 주석만 바꿈 - 다른 도구 이름 빼기 (동작 같음, 관리자 2026-11-09) / 0.1.2 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.1 CAD COPY·ROTATE 자체 문구(배열(A) 등)를 숨기고 ED 안내만 표시
+;;;@변경      0.1.11 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.10 회전 각도에서 Enter 가 안내('회전 안 함')와 달리 CAD ROTATE 의 기본값인 지난 회전 각도로 돌던 것을 고침 → 각도를 묻기 전에 0도로 한 번 돌려 기본값을 0 으로 맞춤 (ED_QR 과 같은 방식, 미리보기·숫자·참조(R) 그대로) · 명령 끝 기다림은 CMDACTIVE 1·2 만 봄 (스크립트에서도 끝나 자동 시험 가능) (관리자 요청 2026-12-24) / 0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 주석만 바꿈 - 다른 도구 이름 빼기 (동작 같음, 관리자 2026-11-09) / 0.1.2 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.1 CAD COPY·ROTATE 자체 문구(배열(A) 등)를 숨기고 ED 안내만 표시
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -271,7 +271,7 @@
     (ed:c1:say "  복사 위치 지정 — 미리보기를 보며 찍으세요. (끝낼 때는 ESC 또는 Enter)")
     (setvar "CMDECHO" 0)
     (command "_.COPY" (ed:RCP:ss lst) "" "_non" base pause)
-    (while (> (getvar "CMDACTIVE") 0) (command ""))
+    (while (> (logand (getvar "CMDACTIVE") 3) 0) (command ""))
     (setq news (ed:RCP:after e0) dest (getvar "LASTPOINT"))
     ;; 위치에서 Enter 를 누르면 CAD 는 기준점 좌표를 이동량으로 써서 엉뚱한 곳에 복사함
     ;; → 마지막 점이 기준점 그대로이면 그 사본을 지우고 끝냄
@@ -285,8 +285,11 @@
       (progn
         (setq n (1+ n))
         (ed:c1:say "  회전 각도 지정 — 마우스(미리보기) 또는 각도 숫자, R = 참조, Enter = 회전 안 함")
+        ;; ROTATE 의 Enter 기본값은 지난 회전 각도이므로, 먼저 0도로 한 번 돌려 기본값을 0 으로 맞춤 (0.1.10, ED_QR 방식)
+        (command "_.ROTATE" (ed:RCP:ss news) "" "_non" dest 0)
         (command "_.ROTATE" (ed:RCP:ss news) "" "_non" dest pause)
-        (while (> (getvar "CMDACTIVE") 0) (command pause))
+        ;; CMDACTIVE 1·2 = 명령 진행 중 (4 = 스크립트는 보지 않음 — 스크립트에서도 끝나게)
+        (while (> (logand (getvar "CMDACTIVE") 3) 0) (command pause))
         (setvar "CMDECHO" 0)
         ;; 대칭
         (initget "Q W")

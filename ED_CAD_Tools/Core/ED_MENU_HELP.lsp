@@ -1,4 +1,4 @@
-;;; ED CAD Tools v0.1.8 (0.1.8: 판 올림 — 0.1.7 뒤 새 명령 LWK·GRD·WFL·TRN·DPS (기능 150 → 155개), BricsCAD 설정 한글 저장 고침 (2026-12-22) / 0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개), BricsCAD 메뉴 맞추기 (2026-12-11) / 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: 이름 바꿈 GA→ED, 2026-11-11 / 0.1.0: 옛 0.4.4, 2026-11-09 판 번호 새로 시작) - 메뉴·설치 도움말 (UTF-8, ED CAD TOOLS License 1.0)
+;;; ED CAD Tools v0.1.9 (0.1.9: 판 올림 — 0.1.8 뒤 고친 명령 12개 (WDR·BW·WFL·RCP·KCH·TAB·EDN 등), 그림을 넣은 사용설명서(PDF) (2026-12-24) / 0.1.8: 판 올림 — 0.1.7 뒤 새 명령 LWK·GRD·WFL·TRN·DPS (기능 150 → 155개), BricsCAD 설정 한글 저장 고침 (2026-12-22) / 0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개), BricsCAD 메뉴 맞추기 (2026-12-11) / 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: 이름 바꿈 GA→ED, 2026-11-11 / 0.1.0: 옛 0.4.4, 2026-11-09 판 번호 새로 시작) - 메뉴·설치 도움말 (UTF-8, ED CAD TOOLS License 1.0)
 ;;; 0.4.4 (2026-11-06): 새 메뉴 Menu/ED_CAD_Tools.cuix (메뉴 그룹 ED) 를 안내. 옛 메뉴 ed_tools_menu.cuix (EDCADTOOLS) 는 내림
 ;;; 메뉴를 넣는 일은 설치 도우미(ED_INSTALL)가 물어본 뒤에만 함. 이 파일은 안내·상태 보기만 (CAD 설정을 바꾸지 않음)
 
@@ -20,7 +20,8 @@
   (if old (prompt "\n[ED 메뉴] 옛 ED 메뉴(EDCADTOOLS)가 남아 있습니다 → CUIUNLOAD 에서 EDCADTOOLS 를 내리세요."))
   (if (not new)
     (progn
-      (prompt "\n[ED 메뉴] 넣는 방법 1: ED_INSTALL 을 다시 실행하고 '⑤ 메뉴'에서 Y")
+      (prompt (strcat "\n[ED 메뉴] 넣는 방법 1: " (vl-string-translate "/" "\\" (ed:normalize-path (ed:join-path ed:*root* "ED_INSTALL.lsp")))
+                      " 파일을 도면 위로 끌어다 놓고 '⑤ 메뉴'에서 Y"))
       (prompt "\n[ED 메뉴] 넣는 방법 2: 명령 CUILOAD → [찾아보기] → 위 메뉴 파일 → [로드] → [닫기]")))
   (prompt "\n[ED 메뉴] 리본 'ED Tools 01·02' 탭이 안 보이면 CUI > 작업공간 > 작업공간 사용자화에서 ED 의 리본 탭을 켜세요.")
   (prompt "\n[ED 메뉴] 상단 메뉴바가 숨겨져 있으면 ED_SHOW_MENUBAR를 입력하세요.")
@@ -71,7 +72,7 @@
   (prompt (strcat "\n[ED 설치] 자동 시작: "
                   (cond ((and pend (/= pend "")) "아직 확인 안 됨 → CAD를 껐다 켜서 '자동 시작 확인 완료' 문구를 확인하세요")
                         ((and ok (= (strcase (ed:normalize-path ok)) (strcase (ed:normalize-path ed:*root*)))) "확인됨")
-                        (T "기록 없음 (ED_INSTALL로 설치하지 않았거나 v0.4.2 이전 설치)"))))
+                        (T "기록 없음 (설치.bat 이나 ED_INSTALL.lsp 로 설치하지 않았거나 v0.4.2 이전 설치)"))))
   (setq tr (ed:trusted-status ed:*root*) sl (vl-catch-all-apply 'getvar '("SECURELOAD")))
   (prompt (strcat "\n[ED 설치] 신뢰할 수 있는 위치: "
                   (cond ((eq tr 'ALL) "등록됨 (하위 폴더 포함)")

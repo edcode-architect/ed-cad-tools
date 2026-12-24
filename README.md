@@ -3,7 +3,7 @@
 AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음입니다.
 **Free to Use · Source Available** — 무료로 쓰고, LISP 원본 소스를 보고 고칠 수 있습니다.
 
-- 판: **0.1.8** · 기능 155개 · 단축키 172개
+- 판: **0.1.9** · 기능 155개 · 단축키 172개
 - 운영: ED CODE · <https://www.edcode.kr>
 - 라이선스: ED CAD TOOLS License 1.0 — 전문 [LICENSE.txt](LICENSE.txt)
 
@@ -25,15 +25,18 @@ AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작�
 3. CAD 를 모두 닫고, 푼 폴더의 `설치.bat` 을 두 번 누릅니다.
 4. 설치 창이 사용 조건 세 가지(라이선스 동의 · 도면 사본으로 먼저 시험 · 책임 제한)를 묻습니다. 세 가지 모두 Y 를 직접 입력해야 설치가 진행됩니다.
 
-자세한 순서와 제거 방법은 [설치 설명서](ED_CAD_Tools/Docs/설치_설명서.md), 명령은 [명령 한눈에 보기](ED_CAD_Tools/Docs/명령_한눈에_보기.md)·[사용설명서](ED_CAD_Tools/Docs/사용설명서.md) 를 보세요.
+자세한 순서와 제거 방법은 [설치 설명서](ED_CAD_Tools/Docs/설치_설명서.md), 명령은 [명령 한눈에 보기](ED_CAD_Tools/Docs/명령_한눈에_보기.md)·[사용설명서 (그림 있는 PDF)](사용설명서.pdf) 를 보세요. 사용설명서는 [글만 든 것](ED_CAD_Tools/Docs/사용설명서.md)도 있습니다.
 
 ## 폴더 구성
 
-이 저장소는 설치 묶음(Releases 의 zip)과 같은 구성입니다. zip 에는 같은 설명서의 Word 파일이 더 들어 있습니다.
+이 저장소는 설치 묶음(Releases 의 zip)과 같은 구성입니다.
 
 ```
 설치.bat                  설치 시작 (두 번 눌러 실행)
 LICENSE.txt               라이선스 전문
+설치_설명서.pdf           설치하는 순서
+명령_한눈에_보기.pdf      명령 목록 표
+사용설명서.pdf            명령별 자세한 사용법 (그림)
 ED_CAD_Tools/
   ED_BOOTSTRAP.lsp        CAD 가 시작할 때 읽는 파일
   Core/                   공통 부분

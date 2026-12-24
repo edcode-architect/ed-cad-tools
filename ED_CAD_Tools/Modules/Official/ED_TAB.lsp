@@ -3,13 +3,13 @@
 ;;;@분류      Text
 ;;;@명령      ED_TAB
 ;;;@유형      A
-;;;@버전      0.1.8
-;;;@기준버전  0.1.7
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-10-28)
+;;;@버전      0.1.10
+;;;@기준버전  0.1.9
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.8 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.7 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.5 JUSTIFYTEXT 명령이 없는 BricsCAD·ZWCAD 에서 문자 자리맞추기가 바뀌지 않던 문제 - 객체 특성으로 바꾸고 화면 위치는 그대로 (블록 JT, AutoCAD·LT 는 JUSTIFYTEXT 그대로, 대안 CAD 시험 2026-12-09) / 0.1.4 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 선·폴리선 표에서 문자마다 칸을 찾아 왼쪽·가운데·오른쪽 정렬, 세로는 칸 가운데
+;;;@변경      0.1.10 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.9 한 칸의 같은 줄에 나란한 문자가 한자리로 모여 겹치던 것 고침 - 서로의 간격을 지킨 채 묶음째 정렬 (한 줄에 문자가 하나인 칸은 그대로) (2026-12-24) / 0.1.8 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.7 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.5 JUSTIFYTEXT 명령이 없는 BricsCAD·ZWCAD 에서 문자 자리맞추기가 바뀌지 않던 문제 - 객체 특성으로 바꾸고 화면 위치는 그대로 (블록 JT, AutoCAD·LT 는 JUSTIFYTEXT 그대로, 대안 CAD 시험 2026-12-09) / 0.1.4 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.0 최초 작성 — 선·폴리선 표에서 문자마다 칸을 찾아 왼쪽·가운데·오른쪽 정렬, 세로는 칸 가운데
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -22,6 +22,7 @@
 ;;;          선이 없으면 그 문자는 건드리지 않고 "칸을 못 찾음"으로 셉니다.
 ;;; 정렬   : 가로 — 왼쪽은 왼쪽 선 + 간격, 오른쪽은 오른쪽 선 − 간격, 가운데는 칸 가운데
 ;;;          세로 — 항상 칸 가운데. 한 칸에 문자가 여러 개면 묶음째 가운데로 (줄 간격 유지)
+;;;          같은 줄에 나란한 문자는 서로의 간격을 지킨 채 묶음째 왼쪽·가운데·오른쪽으로
 ;;;          간격 = 각 문자 높이 × 배수 (기본 0.5, 설정 G)
 ;;;          자리맞추기도 왼쪽 중간·중간 중심·오른쪽 중간으로 바뀝니다 (나중에 내용을 고쳐도 칸에 맞게)
 ;;; 대상   : 문자 TEXT·MTEXT / 표 선 LINE·LWPOLYLINE의 수평·수직 직선 부분
@@ -330,6 +331,45 @@
   out
 )
 
+;;; 나란한 문자 찾기 (0.1.9): 자리맞추기를 바꾼 뒤의 문자 하나 → (ename 왼쪽x 오른쪽x 아래y 위y)
+;;;  정렬점이 왼쪽 중간·중간 중심·오른쪽 중간이므로 정렬점에서 폭·높이만큼 잡음
+(defun ed:TAB:ext (e jp / ed p w h tb)
+  (setq ed (entget e) p (ed:TAB:apt e))
+  (if (= (cdr (assoc 0 ed)) "MTEXT")
+    (setq w (cond ((cdr (assoc 42 ed))) (0.0)) h (cond ((cdr (assoc 43 ed))) (0.0)))
+    (setq tb (textbox ed) w (if tb (- (car (cadr tb)) (car (car tb))) 0.0) h 0.0))
+  (if (<= h 0.0) (setq h (cdr (assoc 40 ed))))
+  (list e
+        (- (car p) (* w (cond ((= jp "L") 0.0) ((= jp "R") 1.0) (T 0.5))))
+        (+ (car p) (* w (cond ((= jp "L") 1.0) ((= jp "R") 0.0) (T 0.5))))
+        (- (cadr p) (* 0.5 h)) (+ (cadr p) (* 0.5 h)))
+)
+;;; 같은 줄인가 — 세로로 겹친 길이가 낮은 쪽 높이의 절반을 넘음
+(defun ed:TAB:side-p (a b)
+  (> (- (min (nth 4 a) (nth 4 b)) (max (nth 3 a) (nth 3 b)))
+     (* 0.5 (min (- (nth 4 a) (nth 3 a)) (- (nth 4 b) (nth 3 b)))))
+)
+;;; 한 칸의 문자들 → 줄마다 묶음 (((ename 왼쪽x 오른쪽x 아래y 위y) ...) ...)
+(defun ed:TAB:rows (ens jp / out b hit rest)
+  (foreach en ens
+    (setq b (ed:TAB:ext en jp) hit (list b) rest nil)
+    (foreach r out
+      (if (vl-some '(lambda (a) (ed:TAB:side-p a b)) r)
+        (setq hit (append r hit))
+        (setq rest (cons r rest))))
+    (setq out (cons hit rest)))
+  out
+)
+;;; 한 줄에 나란한 문자 묶음의 가로 옮길 거리
+(defun ed:TAB:row-dx (row cell jp mul / xl xr h)
+  (setq xl (apply 'min (mapcar 'cadr row)) xr (apply 'max (mapcar 'caddr row))
+        ;; 표 선과 간격은 선에 닿는 쪽 문자의 높이로
+        h (cdr (assoc 40 (entget (car (vl-some '(lambda (b) (if (= (if (= jp "R") (caddr b) (cadr b)) (if (= jp "R") xr xl)) b)) row))))))
+  (cond ((= jp "L") (- (+ (nth 0 cell) (* h mul)) xl))
+        ((= jp "R") (- (nth 1 cell) (* h mul) xr))
+        (T (/ (- (+ (nth 0 cell) (nth 1 cell)) xl xr) 2.0)))
+)
+
 ;;; ---------- [블록 JT] JUSTIFYTEXT 가 없는 CAD 용 자리맞추기 (TAL·TAB·TSB 같은 내용, 2026-12-09) ----------
 ;;; BricsCAD·ZWCAD 에는 JUSTIFYTEXT 명령이 없음 (ZWCAD 는 부르면 말없이 아무 일 안 함) → 객체 특성으로 바꿈. AutoCAD·LT 는 JUSTIFYTEXT 그대로
 (defun ed:TAB:nojt-p () (wcmatch (strcase (getvar "PRODUCT")) "BRICSCAD*,ZWCAD*"))
@@ -371,7 +411,7 @@
 ;;; ---------- 처리 ----------
 ;;; 결과: (정렬 건너뜀(잠김) 실패 칸없음 회전)
 (defun ed:TAB:apply (ss cfg / hv i e ed typ txt pairs cell skip nocell rot fail done
-                              js groups opt mul jp ys ymid tgt pt h x to)
+                              js opt mul jp ys ymid tgt pt h x to dx en)
   (setq hv (ed:TAB:lines ss) i 0 pairs nil skip 0 nocell 0 rot 0 fail 0 done 0
         jp (ed:c1:cfg-get cfg "jp")
         mul (cond ((distof (ed:c1:cfg-get cfg "mul"))) (0.5)))
@@ -391,16 +431,20 @@
       (setq js (ssadd) opt (cond ((= jp "L") "_ML") ((= jp "R") "_MR") (T "_MC")))
       (foreach pr pairs (ssadd (cadr pr) js))
       (if (ed:TAB:nojt-p) (ed:TAB:just-ss js opt) (command "_.JUSTIFYTEXT" js "" opt))
-      ;; 3. 칸마다: 세로는 묶음 가운데를 칸 가운데로, 가로는 문자마다
+      ;; 3. 칸마다: 세로는 묶음 가운데를 칸 가운데로, 가로는 줄마다 (한 줄에 여럿이면 간격을 지켜 묶음째, 0.1.9)
       (foreach g (ed:TAB:group pairs)
         (setq cell (car g)
               ys (mapcar '(lambda (en) (cadr (ed:TAB:apt en))) (cdr g))
               ymid (/ (+ (apply 'max ys) (apply 'min ys)) 2.0)
               tgt (/ (+ (nth 2 cell) (nth 3 cell)) 2.0))
-        (foreach en (cdr g)
-          (setq pt (ed:TAB:apt en)
+        (foreach row (ed:TAB:rows (cdr g) jp)
+         (setq dx (if (cdr row) (ed:TAB:row-dx row cell jp mul)))
+         (foreach b row
+          (setq en (car b)
+                pt (ed:TAB:apt en)
                 h (cdr (assoc 40 (entget en)))
-                x (cond ((= jp "L") (+ (nth 0 cell) (* h mul)))
+                x (cond (dx (+ (car pt) dx))
+                        ((= jp "L") (+ (nth 0 cell) (* h mul)))
                         ((= jp "R") (- (nth 1 cell) (* h mul)))
                         (T (/ (+ (nth 0 cell) (nth 1 cell)) 2.0)))
                 to (list x (+ (cadr pt) (- tgt ymid)) (caddr pt)))
@@ -410,7 +454,7 @@
                (vl-catch-all-apply 'vla-Move
                  (list (ed:TAB:obj en) (vlax-3d-point pt) (vlax-3d-point to))))
               (setq fail (1+ fail)))
-            (T (setq done (1+ done))))))))
+            (T (setq done (1+ done)))))))))
   (list done skip fail nocell rot)
 )
 
