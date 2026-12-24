@@ -70,7 +70,7 @@ ED_CAD_Tools/
 | 구분 | 창구 |
 | --- | --- |
 | 오류 신고 | [GitHub Issues](https://github.com/edcode-architect/ed-cad-tools/issues) — CAD 이름·판, ED 판, 명령, 증상을 적어 주세요 |
-| 의견·문의 | Google Forms (준비 중 — 홈페이지에서 안내) |
+| 의견·문의 | [ED CODE 문의 양식(Google Forms)](https://docs.google.com/forms/d/e/1FAIpQLSdnx6GbvOFtMajNljm4m6G6whrj4xpiLFd15IVplu8HL_5ptA/viewform) — 설치·사용 질문, 개선 의견, 새 기능 제안 |
 | 공식 안내 | <https://www.edcode.kr> |
 
 - 오류 신고와 의견은 검토하지만, 모든 문의에 대한 답변·수정·처리 기간을 보장하지는 않습니다.
