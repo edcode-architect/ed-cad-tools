@@ -3,13 +3,13 @@
 ;;;@분류      Architecture
 ;;;@명령      ED_CED
 ;;;@유형      B
-;;;@버전      0.1.11
-;;;@기준버전  0.1.10
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-17)
+;;;@버전      0.1.13
+;;;@기준버전  0.1.12
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 자동 시험 통과·관리자 승인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 G6)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.11 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.10 선종류 - 숨은선 HID·중심선 CEN 은 사무소 선종류 파일에만 있어 다른 PC 에서는 HIDDEN·CENTER 로 그려져 모양이 달랐음 → 도면·선종류 파일에 없으면 사무소 정의(HID 1.5,-0.8 · CEN 60,-1,0,-1)로 직접 만들고, 도면에 HIDDEN·CENTER 만 있어도 HID·CEN 을 먼저 씀 (관리자 결정 2026-12-10) / 0.1.9 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.8 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.6 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 행거볼트·달대 시작 선택 추가: 가운데 ± 간격/2 (기본, 지금까지와 같음) / 가운데부터 (마감 가운데에 하나, 거기서 간격마다 양쪽으로. 짧은 천장도 가운데는 늘 있고, 양 끝에서 100 자리가 가운데에서 450 이상 떨어지면 그 두 곳에도) (관리자 2026-11-16). CLIP-BAR 클립과 행거가 겹치지 않게: 클립 간격은 그대로, 클립 줄 시작을 가운데 또는 가운데 ± 클립 간격/2 중 행거와 덜 겹치는 쪽으로(가운데부터일 때는 늘 ± 클립 간격/2), 그래도 중심 거리 100 미만인 행거는 천장 가운데 쪽으로 옮겨 클립에서 100 (가운데 행거는 그대로, 옮길 수 없으면 클립을 비킴) (관리자 2026-11-17) / 0.1.2 CLIP-BAR 마감 두께는 늘 1 로 시작(종류를 CLIP-BAR 로 바꿀 때도), 고친 값은 그 실행에서만 쓰고 기억하지 않음 (관리자 2026-11-16) / 0.1.1 레이어: 천장 마감·커튼박스 판 FUR → COR, 채널 숨은선 WPR → HID(없으면 선종류 HID · 8번), 달대·행거볼트 볼트 줄 COR → ETC(없으면 8번). CLIP-BAR 는 마감 한 겹만 (관리자 2026-11-16) / 0.1.0 최초 작성 — 견본 c.dxf 기준: 천장 단면에 천장 마감(겹 수·두께)과 천장틀(M-BAR·CLIP-BAR·목재)을 슬라브 하단 또는 바닥 마감에서 입력한 거리에 그림. 행거볼트·달대 간격(기본 900, 마감 가운데 ±450 부터), M-BAR 클립 450, CLIP-BAR 클립 300·450·600, 목재 반자틀 450, M-BAR·목재 커튼박스, 벽 이격(기본 25) (관리자 2026-11-16)
+;;;@변경      0.1.13 대화창 아래 안내 글이 창보다 길어 끝이 잘려 보였음 → 두 줄로 나눔 (그리는 동작 같음, 관리자 요청 2026-12-25) / 0.1.12 대화창 [취소] 단추를 [종료] 로 바꿈 (동작 같음, 관리자 요청 2026-12-25) / 0.1.11 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.10 선종류 - 숨은선 HID·중심선 CEN 은 사무소 선종류 파일에만 있어 다른 PC 에서는 HIDDEN·CENTER 로 그려져 모양이 달랐음 → 도면·선종류 파일에 없으면 사무소 정의(HID 1.5,-0.8 · CEN 60,-1,0,-1)로 직접 만들고, 도면에 HIDDEN·CENTER 만 있어도 HID·CEN 을 먼저 씀 (관리자 결정 2026-12-10) / 0.1.9 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.8 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.6 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 행거볼트·달대 시작 선택 추가: 가운데 ± 간격/2 (기본, 지금까지와 같음) / 가운데부터 (마감 가운데에 하나, 거기서 간격마다 양쪽으로. 짧은 천장도 가운데는 늘 있고, 양 끝에서 100 자리가 가운데에서 450 이상 떨어지면 그 두 곳에도) (관리자 2026-11-16). CLIP-BAR 클립과 행거가 겹치지 않게: 클립 간격은 그대로, 클립 줄 시작을 가운데 또는 가운데 ± 클립 간격/2 중 행거와 덜 겹치는 쪽으로(가운데부터일 때는 늘 ± 클립 간격/2), 그래도 중심 거리 100 미만인 행거는 천장 가운데 쪽으로 옮겨 클립에서 100 (가운데 행거는 그대로, 옮길 수 없으면 클립을 비킴) (관리자 2026-11-17) / 0.1.2 CLIP-BAR 마감 두께는 늘 1 로 시작(종류를 CLIP-BAR 로 바꿀 때도), 고친 값은 그 실행에서만 쓰고 기억하지 않음 (관리자 2026-11-16) / 0.1.1 레이어: 천장 마감·커튼박스 판 FUR → COR, 채널 숨은선 WPR → HID(없으면 선종류 HID · 8번), 달대·행거볼트 볼트 줄 COR → ETC(없으면 8번). CLIP-BAR 는 마감 한 겹만 (관리자 2026-11-16) / 0.1.0 최초 작성 — 견본 c.dxf 기준: 천장 단면에 천장 마감(겹 수·두께)과 천장틀(M-BAR·CLIP-BAR·목재)을 슬라브 하단 또는 바닥 마감에서 입력한 거리에 그림. 행거볼트·달대 간격(기본 900, 마감 가운데 ±450 부터), M-BAR 클립 450, CLIP-BAR 클립 300·450·600, 목재 반자틀 450, M-BAR·목재 커튼박스, 벽 이격(기본 25) (관리자 2026-11-16)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -820,8 +820,9 @@
         "    : edit_box { key = \"gap\"; label = \"양쪽 벽에서 띄울 거리\"; edit_width = 8; }"
         "  }"
         "  : text { key = \"msg\"; width = 72; }"
+        "  : text { key = \"msg2\"; width = 72; }"
         "  : text { key = \"how\"; width = 72; }"
-        "  ok_cancel;"
+        "  : row { fixed_width = true; alignment = centered;" "    : button { key = \"accept\"; label = \"확인\"; is_default = true; width = 10; }" "    : button { key = \"cancel\"; label = \"종료\"; is_cancel = true; width = 10; }" "  }"
         "}")
 )
 ;;; 화면 값 → 설정 (두께·겹 수는 지금 종류, 거리는 지금 기준의 키로)
@@ -852,9 +853,19 @@
   (foreach k '("c300" "c450" "c600") (mode_tile k (if c 0 1)))
   (mode_tile "p2" (if c 1 0))
 )
-(defun ed:CED:d-show (cfg / e)
+;;; 긴 안내 글 s 를 n 칸(한글 2 · 영문 1)이 넘으면 그 앞의 마지막 " · " 에서 나눔 → (첫 줄 둘째 줄)
+(defun ed:CED:two (s n / i w p)
+  (setq i 1 w 0)
+  (while (and (<= i (strlen s)) (<= w n))
+    (if (= (substr s i 3) " · ") (setq p i))
+    (setq w (+ w (if (> (ascii (substr s i 1)) 127) 2 1)) i (1+ i)))
+  (if (and p (> w n)) (list (substr s 1 (1- p)) (substr s (+ p 3))) (list s ""))
+)
+(defun ed:CED:d-show (cfg / e m)
   (setq e (ed:CED:chk cfg))
-  (set_tile "msg" (if e (strcat "확인 필요: " e) (ed:CED:brief cfg)))
+  (setq m (ed:CED:two (if e (strcat "확인 필요: " e) (ed:CED:brief cfg)) 80))
+  (set_tile "msg" (car m))
+  (set_tile "msg2" (cadr m))
   (set_tile "how"
     (strcat "[확인] 뒤: 첫째 안쪽 모서리 → 둘째 안쪽 모서리 (반복, Enter = 끝)"
             (cond ((= (ed:CED:kind cfg) "M") " · M-BAR 클립 450") ((= (ed:CED:kind cfg) "W") " · 반자틀 450") (T ""))))

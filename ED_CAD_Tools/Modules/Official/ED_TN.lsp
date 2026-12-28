@@ -3,13 +3,13 @@
 ;;;@분류      Text
 ;;;@명령      ED_TN
 ;;;@유형      A
-;;;@버전      0.1.9
-;;;@기준버전  0.1.8
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-11-18 '지금 모두 올림' — 자동 시험 통과, 화면은 쓰면서 확인)
+;;;@버전      0.1.11
+;;;@기준버전  0.1.10
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 자동 시험 통과·관리자 승인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 SMK)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.1.2 설정 재분류(지침 4.4) — 숫자 위치는 이번 실행에만(실행마다 맨 뒤), 증감 값은 기억, 선택 질문에 현재 설정 표시
+;;;@변경      0.1.11 숫자 한 글자 확인을 글자 코드(0~9)로 바꿈 - BricsCAD 는 'ㄱ'·'ㄴ'·'ㄷ'·'ㄹ' 도 숫자로 보아 ㄱ 이 0·1 로 바뀌었음 (다른 CAD 에서는 동작 같음, 2026-12-25) / 0.1.10 글자 번호 더함 - 숫자가 없는 문자는 홀로 선 A·B·C, 가·나·다, ㄱ·ㄴ·ㄷ 을 증감 값만큼 옮김 (A+1→B, (가)+1→(나), 가동→나동). 설정의 글자 번호(L)로 끌 수 있음 (관리자 요청 2026-12-24) / 0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.1.2 설정 재분류(지침 4.4) — 숫자 위치는 이번 실행에만(실행마다 맨 뒤), 증감 값은 기억, 선택 질문에 현재 설정 표시
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -19,6 +19,8 @@
 ;;;          설정: 증감 값(V) — 예) 1, -1, 100, 0.5 / 숫자 위치(P) — 맨 뒤(기본)·맨 앞·모두
 ;;; 자릿수 : 원래 모양 유지 — 01+1→02, 2.50+0.5→3.00, 1,200+100→1,300
 ;;;          소수 자리는 원래 숫자와 증감 값 중 긴 쪽을 따릅니다 (2+0.5→2.5)
+;;; 글자   : 숫자가 없는 문자는 홀로 선 글자 번호를 옮김 — A+1→B, (가)+1→(나), 가동→나동, ㄱ→ㄴ (증감 값이 정수일 때)
+;;;          'UP'·'평가' 같은 낱말은 그대로. Z·허·ㅎ 다음과 A·가·ㄱ 앞은 없어 그대로 둠. 설정의 글자 번호(L)로 켜고 끔 (기억)
 ;;; 음수   : 숫자 앞의 '-'는 글자로 봅니다 — 'EL-1200'+100 → 'EL-1300'
 ;;; 대상   : TEXT, MTEXT, 다중지시선 문자, 블록 속성(블록을 하나씩 클릭하면 그 블록의 모든 속성)
 ;;;          MTEXT 서식 코드(\H2.5x; 등) 안의 숫자와 특수 기호 코드(%%176, \U+00B2)는 바꾸지 않습니다.
@@ -198,7 +200,8 @@
 ;;; 기본 설정 (키 . 문자열 값)
 ;;;  val : 증감 값 (음수면 줄임)
 ;;;  pos : last = 맨 뒤 숫자 / first = 맨 앞 숫자 / all = 모든 숫자
-(setq ed:TN:*defaults* '(("val" . "1") ("pos" . "last")))
+;;;  let : 1 = 숫자가 없으면 글자 번호(A·가·ㄱ)도 옮김 / 0 = 숫자만
+(setq ed:TN:*defaults* '(("val" . "1") ("pos" . "last") ("let" . "1")))
 
 ;;; 대상 선택 필터: 문자·다중행 문자·다중지시선, 그리고 속성이 있는 블록
 (setq ed:TN:*filter*
@@ -270,7 +273,7 @@
 ;;; k번째 토큰이 숫자 한 글자인가
 (defun ed:TN:dig-p (v k / tk)
   (setq tk (if (< k (length v)) (nth k v)))
-  (and tk (eq (car tk) 'CH) (= (strlen (cdr tk)) 1) (wcmatch (cdr tk) "#"))
+  (and tk (eq (car tk) 'CH) (= (strlen (cdr tk)) 1) (<= 48 (ascii (cdr tk)) 57))
 )
 
 ;;; 토큰 목록에서 숫자 구간 찾기 → ((시작 끝 숫자문자열) ...)  끝은 포함하지 않음
@@ -357,6 +360,75 @@
       (strcat out (ed:TN:join (ed:TN:sub v k (length v))))))
 )
 
+;;; ---------- 한글 번호 (0.1.10) ED_TRN·ED_TN 같은 코드 (고칠 때 함께, 접두사만 다름) ----------
+;;; 가~하 다음은 거~허 (28개), ㄱ~ㅎ (14개). 그 뒤는 번호 없음
+(setq ed:TN:*han* '("가" "나" "다" "라" "마" "바" "사" "아" "자" "차" "카" "타" "파" "하"
+                     "거" "너" "더" "러" "머" "버" "서" "어" "저" "처" "커" "터" "퍼" "허"))
+(setq ed:TN:*jam* '("ㄱ" "ㄴ" "ㄷ" "ㄹ" "ㅁ" "ㅂ" "ㅅ" "ㅇ" "ㅈ" "ㅊ" "ㅋ" "ㅌ" "ㅍ" "ㅎ"))
+;;; 번호 뒤에 붙을 수 있는 글자 (가동·나호·다형) 와, 그래도 번호로 보지 않는 낱말
+(setq ed:TN:*kor-suf* '("동" "호" "형"))
+(setq ed:TN:*kor-not* '("자동" "아동" "파동" "사형"))
+;;; 한글(글자·낱자)인가 (유니코드, 옛 한글 코드를 쓰는 CAD 포함)
+(defun ed:TN:hangul-p (c / n)
+  (setq n (ascii c))
+  (or (<= 12593 n 12686) (<= 44032 n 55203) (<= 42145 n 42195))
+)
+;;; k 에서 dir(1·-1) 쪽의 이웃 글자 (서식 코드는 건너뜀) → (자리 . 글자) / nil
+(defun ed:TN:nb (v k dir / n go)
+  (setq n (length v) k (+ k dir) go T)
+  (while (and go (>= k 0) (< k n)) (if (eq (car (nth k v)) 'CODE) (setq k (+ k dir)) (setq go nil)))
+  (if (and (>= k 0) (< k n) (eq (car (nth k v)) 'CH)) (cons k (cdr (nth k v))))
+)
+;;; 이웃 글자가 한글·영문·숫자인가
+(defun ed:TN:word-p (nb) (and nb (or (ed:TN:hangul-p (cdr nb)) (wcmatch (cdr nb) "[A-Za-z0-9]"))))
+;;; 마지막 한글 번호 → (종류 시작 끝) / nil.  종류 'han (가나다) / 'jam (ㄱㄴㄷ)
+;;;  홀로 선 글자만 번호로 봄: (가) · 나. · 다 타입 · 가동. '평가'·'나무' 의 글자는 번호 아님
+(defun ed:TN:kor (v / k c kd p q r s)
+  (setq k 0)
+  (foreach tk v
+    (setq c (cdr tk) kd (if (eq (car tk) 'CH) (cond ((member c ed:TN:*han*) 'han) ((member c ed:TN:*jam*) 'jam))))
+    (if (and kd (not (ed:TN:word-p (ed:TN:nb v k -1))))
+      (progn
+        (setq q (ed:TN:nb v k 1))
+        (if (or (not (ed:TN:word-p q))
+                (and (eq kd 'han) (member (cdr q) ed:TN:*kor-suf*) (not (member (strcat c (cdr q)) ed:TN:*kor-not*))
+                     (not (ed:TN:word-p (ed:TN:nb v (car q) 1)))))
+          (setq r (list kd k (1+ k))))))
+    (setq k (1+ k)))
+  r
+)
+;;; 한글 번호 ↔ 차례 (0부터). 범위를 넘으면 nil
+(defun ed:TN:kor->i (s) (cond ((vl-position s ed:TN:*han*)) ((vl-position s ed:TN:*jam*))))
+(defun ed:TN:i->kor (i kd / lst)
+  (setq lst (if (eq kd 'jam) ed:TN:*jam* ed:TN:*han*))
+  (if (and (>= i 0) (< i (length lst))) (nth i lst))
+)
+;;; ---------- 한글 번호 끝 ----------
+
+;;; 마지막으로 홀로 선 영문 한 글자 → (let 시작 끝) / nil  (이웃이 영문·숫자면 낱말로 봄: UP·DN 제외, A동은 됨)
+(defun ed:TN:one-let (v / k r a b)
+  (setq k 0)
+  (foreach tk v
+    (if (and (eq (car tk) 'CH) (wcmatch (cdr tk) "[A-Za-z]"))
+      (progn
+        (setq a (ed:TN:nb v k -1) b (ed:TN:nb v k 1))
+        (if (not (or (and a (wcmatch (cdr a) "[A-Za-z]")) (and b (wcmatch (cdr b) "[A-Za-z]")))) (setq r (list 'let k (1+ k))))))
+    (setq k (1+ k)))
+  r
+)
+;;; 숫자가 없는 문자 s 의 글자 번호를 증감 값만큼 → 새 문자열 / 'end(끝을 넘음) / nil(글자 번호 없음·증감 값이 정수 아님)
+(defun ed:TN:change-let (s mt cfg / v r d c n i new)
+  (setq v (if mt (ed:TN:tok-mtext s) (ed:TN:tok-single s)) d (atof (ed:c1:cfg-get cfg "val")))
+  (if (and (= (ed:c1:cfg-get cfg "let") "1") (equal d (fix d) 1e-9) (setq r (cond ((ed:TN:one-let v)) ((ed:TN:kor v)))))
+    (progn
+      (setq c (cdr (nth (cadr r) v)) d (fix d))
+      (if (eq (car r) 'let)
+        (setq n (ascii c) i (+ n d) new (if (or (<= 65 n i 90) (<= 97 i n 122) (<= 65 i n 90) (<= 97 n i 122)) (chr i)))
+        (setq new (ed:TN:i->kor (+ (ed:TN:kor->i c) d) (car r))))
+      (if new
+        (strcat (ed:TN:join (ed:TN:sub v 0 (cadr r))) new (ed:TN:join (ed:TN:sub v (caddr r) (length v))))
+        'end)))
+)
 ;;; ---------- 객체 보조 (ED_TSE와 같은 방식) ----------
 
 (defun ed:TN:obj (e / o)
@@ -395,7 +467,11 @@
           (setq mt (or (member typ '("MTEXT" "MULTILEADER"))
                        (and (= typ "ATTRIB") (ed:TN:mtext-attrib-p obj)))
                 new (ed:TN:change old mt cfg))
+          (if (null new) (setq new (ed:TN:change-let old mt cfg)))
           (cond
+            ((eq new 'end)
+              (ed:c1:say (strcat "  → '" old "' 은 더 옮길 글자가 없어 그대로 둡니다."))
+              'none)
             ((null new) 'none)
             ((= new old) 'none)
             ((vl-catch-all-error-p (vl-catch-all-apply 'vla-put-TextString (list obj new))) 'fail)
@@ -442,19 +518,21 @@
 (defun ed:TN:label (cfg / v p)
   (setq v (ed:c1:cfg-get cfg "val") p (ed:c1:cfg-get cfg "pos"))
   (strcat "증감 값 " (if (= (substr v 1 1) "-") v (strcat "+" v))
-          ", 숫자 위치: " (cond ((= p "first") "맨 앞") ((= p "all") "모두") (T "맨 뒤")))
+          ", 숫자 위치: " (cond ((= p "first") "맨 앞") ((= p "all") "모두") (T "맨 뒤"))
+          (if (= (ed:c1:cfg-get cfg "let") "1") ", 글자 번호도" ""))
 )
 
 (defun ed:TN:settings (cfg / kw v)
-  (initget "V P")
-  (setq kw (getkword "\n설정 [증감 값(V)/숫자 위치(P)] <증감 값>: "))
-  (if (= kw "P")
-    (progn
+  (initget "V P L")
+  (setq kw (getkword "\n설정 [증감 값(V)/숫자 위치(P)/글자 번호 켜고 끄기(L)] <증감 값>: "))
+  (cond
+    ((= kw "L") (setq cfg (ed:c1:cfg-set cfg "let" (if (= (ed:c1:cfg-get cfg "let") "1") "0" "1"))))
+    ((= kw "P")
       (initget "L F A")
       (setq v (getkword (strcat "\n바꿀 숫자 [맨 뒤(L)/맨 앞(F)/모두(A)] <" (ed:TN:pos-label cfg) ">: ")))
       ;; Enter(값 없음)면 지금 설정 그대로 (0.1.0은 Enter가 맨 뒤로 되돌리는 결함)
       (if v (setq cfg (ed:c1:cfg-set cfg "pos" (cond ((= v "F") "first") ((= v "A") "all") (T "last"))))))
-    (progn
+    (T
       (initget 2)   ; 0은 받지 않음
       (setq v (getreal (strcat "\n증감 값 (줄이려면 - , 예: -1) <" (ed:c1:cfg-get cfg "val") ">: ")))
       (if v (setq cfg (ed:c1:cfg-set cfg "val" (ed:TN:num-str v))))))

@@ -3,13 +3,13 @@
 ;;;@분류      Text
 ;;;@명령      ED_TRN
 ;;;@유형      A
-;;;@버전      0.1.3
-;;;@기준버전  0.1.2
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-12-22)
+;;;@버전      0.1.5
+;;;@기준버전  0.1.4
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 자동 시험 통과·관리자 승인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 TRN)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.3 화면 글자 정리 ('고름'·'고른' → '선택') (2026-12-24) / 0.1.2 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.1 @상태 CAD 실행 검증 - 관리자 화면 확인 2026-12-22, 머리말만 / 0.1.0 처음 만듦 - 선택한 번호 문자·블록 속성의 번호를 위치 순서(행·열) 또는 선택 순서대로 다시 매김. 숫자가 있으면 마지막 숫자만(X1 → X2), 숫자가 없으면 영문 한두 글자(A → B). 숫자·글자를 뺀 나머지가 같은 것끼리 따로 매김(X□·Y□). 자릿수(01)·천 단위 쉼표 유지 (관리자 2026-12-22)
+;;;@변경      0.1.5 숫자 한 글자 확인을 글자 코드(0~9)로 바꿈 - BricsCAD 는 'ㄱ'·'ㄴ'·'ㄷ'·'ㄹ' 도 숫자로 보아 ㄱ 이 0·1 로 바뀌었음 (다른 CAD 에서는 동작 같음, 2026-12-25) / 0.1.4 한글 번호 더함 - 숫자·영문 번호가 없으면 홀로 선 가나다(하 다음 거)·ㄱㄴㄷ 을 번호로 봄: (가) (나) · 가. 나. · 가동 나동 · ㄱ ㄴ, 시작 글자로 가·ㄱ 도 받음. '평가'·'나무' 같은 낱말은 번호로 보지 않음 (관리자 요청 2026-12-24) / 0.1.3 화면 글자 정리 ('고름'·'고른' → '선택') (2026-12-24) / 0.1.2 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.1 @상태 CAD 실행 검증 - 관리자 화면 확인 2026-12-22, 머리말만 / 0.1.0 처음 만듦 - 선택한 번호 문자·블록 속성의 번호를 위치 순서(행·열) 또는 선택 순서대로 다시 매김. 숫자가 있으면 마지막 숫자만(X1 → X2), 숫자가 없으면 영문 한두 글자(A → B). 숫자·글자를 뺀 나머지가 같은 것끼리 따로 매김(X□·Y□). 자릿수(01)·천 단위 쉼표 유지 (관리자 2026-12-22)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -17,7 +17,8 @@
 ;;; 사용법 : ED_TRN → 번호 문자 선택 (미리 골라 두어도 됨) → 시작 번호·글자 (Enter = 묶음마다 지금 첫 번호 그대로)
 ;;;          → 바로 바뀜 → 다음 선택 … 빈 상태 Enter = 끝. 바꾸기 전 Enter → [설정 변경(S)/종료(X)] 메뉴
 ;;; 번호   : 숫자가 있으면 마지막 숫자만 바꿈 — X1 → X2, 101호 → 102호, A-01 → A-02 (자릿수 01·천 단위 쉼표 유지)
-;;;          숫자가 없으면 마지막 영문 한두 글자 — A → B, Z 다음 AA (소문자는 소문자로). 그 밖 문자는 '번호 없음'
+;;;          숫자가 없으면 마지막 영문 한두 글자 — A → B, Z 다음 AA (소문자는 소문자로)
+;;;          그것도 없으면 홀로 선 한글 — (가) → (나), 가동 → 나동, ㄱ → ㄴ. 하 다음 거 … 허 까지, ㅎ 까지. 그 밖 문자는 '번호 없음'
 ;;; 묶음   : 번호를 뺀 나머지 글자가 같은 것끼리 따로 매김 — X1~X5 와 Y1~Y3 을 함께 골라도 X·Y 각각 1부터
 ;;; 순서   : 행(기본) — 위 줄부터(크기가 달라도 높이가 겹치면 한 줄), 줄 안은 왼쪽 → 오른쪽 / 열 — 왼쪽 열부터, 열 안은 위 → 아래 /
 ;;;          선택 순서 — 하나씩 클릭한 차례 (지금 사용자 좌표 기준)
@@ -278,7 +279,7 @@
 ;;; k번째 토큰이 숫자 한 글자 / 영문 한 글자인가
 (defun ed:TRN:dig-p (v k / tk)
   (setq tk (if (< k (length v)) (nth k v)))
-  (and tk (eq (car tk) 'CH) (= (strlen (cdr tk)) 1) (wcmatch (cdr tk) "#"))
+  (and tk (eq (car tk) 'CH) (= (strlen (cdr tk)) 1) (<= 48 (ascii (cdr tk)) 57))
 )
 (defun ed:TRN:let-p (v k / tk)
   (setq tk (if (and (>= k 0) (< k (length v))) (nth k v)))
@@ -319,8 +320,52 @@
       (list i (1+ j))))
 )
 
+;;; ---------- 한글 번호 (0.1.4) ED_TRN·ED_TN 같은 코드 (고칠 때 함께, 접두사만 다름) ----------
+;;; 가~하 다음은 거~허 (28개), ㄱ~ㅎ (14개). 그 뒤는 번호 없음
+(setq ed:TRN:*han* '("가" "나" "다" "라" "마" "바" "사" "아" "자" "차" "카" "타" "파" "하"
+                     "거" "너" "더" "러" "머" "버" "서" "어" "저" "처" "커" "터" "퍼" "허"))
+(setq ed:TRN:*jam* '("ㄱ" "ㄴ" "ㄷ" "ㄹ" "ㅁ" "ㅂ" "ㅅ" "ㅇ" "ㅈ" "ㅊ" "ㅋ" "ㅌ" "ㅍ" "ㅎ"))
+;;; 번호 뒤에 붙을 수 있는 글자 (가동·나호·다형) 와, 그래도 번호로 보지 않는 낱말
+(setq ed:TRN:*kor-suf* '("동" "호" "형"))
+(setq ed:TRN:*kor-not* '("자동" "아동" "파동" "사형"))
+;;; 한글(글자·낱자)인가 (유니코드, 옛 한글 코드를 쓰는 CAD 포함)
+(defun ed:TRN:hangul-p (c / n)
+  (setq n (ascii c))
+  (or (<= 12593 n 12686) (<= 44032 n 55203) (<= 42145 n 42195))
+)
+;;; k 에서 dir(1·-1) 쪽의 이웃 글자 (서식 코드는 건너뜀) → (자리 . 글자) / nil
+(defun ed:TRN:nb (v k dir / n go)
+  (setq n (length v) k (+ k dir) go T)
+  (while (and go (>= k 0) (< k n)) (if (eq (car (nth k v)) 'CODE) (setq k (+ k dir)) (setq go nil)))
+  (if (and (>= k 0) (< k n) (eq (car (nth k v)) 'CH)) (cons k (cdr (nth k v))))
+)
+;;; 이웃 글자가 한글·영문·숫자인가
+(defun ed:TRN:word-p (nb) (and nb (or (ed:TRN:hangul-p (cdr nb)) (wcmatch (cdr nb) "[A-Za-z0-9]"))))
+;;; 마지막 한글 번호 → (종류 시작 끝) / nil.  종류 'han (가나다) / 'jam (ㄱㄴㄷ)
+;;;  홀로 선 글자만 번호로 봄: (가) · 나. · 다 타입 · 가동. '평가'·'나무' 의 글자는 번호 아님
+(defun ed:TRN:kor (v / k c kd p q r s)
+  (setq k 0)
+  (foreach tk v
+    (setq c (cdr tk) kd (if (eq (car tk) 'CH) (cond ((member c ed:TRN:*han*) 'han) ((member c ed:TRN:*jam*) 'jam))))
+    (if (and kd (not (ed:TRN:word-p (ed:TRN:nb v k -1))))
+      (progn
+        (setq q (ed:TRN:nb v k 1))
+        (if (or (not (ed:TRN:word-p q))
+                (and (eq kd 'han) (member (cdr q) ed:TRN:*kor-suf*) (not (member (strcat c (cdr q)) ed:TRN:*kor-not*))
+                     (not (ed:TRN:word-p (ed:TRN:nb v (car q) 1)))))
+          (setq r (list kd k (1+ k))))))
+    (setq k (1+ k)))
+  r
+)
+;;; 한글 번호 ↔ 차례 (0부터). 범위를 넘으면 nil
+(defun ed:TRN:kor->i (s) (cond ((vl-position s ed:TRN:*han*)) ((vl-position s ed:TRN:*jam*))))
+(defun ed:TRN:i->kor (i kd / lst)
+  (setq lst (if (eq kd 'jam) ed:TRN:*jam* ed:TRN:*han*))
+  (if (and (>= i 0) (< i (length lst))) (nth i lst))
+)
+;;; ---------- 한글 번호 끝 ----------
 ;;; 문자 내용 s 의 번호 → (종류 토큰목록 시작 끝 번호문자열 묶음열쇠) / nil
-;;;  종류 'num (마지막 숫자) / 'let (숫자가 없을 때 마지막 영문 1~2 글자)
+;;;  종류 'num (마지막 숫자) / 'let (숫자가 없을 때 마지막 영문 1~2 글자) / 'han·'jam (그것도 없을 때 홀로 선 가나다·ㄱㄴㄷ)
 ;;;  묶음열쇠: 번호 자리를 □ 로 바꾼 보이는 글자 (서식 코드 뺌) — 같은 열쇠끼리 함께 매김
 (defun ed:TRN:find (s mt / v nums r kind)
   (setq v (if mt (ed:TRN:tok-mtext s) (ed:TRN:tok-single s))
@@ -328,10 +373,11 @@
   (cond
     (nums (setq r (last nums) kind 'num))
     ((and (setq r (ed:TRN:last-let v)) (<= (- (cadr r) (car r)) ed:TRN:*maxlet*)) (setq kind 'let))
+    ((setq r (ed:TRN:kor v)) (setq kind (car r) r (cdr r)))
     (T (setq r nil)))
   (if r
     (list kind v (car r) (cadr r) (ed:TRN:join (ed:TRN:sub v (car r) (cadr r)))
-          (strcat (if (eq kind 'num) "#" "@")
+          (strcat (cond ((eq kind 'num) "#") ((eq kind 'let) "@") ((eq kind 'han) "%") (T "&"))
                   (ed:TRN:vis (ed:TRN:sub v 0 (car r))) "□" (ed:TRN:vis (ed:TRN:sub v (cadr r) (length v))))))
 )
 ;;; 서식 코드를 뺀 보이는 글자
@@ -383,14 +429,16 @@
     (setq s (strcat (chr (+ 65 (rem (1- i) 26))) s) i (/ (1- i) 26)))
   (if low (strcase s T) s)
 )
-;;; 시작 값 입력 (숫자·. , - 만 → 숫자 / 영문 한두 글자 → 글자) → (종류 . 값) : ('num . "101") / ('let . "A") / nil (잘못된 입력)
+;;; 시작 값 입력 (숫자·. , - 만 → 숫자 / 영문 한두 글자 / 가나다 / ㄱㄴㄷ → 글자) → (종류 . 값) : ('num . "101") / ('let . "A") / nil (잘못된 입력)
 (defun ed:TRN:start-kind (s)
   (setq s (vl-string-trim " " s))
   (cond
     ((and (/= s "") (vl-every '(lambda (c) (member c '(48 49 50 51 52 53 54 55 56 57 46 44 45))) (vl-string->list s))
           (distof (vl-list->string (vl-remove 44 (vl-string->list s))) 2))
       (cons 'num s))
-    ((and (/= s "") (<= (strlen s) ed:TRN:*maxlet*) (not (wcmatch s "*[~A-Za-z]*"))) (cons 'let s)))
+    ((and (/= s "") (<= (strlen s) ed:TRN:*maxlet*) (not (wcmatch s "*[~A-Za-z]*"))) (cons 'let s))
+    ((member s ed:TRN:*han*) (cons 'han s))
+    ((member s ed:TRN:*jam*) (cons 'jam s)))
 )
 
 ;;; ---------- 객체 ----------
@@ -434,7 +482,7 @@
       (foreach a atts
         (if (and (= (type a) 'VLA-OBJECT) (setq s (ed:TRN:text (vlax-vla-object->ename a)))
                  (setq f (ed:TRN:find s (ed:TRN:mt-p (vlax-vla-object->ename a)))))
-          (if (or (null cand) (and (eq (car f) 'num) (eq (car (caddr cand)) 'let)))
+          (if (or (null cand) (and (eq (car f) 'num) (not (eq (car (caddr cand)) 'num))))
             (setq cand (list (vlax-vla-object->ename a) e f)))))
       (if cand (append cand (ed:TRN:box e)) 'none))
     ((and (= typ "MULTILEADER") (not (ed:TRN:mleader-text-p e))) 'none)
@@ -479,14 +527,19 @@
     ;; 묶음의 시작: 입력한 값이 묶음 종류와 같으면 그 값, 아니면 묶음 첫 항목의 지금 번호
     (setq k0 (if (and st (eq (car st) (car f))) (cdr st) (nth 4 f)))
     (setq dec (if (eq (car f) 'num) (max (ed:TRN:decs (vl-list->string (vl-remove 44 (vl-string->list k0)))) (ed:TRN:decs (ed:TRN:str step))) 0))
-    (setq v (if (eq (car f) 'num) (ed:TRN:num k0) (ed:TRN:let->i k0)))
+    (setq v (cond ((eq (car f) 'num) (ed:TRN:num k0)) ((eq (car f) 'let) (ed:TRN:let->i k0)) (T (ed:TRN:kor->i k0))))
     (foreach it (cdr g)
       (setq f (caddr it) old (ed:TRN:text (car it)))
       (setq low (and (eq (car f) 'let) (= (nth 4 f) (strcase (nth 4 f) T)) (/= (nth 4 f) (strcase (nth 4 f)))))
-      (setq new (strcat (ed:TRN:join (ed:TRN:sub (cadr f) 0 (nth 2 f)))
-                        (if (eq (car f) 'num) (ed:TRN:fmt v (nth 4 f) dec (ed:TRN:zw k0)) (ed:TRN:i->let (fix (+ v 0.5)) low))
-                        (ed:TRN:join (ed:TRN:sub (cadr f) (nth 3 f) (length (cadr f))))))
+      ;; 한글 번호가 끝(허·ㅎ)을 넘거나 처음(가·ㄱ)보다 작아지면 nil → 그대로 두고 실패로 셈
+      (setq new (cond ((eq (car f) 'num) (ed:TRN:fmt v (nth 4 f) dec (ed:TRN:zw k0)))
+                      ((eq (car f) 'let) (ed:TRN:i->let (fix (+ v 0.5)) low))
+                      ((> v -0.5) (ed:TRN:i->kor (fix (+ v 0.5)) (car f)))))
+      (if new
+        (setq new (strcat (ed:TRN:join (ed:TRN:sub (cadr f) 0 (nth 2 f))) new
+                          (ed:TRN:join (ed:TRN:sub (cadr f) (nth 3 f) (length (cadr f)))))))
       (cond
+        ((null new) (setq nf (1+ nf)))
         ((= new old) (setq ns (1+ ns)))
         ((vl-catch-all-error-p (vl-catch-all-apply 'vla-put-TextString (list (ed:TRN:obj (car it)) new))) (setq nf (1+ nf)))
         (T
@@ -604,18 +657,18 @@
       (lst
         (setq r (ed:TRN:items lst) items (car r))
         (if (> (cadr r) 0) (ed:c1:say (strcat "  → 잠긴 레이어 " (itoa (cadr r)) "개는 건너뜀")))
-        (if (> (caddr r) 0) (ed:c1:say (strcat "  → 번호(숫자·영문 한두 글자)가 없는 문자 " (itoa (caddr r)) "개는 그대로")))
+        (if (> (caddr r) 0) (ed:c1:say (strcat "  → 번호(숫자·영문 한두 글자·홀로 선 가나다)가 없는 문자 " (itoa (caddr r)) "개는 그대로")))
         (setq tot (mapcar '+ tot (list 0 (cadr r) 0 (caddr r) 0)))
         (if items
           (progn
             (if (/= (ed:c1:cfg-get cfg "order") "pick") (setq items (ed:TRN:sort items (ed:c1:cfg-get cfg "order"))))
             (setq st0 'ask)
             (while (eq st0 'ask)
-              (setq s (getstring (strcat "\n시작 번호 또는 글자 (예: 1, 101, A) <묶음마다 지금 첫 번호 그대로 — "
+              (setq s (getstring (strcat "\n시작 번호 또는 글자 (예: 1, 101, A, 가) <묶음마다 지금 첫 번호 그대로 — "
                                          (nth 4 (caddr (car items))) ">: ")))
               (cond ((= (vl-string-trim " " s) "") (setq st0 nil))
                     ((setq st0 (ed:TRN:start-kind s)))
-                    (T (ed:c1:say "  → 숫자(예: 1, 101, 01) 또는 영문 한두 글자(예: A)로 넣으세요.") (setq st0 'ask))))
+                    (T (ed:c1:say "  → 숫자(예: 1, 101, 01) 또는 영문 한두 글자(예: A), 가나다·ㄱㄴㄷ 한 글자(예: 가)로 넣으세요.") (setq st0 'ask))))
             (setq r (ed:TRN:apply items st0 (ed:TRN:step cfg)))
             (setq tot (mapcar '+ tot (list (car r) 0 (caddr r) 0 (cadr r))))
             (ed:c1:say (strcat "  → 다시 매김 " (itoa (car r)) (if (> (cadr r) 0) (strcat " · 이미 맞음 " (itoa (cadr r))) "")

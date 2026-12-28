@@ -3,19 +3,20 @@
 ;;;@분류      Modify
 ;;;@명령      ED_RCP
 ;;;@유형      A
-;;;@버전      0.1.11
-;;;@기준버전  0.1.10
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
+;;;@버전      0.1.12
+;;;@기준버전  0.1.11
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.11 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.10 회전 각도에서 Enter 가 안내('회전 안 함')와 달리 CAD ROTATE 의 기본값인 지난 회전 각도로 돌던 것을 고침 → 각도를 묻기 전에 0도로 한 번 돌려 기본값을 0 으로 맞춤 (ED_QR 과 같은 방식, 미리보기·숫자·참조(R) 그대로) · 명령 끝 기다림은 CMDACTIVE 1·2 만 봄 (스크립트에서도 끝나 자동 시험 가능) (관리자 요청 2026-12-24) / 0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 주석만 바꿈 - 다른 도구 이름 빼기 (동작 같음, 관리자 2026-11-09) / 0.1.2 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.1 CAD COPY·ROTATE 자체 문구(배열(A) 등)를 숨기고 ED 안내만 표시
+;;;@변경      0.1.12 이동으로 바꾸기(V) 더함 - 기준점 질문에서 V = 복사 대신 이동한 뒤 회전·대칭 (이번 실행에만, 한 번 하고 끝, 잠긴 레이어는 뺌) (관리자 요청 2026-12-24) / 0.1.11 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.10 회전 각도에서 Enter 가 안내('회전 안 함')와 달리 CAD ROTATE 의 기본값인 지난 회전 각도로 돌던 것을 고침 → 각도를 묻기 전에 0도로 한 번 돌려 기본값을 0 으로 맞춤 (ED_QR 과 같은 방식, 미리보기·숫자·참조(R) 그대로) · 명령 끝 기다림은 CMDACTIVE 1·2 만 봄 (스크립트에서도 끝나 자동 시험 가능) (관리자 요청 2026-12-24) / 0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.4 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.3 주석만 바꿈 - 다른 도구 이름 빼기 (동작 같음, 관리자 2026-11-09) / 0.1.2 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.1 CAD COPY·ROTATE 자체 문구(배열(A) 등)를 숨기고 ED 안내만 표시
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
 ;;; 객체를 복사한 뒤 바로 회전하고, 필요하면 좌우·상하 대칭합니다. 여러 번 계속 복사할 수 있습니다.
 ;;; 사용법 : ED_RCP → 객체 선택 → 기준점 → 복사 위치(미리보기) → 회전 각도(미리보기, R 참조) → 대칭 Q/W 또는 Enter
 ;;;          ESC 또는 위치에서 Enter = 끝 (위치에서 Enter로 생긴 엉뚱한 사본은 지움)
+;;; 이동   : 기준점 질문에서 V = 복사 대신 이동한 뒤 회전·대칭 (한 번 하고 끝, 이번 실행에만). 잠긴 레이어는 뺌
 ;;; 미리보기: CAD 기본 COPY·ROTATE 를 그대로 씀 (LT 2027 사전 시험 P10). TAB 회전은 지원하지 않음
 ;;; 기억   : 여러 번/한 번
 ;;; 되돌리기: U 한 번으로 이번 실행 전체
@@ -230,10 +231,40 @@
   (reverse out)
 )
 
+;;; ---------- 이동 (0.1.12) ----------
+;;; 외곽 상자 왼쪽 아래 (옮겨졌는지 볼 때) / nil
+(defun ed:RCP:corner (e / mn mx r)
+  (setq r (vl-catch-all-apply 'vla-GetBoundingBox (list (vlax-ename->vla-object e) 'mn 'mx)))
+  (if (or (vl-catch-all-error-p r) (null mn)) nil (vlax-safearray->list mn))
+)
+;;; 이동 한 번: 옮길 위치를 찍음 → 놓은 점(사용자 좌표) / nil(찍지 않음 — 제자리로 되돌림)
+;;;  위치에서 Enter 를 누르면 CAD 는 기준점 좌표를 이동량으로 써서 엉뚱한 곳으로 옮김 → 옮겨진 만큼 되돌림
+(defun ed:RCP:move (lst base / c0 c1 dest)
+  (setq c0 (ed:RCP:corner (car lst)))
+  (command "_.MOVE" (ed:RCP:ss lst) "" "_non" base pause)
+  (while (> (logand (getvar "CMDACTIVE") 3) 0) (command ""))
+  (setq dest (getvar "LASTPOINT") c1 (ed:RCP:corner (car lst)))
+  (if (and (equal dest base 1e-9) c0 c1 (not (equal c0 c1 1e-6)))
+    (progn
+      (foreach e lst
+        (vl-catch-all-apply 'vla-Move (list (vlax-ename->vla-object e) (vlax-3d-point c1) (vlax-3d-point c0))))
+      (ed:c1:say "  → 위치를 찍지 않아 옮기지 않았습니다.")
+      nil)
+    dest)
+)
+;;; 이동한 객체 대칭: 새로 만들지 않고 그 객체를 뒤집음 (CAD MIRROR 의 원본 지우기)
+(defun ed:RCP:mirror-self (lst p kw / os)
+  (setq os (getvar "OSMODE"))
+  (setvar "OSMODE" 0)
+  (vl-catch-all-apply 'ed:c1:cmd-s
+    (list (list "_.MIRROR" (ed:RCP:ss lst) "" p
+                (if (= kw "Q") (list (car p) (+ (cadr p) 1000.0) 0.0) (list (+ (car p) 1000.0) (cadr p) 0.0)) "_Y")))
+  (setvar "OSMODE" os)
+)
 ;;; ---------- 명령 ----------
 ;;; 복사·회전은 CAD 기본 COPY·ROTATE 의 미리보기를 씀 (사전 시험 P10: 리습 안에서도 보임)
 ;;; TAB 키로 돌리는 방식은 grread 가 필요해 쓰지 않음 (지침 4.5 3항)
-(defun c:ED_RCP (/ *error* st cfg run ss lst i e base e0 news dest kw n kw2)
+(defun c:ED_RCP (/ *error* st cfg run ss lst i e base e0 news dest kw n kw2 mv lk)
   (defun *error* (msg)
     (ed:RCP:hl ed:RCP:*hl* nil)
     (setq ed:RCP:*hl* nil)
@@ -262,20 +293,36 @@
           (setq run nil)))))
   ;; 2) 기준점
   (if run
-    (if (null (setq base (getpoint "\n복사 기준점 지정: "))) (setq run nil)))
+    (progn
+      (setq base "V" mv T)
+      (while (= base "V")
+        (setq mv (not mv))
+        (initget "V")
+        (setq base (getpoint (if mv "\n이동 기준점 지정 또는 [복사로 바꾸기(V)]: " "\n복사 기준점 지정 또는 [이동으로 바꾸기(V)]: "))))
+      (if (null base) (setq run nil))
+      ;; 이동은 원래 객체를 바꾸므로 잠긴 레이어를 뺌
+      (if (and run mv)
+        (progn
+          (setq lk (length lst) lst (vl-remove-if 'ed:c1:locked-p lst) lk (- lk (length lst)))
+          (if (> lk 0) (ed:c1:say (strcat "  → 잠긴 레이어 " (itoa lk) "개는 뺐습니다.")))
+          (if (null lst) (setq run nil))))))
   ;; 3) 복사 → 회전 → (대칭) 반복
   (while run
     (setq e0 (entlast))
     ;; CMDECHO 0: CAD COPY 의 자체 문구([배열(A)] 등)는 숨기고 ED 안내만 보임
     ;; (0.1.0 은 COPY 의 '배열(A)' 옵션이 그대로 보여 혼란 — 관리자 CAD 시험 2026-10-31)
-    (ed:c1:say "  복사 위치 지정 — 미리보기를 보며 찍으세요. (끝낼 때는 ESC 또는 Enter)")
+    (ed:c1:say (if mv "  옮길 위치 지정 — 미리보기를 보며 찍으세요. (그만둘 때는 ESC 또는 Enter)"
+                      "  복사 위치 지정 — 미리보기를 보며 찍으세요. (끝낼 때는 ESC 또는 Enter)"))
     (setvar "CMDECHO" 0)
-    (command "_.COPY" (ed:RCP:ss lst) "" "_non" base pause)
-    (while (> (logand (getvar "CMDACTIVE") 3) 0) (command ""))
-    (setq news (ed:RCP:after e0) dest (getvar "LASTPOINT"))
+    (if mv
+      (setq dest (ed:RCP:move lst base) news (if dest lst))
+      (progn
+        (command "_.COPY" (ed:RCP:ss lst) "" "_non" base pause)
+        (while (> (logand (getvar "CMDACTIVE") 3) 0) (command ""))
+        (setq news (ed:RCP:after e0) dest (getvar "LASTPOINT"))))
     ;; 위치에서 Enter 를 누르면 CAD 는 기준점 좌표를 이동량으로 써서 엉뚱한 곳에 복사함
     ;; → 마지막 점이 기준점 그대로이면 그 사본을 지우고 끝냄
-    (if (and news (equal dest base 1e-9))
+    (if (and news (not mv) (equal dest base 1e-9))
       (progn
         (foreach e news (vl-catch-all-apply 'vla-Delete (list (vlax-ename->vla-object e))))
         (setq news nil)
@@ -294,10 +341,10 @@
         ;; 대칭
         (initget "Q W")
         (setq kw2 (getkword "\n대칭 [좌우(Q)/상하(W)] <대칭 안 함>: "))
-        (if kw2 (setq news (ed:RCP:mirror news (trans dest 1 0) kw2)))
-        (if (not (ed:RCP:yes-p cfg "multi")) (setq run nil)))))
+        (cond ((null kw2)) (mv (ed:RCP:mirror-self news dest kw2)) (T (setq news (ed:RCP:mirror news (trans dest 1 0) kw2))))
+        (if (or mv (not (ed:RCP:yes-p cfg "multi"))) (setq run nil)))))
   (setvar "CMDECHO" 0)
-  (if (> n 0) (ed:c1:say (strcat "[ED_RCP] 복사 " (itoa n) "번")))
+  (if (> n 0) (ed:c1:say (if mv (strcat "[ED_RCP] 이동 " (itoa (length lst)) "개") (strcat "[ED_RCP] 복사 " (itoa n) "번"))))
   (setq st (ed:c1:end st))
   (princ)
 )

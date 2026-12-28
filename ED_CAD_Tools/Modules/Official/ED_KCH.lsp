@@ -3,13 +3,13 @@
 ;;;@분류      Block
 ;;;@명령      ED_KCH
 ;;;@유형      B
-;;;@버전      0.1.11
-;;;@기준버전  0.1.10
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-24)
+;;;@버전      0.1.12
+;;;@기준버전  0.1.11
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.11 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.10 '선택한 블록만'인데 새 이름이 지금 이름과 똑같으면 색·선종류·축척·기준점이 같은 블록 모두에 들어가던 것을 고침 → 이때도 '지금과 다른 이름을 넣으세요' 로 막음 (대소문자만 다를 때와 같게, '같은 이름 모두'는 그대로) (관리자 요청 2026-12-24) / 0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 @상태 CAD 실행 검증 (동작 같음, 관리자 2026-11-24) / 0.1.1 선종류 칸에 선종류 축척 넣기 - 블록 안 객체(중첩·속성 포함)의 선종류 축척을 넣은 값으로, 빈칸 = 그대로 (관리자 2026-11-18) / 0.1.0 최초 작성 — 블록 하나를 선택하면 대화창에서 이름·기준점·블록 안 색·선종류를 한꺼번에 바꿈 (이름은 ED_KR, 기준점은 ED_KB, 색·선종류는 ED_KCO·ED_KLT 와 같은 방식, 관리자 2026-11-18)
+;;;@변경      0.1.12 대화창 [취소] 단추를 [종료] 로 바꿈 (동작 같음, 관리자 요청 2026-12-25) · 블록 분해(EXPLODE) 허용·금지 더함 - 대화창 '블록 분해' 칸 (그대로/허용/금지), 지금 설정을 위에 보임. '선택한 블록만' 으로 새 이름 정의를 만들 때 원래 정의의 분해 금지 설정도 따라감 (관리자 요청 2026-12-24) / 0.1.11 @상태 CAD 실행 검증 - 관리자 화면 확인, 머리말만 (2026-12-24) / 0.1.10 '선택한 블록만'인데 새 이름이 지금 이름과 똑같으면 색·선종류·축척·기준점이 같은 블록 모두에 들어가던 것을 고침 → 이때도 '지금과 다른 이름을 넣으세요' 로 막음 (대소문자만 다를 때와 같게, '같은 이름 모두'는 그대로) (관리자 요청 2026-12-24) / 0.1.9 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.8 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 · 선종류 파일 - GstarCAD 의 선종류 파일(gcadiso.lin)을 찾지 못해 선종류를 불러오지 못했음 → GstarCAD 일 때만 이 파일도 찾음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.7 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.5 선종류를 Autodesk 선종류 파일에서 못 찾으면 BricsCAD 선종류 파일(iso.lin·default.lin)에서도 찾음 - BricsCAD 에서 단열재 BATTING·숨은선 등이 안 그려지던 문제 (AutoCAD·LT 는 앞쪽 파일을 먼저 찾아 그대로, 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 @상태 CAD 실행 검증 (동작 같음, 관리자 2026-11-24) / 0.1.1 선종류 칸에 선종류 축척 넣기 - 블록 안 객체(중첩·속성 포함)의 선종류 축척을 넣은 값으로, 빈칸 = 그대로 (관리자 2026-11-18) / 0.1.0 최초 작성 — 블록 하나를 선택하면 대화창에서 이름·기준점·블록 안 색·선종류를 한꺼번에 바꿈 (이름은 ED_KR, 기준점은 ED_KB, 색·선종류는 ED_KCO·ED_KLT 와 같은 방식, 관리자 2026-11-18)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -19,8 +19,9 @@
 ;;; 기준점 : 그대로 / 화면에서 점 지정 / 블록 외곽 9곳(왼쪽 아래 … 가운데 … 오른쪽 위). 블록 위치는 그대로. 동적 블록·3D 로 기울어 놓인 블록은 바꿀 수 없음
 ;;; 색상   : 그대로 / ByLayer / ByBlock / 색 지정(번호·R,G,B, [색 선택...])
 ;;; 선종류 : 그대로 / ByLayer / ByBlock / 도면의 선종류 / 다른 선종류(이름 입력 — 선종류 파일에서 불러옴). 선종류 축척 칸(빈칸 = 그대로)으로 블록 안 객체의 선종류 축척도 바꿈
+;;; 분해   : 그대로 / 허용 / 금지 — 금지하면 EXPLODE 로 분해되지 않음 (이 블록 정의만, 안에 든 블록은 그대로)
 ;;; 범위   : 같은 블록은 도면 전체에서 모두 바뀜 (대화창에 개수 표시). 블록 안 색·선종류는 중첩 블록 안·속성 값까지. 외부참조는 다루지 않음
-;;; 순서   : (선택한 블록만 새 이름) → 기준점 → 색 → 선종류 → 선종류 축척 → (같은 이름 모두 새 이름). 기준점을 못 바꾸면 그 뒤 것은 하지 않음
+;;; 순서   : (선택한 블록만 새 이름) → 기준점 → 색 → 선종류 → 선종류 축척 → 분해 → (같은 이름 모두 새 이름). 기준점을 못 바꾸면 그 뒤 것은 하지 않음
 ;;; 스크립트 실행 중에는 대화창 없이 명령창에서 차례로 물음
 ;;; 되돌리기: U 한 번으로 이번 실행 전체가 되돌아갑니다.
 ;;; [블록 공통 BK]·[블록 변환 공통 BX]는 ED_KB 등과, [블록 안 특성 공통 KP]는 ED_KCO·ED_KLT 와 같은 코드입니다. 고칠 때는 함께 고칩니다.
@@ -862,22 +863,44 @@
     (ed:KCH:rename-all old nm))
 )
 
+;;; ── 분해 허용 (0.1.12) ──
+(setq ed:KCH:*exp-list* '("그대로" "허용" "금지"))
+;;; 삽입 e 의 블록 정의들 (동적 블록은 원래 정의와 지금 모양의 정의)
+(defun ed:KCH:exp-defs (e / out d)
+  (foreach nm (list (ed:KCH:eff e) (cdr (assoc 2 (entget e))))
+    (if (and (setq d (ed:KCH:try 'vla-Item (list (ed:KCH:blocks) nm))) (not (vl-some '(lambda (x) (= (vla-get-Name x) (vla-get-Name d))) out)))
+      (setq out (cons d out))))
+  (reverse out)
+)
+;;; 지금 분해할 수 있는가
+(defun ed:KCH:exp-p (e / d)
+  (setq d (car (ed:KCH:exp-defs e)))
+  (or (null d) (not (eq (vl-catch-all-apply 'vla-get-Explodable (list d)) :vlax-false)))
+)
+;;; 허용(on = T)·금지 → 성공하면 T
+(defun ed:KCH:exp-set (e on / ok)
+  (setq ok T)
+  (foreach d (ed:KCH:exp-defs e)
+    (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-put-Explodable (list d (if on :vlax-true :vlax-false)))) (setq ok nil)))
+  ok
+)
 ;;; ── 바꿀 내용 정하기 ──
 ;;; 처음 상태 (대화창 칸 값) — name scope colm col ltl lt lts bp pt + 보기용 cnt why
 (defun ed:KCH:state (e / col)
   (setq col (ed:KCH:collect (ssadd e)))
   (list (cons "name" (ed:KCH:eff e)) '("scope" . "A") '("colm" . "0") '("col" . "") '("ltl" . "0") '("lt" . "") '("lts" . "")
-        '("bp" . "0") '("pt") (cons "cnt" (length (caddr col))) (cons "why" (ed:KCH:check e)))
+        '("bp" . "0") '("exp" . "0") '("pt") (cons "cnt" (length (caddr col))) (cons "why" (ed:KCH:check e)))
 )
 
-;;; 상태 → (새이름|nil 범위 색열쇠|nil 선종류|nil 기준점|nil 선종류축척|nil) / 문자열(안 되는 이유)
-(defun ed:KCH:plan (e sv / old nm sc cm ck li ln bpi pt why ls lv)
+;;; 상태 → (새이름|nil 범위 색열쇠|nil 선종류|nil 기준점|nil 선종류축척|nil 분해|nil(허용 Y·금지 N)) / 문자열(안 되는 이유)
+(defun ed:KCH:plan (e sv / old nm sc cm ck li ln bpi pt why ls lv ex)
   (setq old (ed:KCH:eff e)
         nm (vl-string-trim " " (ed:c1:cfg-get sv "name"))
         sc (ed:c1:cfg-get sv "scope")
         cm (ed:c1:cfg-get sv "colm")
         li (atoi (ed:c1:cfg-get sv "ltl"))
         bpi (atoi (ed:c1:cfg-get sv "bp")))
+  (setq ex (cdr (assoc (ed:c1:cfg-get sv "exp") '(("1" . "Y") ("2" . "N")))))
   ;; 이름
   ;;  (0.1.10) '선택한 블록만'은 새 이름 정의가 있어야 이 블록 하나만 바뀜 → 이름이 똑같을 때도 막음
   (cond ((and (= nm old) (/= sc "S")) (setq nm nil))
@@ -916,8 +939,8 @@
             (if (null (setq pt (ed:c1:cfg-get sv "pt"))) (setq why "[점 지정 <] 으로 새 기준점을 찍어 주세요.")))
           ((null (setq pt (ed:KCH:bp-point e bpi))) (setq why "블록 외곽을 구하지 못했습니다."))))
   (cond (why why)
-        ((not (or nm ck ln pt lv)) "바꿀 것이 없습니다.")
-        (T (list nm sc ck ln pt lv)))
+        ((not (or nm ck ln pt lv ex)) "바꿀 것이 없습니다.")
+        (T (list nm sc ck ln pt lv ex)))
 )
 
 ;;; KP 실행 결과 → 한 줄
@@ -931,14 +954,16 @@
 )
 
 ;;; 실행 → (결과 줄 목록 . 모두 됐나)
-;;;  순서: (선택한 블록만 새 이름) → 기준점 → 색 → 선종류 → 선종류 축척 → (같은 이름 모두 새 이름)
-(defun ed:KCH:apply (e plan / nm sc ck ln pt lv old out r ok)
+;;;  순서: (선택한 블록만 새 이름) → 기준점 → 색 → 선종류 → 선종류 축척 → 분해 → (같은 이름 모두 새 이름)
+(defun ed:KCH:apply (e plan / nm sc ck ln pt lv old out r ok ex exp0)
   (setq nm (nth 0 plan) sc (nth 1 plan) ck (nth 2 plan) ln (nth 3 plan) pt (nth 4 plan) lv (nth 5 plan)
-        old (ed:KCH:eff e) ok T)
+        ex (nth 6 plan) old (ed:KCH:eff e) ok T exp0 (ed:KCH:exp-p e))
   (if (and nm (= sc "S"))
     (if (= (type (setq r (ed:KCH:rename-some (list e) nm))) 'STR)
       (setq ok nil out (cons (strcat "이름: " r) out))
       (setq out (cons (strcat "이름: " old " → " nm " (선택한 블록만, 원래 이름 블록은 그대로)") out))))
+  ;; 새 정의는 분해 허용으로 만들어지므로 원래 금지였으면 따라감 (0.1.12)
+  (if (and ok nm (= sc "S") (not exp0) (null ex)) (ed:KCH:exp-set e nil))
   (if (and ok pt)
     (if (= (type (setq r (ed:KCH:rebase e pt))) 'STR)
       (setq ok nil out (cons (strcat "기준점: " r) out))
@@ -953,6 +978,10 @@
     (setq out (cons (ed:KCH:line (strcat "선종류 " ln) (ed:KCH:run "ED_KCH" (ssadd e) (cons "L" ln) nil)) out)))
   (if (and ok lv)
     (setq out (cons (ed:KCH:line (strcat "선종류 축척 " (ed:KCH:num-str lv)) (ed:KCH:run "ED_KCH" (ssadd e) (cons "S" lv) nil)) out)))
+  (if (and ok ex)
+    (if (ed:KCH:exp-set e (= ex "Y"))
+      (setq out (cons (strcat "블록 분해: " (if (= ex "Y") "허용" "금지") (if (eq exp0 (= ex "Y")) " (이미 그 설정)" "")) out))
+      (setq ok nil out (cons "블록 분해: 설정을 바꾸지 못했습니다." out))))
   (if (and ok nm (= sc "A"))
     (if (setq r (ed:KCH:rename old nm))
       (setq ok nil out (cons (strcat "이름: " r) out))
@@ -1000,11 +1029,15 @@
     "      : text { label = \"빈칸 = 그대로. 블록 안 객체마다 넣는 축척 (LTSCALE 과 곱해짐)\"; }"
     "    }"
     "  }"
+    "  : row { fixed_width = true; alignment = left;"
+    "    : popup_list { key = \"exp\"; label = \"블록 분해 (EXPLODE)\"; width = 32; fixed_width = true; }"
+    "    : text { key = \"expt\"; width = 30; }"
+    "  }"
     "  : text { key = \"warn\"; width = 72; }"
     "  : text { key = \"msg\"; width = 72; }"
     "  : row { fixed_width = true; alignment = centered;"
     "    : button { key = \"accept\"; label = \"바꾸기\"; is_default = true; width = 14; }"
-    "    : button { key = \"cancel\"; label = \"취소\"; is_cancel = true; width = 10; }"
+    "    : button { key = \"cancel\"; label = \"종료\"; is_cancel = true; width = 10; }"
     "  }"
     "}"))
 
@@ -1040,11 +1073,13 @@
   (set_tile "info" (strcat "이름 " (ed:KCH:eff e) " · 도면에 놓인 같은 블록 " (itoa (ed:c1:cfg-get sv "cnt")) "개 (모형·배치)"))
   (set_tile "info2" (if (ed:KCH:dyn-p e) "동적 블록 — 기준점은 바꿀 수 없고, 색·선종류는 원래 이름이 같은 블록 모두에" "바꿀 것만 정하고 나머지는 '그대로' 두세요."))
   (ed:KCH:fill "bp" (mapcar 'car ed:KCH:*bp-list*))
+  (ed:KCH:fill "exp" ed:KCH:*exp-list*)
+  (set_tile "expt" (if (ed:KCH:exp-p e) "지금: 허용" "지금: 금지"))
   (ed:KCH:fill "colm" ed:KCH:*col-list*)
   (ed:KCH:fill "ltl" (ed:KCH:lt-items))
   (set_tile "name" (ed:c1:cfg-get sv "name"))
   (set_tile "scope" (if (= (ed:c1:cfg-get sv "scope") "S") "ss" "sa"))
-  (foreach k '("bp" "colm" "col" "ltl" "lt" "lts") (set_tile k (ed:c1:cfg-get sv k)))
+  (foreach k '("bp" "colm" "col" "ltl" "lt" "lts" "exp") (set_tile k (ed:c1:cfg-get sv k)))
   (if (ed:c1:cfg-get sv "why") (progn (set_tile "bp" "0") (mode_tile "bp" 1) (mode_tile "bpick" 1)))
   (set_tile "msg" "")
   (ed:KCH:dlg-sync sv)
@@ -1056,7 +1091,7 @@
 (defun ed:KCH:dlg-grab (sv)
   (setq sv (ed:c1:cfg-set sv "name" (get_tile "name"))
         sv (ed:c1:cfg-set sv "scope" (if (= (get_tile "scope") "ss") "S" "A")))
-  (foreach k '("bp" "colm" "col" "ltl" "lt" "lts") (setq sv (ed:c1:cfg-set sv k (get_tile k))))
+  (foreach k '("bp" "colm" "col" "ltl" "lt" "lts" "exp") (setq sv (ed:c1:cfg-set sv k (get_tile k))))
   sv
 )
 
@@ -1115,6 +1150,9 @@
   (if (/= v "") (setq sv (ed:c1:cfg-set sv "lts" v)))
   (setq p (getpoint "\n새 기준점 <그대로>: "))
   (if p (setq sv (ed:c1:cfg-set (ed:c1:cfg-set sv "pt" (trans p 1 0)) "bp" "1")))
+  (initget "Y N")
+  (setq kw (getkword (strcat "\n블록 분해(EXPLODE) [허용(Y)/금지(N)] <그대로 — 지금 " (if (ed:KCH:exp-p e) "허용" "금지") ">: ")))
+  (if kw (setq sv (ed:c1:cfg-set sv "exp" (if (= kw "Y") "1" "2"))))
   sv
 )
 
@@ -1134,7 +1172,7 @@
     (princ))
   (setq st (ed:c1:begin '("CMDECHO")))
   (setvar "CMDECHO" 0)
-  (ed:c1:say "[ED_KCH] 블록 한꺼번에 변경 — 이름·기준점·블록 안 색·선종류")
+  (ed:c1:say "[ED_KCH] 블록 한꺼번에 변경 — 이름·기준점·블록 안 색·선종류·분해 허용")
   (setq e (ed:KCH:pick1))
   (cond
     ((null e) nil)

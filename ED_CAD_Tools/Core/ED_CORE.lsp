@@ -1,5 +1,5 @@
 ;;; ==========================================================================
-;;; ED CAD Tools Core v0.1.9 (0.1.9: 판 올림 — 0.1.8 뒤 고친 명령 12개 (WDR·BW·WFL·RCP·KCH·TAB·EDN 등), 그림을 넣은 사용설명서(PDF) (2026-12-24) / 0.1.8: 판 올림 — 0.1.7 뒤 새 명령 LWK·GRD·WFL·TRN·DPS (기능 150 → 155개), BricsCAD 설정 한글 저장 고침 (2026-12-22) / 0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개), BricsCAD 메뉴 맞추기 (2026-12-11) / 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: GA CAD Tools 에서 ED CAD Tools 로 이름 바꿈, 사무실 내부용 — 2026-11-11 / 0.1.0: 배포판 0.1.0 으로 판 번호 새로 시작, 옛 0.4.3 — 2026-11-09) — 머리말 자동 등록 로더 (ANSI 파일 사전 검사: 파일 크기 방식)
+;;; ED CAD Tools Core v0.1.10 (0.1.10: 판 올림 — 0.1.9 뒤 새 명령 LOA·KAT·HJN·SAR·BOV (기능 155 → 160개), 보완한 명령 9개 (DCN·LSE·CUL·TRT·RCP·BT·TRN·TN·KCH), 대화창 단추 이름 정리(종료·닫기), 새 판 알림 (2026-12-25) / 0.1.9: 판 올림 — 0.1.8 뒤 고친 명령 12개 (WDR·BW·WFL·RCP·KCH·TAB·EDN 등), 그림을 넣은 사용설명서(PDF) (2026-12-24) / 0.1.8: 판 올림 — 0.1.7 뒤 새 명령 LWK·GRD·WFL·TRN·DPS (기능 150 → 155개), BricsCAD 설정 한글 저장 고침 (2026-12-22) / 0.1.7: 판 올림 — 0.1.6 뒤 새 명령 PTD·PKS·WDR·ELD·PLD·SID (기능 144 → 150개), BricsCAD 메뉴 맞추기 (2026-12-11) / 0.1.6: 판 올림 — 설치·제거·갱신 파일 AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용, 대안 CAD 에서는 HK 를 등록하지 않음 (2026-12-10) / 0.1.5: 판 올림 — 설치·갱신 파일 AutoCAD·AutoCAD LT 공용, AutoCAD 시험판 확인 (2026-12-05) / 0.1.4: 판 올림 — ED CAD TOOLS License 1.0·설치 사용 조건 확인·ESP·SDW CAD 실행 검증·주석 호칭 정리 (2026-12-04) / 0.1.3: 판 올림 — 11-24 뒤 ESP PDF 병합·M2F 거리 맞춤·도곽 공통 SH 0.2.2·CUL·MJN 반영 (2026-12-01) / 0.1.2: 판 올림 — 11-19 뒤 기능 132개 → 137개 설치본, 메뉴 순서 정리 (2026-11-24) / 0.1.1: 판 올림 — 11-14 뒤 기능 118개 → 132개 설치본 (2026-11-19) / 0.1.0: 판 확정 — 0.1.1-BETA 를 정식 0.1.0 으로 (2026-11-14) / 0.1.1: GA CAD Tools 에서 ED CAD Tools 로 이름 바꿈, 사무실 내부용 — 2026-11-11 / 0.1.0: 배포판 0.1.0 으로 판 번호 새로 시작, 옛 0.4.3 — 2026-11-09) — 머리말 자동 등록 로더 (ANSI 파일 사전 검사: 파일 크기 방식)
 ;;; 파일 형식 : UTF-8 (BOM 없음), CRLF
 ;;; 라이선스  : ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -12,12 +12,13 @@
 ;;;  5. 기능 선택창(대화창 내장), 진단(ED_DIAG)을 제공한다.
 ;;;  6. 머리말에 ;;;@시작 예 가 있는 Official 모듈은 시작할 때 바로 로드한다 (2026-11-07).
 ;;;     Community 모듈은 @시작 을 적어도 시작할 때 로드하지 않는다 (명령을 칠 때만).
+;;;  7. 새 판 알림(Core/ED_VERSION.lsp)을 읽는다 — 사용자가 동의한 경우에만 하루 한 번 확인 (2026-12-24).
 ;;; 이 파일은 관리자만 수정한다.
 ;;; ==========================================================================
 
 (vl-load-com)
 
-(setq ed:*version* "0.1.9")
+(setq ed:*version* "0.1.10")
 (setq ed:*categories* '("Architecture" "Modify" "Text" "Dimension" "Layer" "Block" "Sheet" "Quantity" "Data" "Utility"))
 (setq ed:*category-labels*
   '(("All" . "전체") ("Architecture" . "건축도면") ("Modify" . "그리기·수정")
@@ -401,11 +402,25 @@
   nil
 )
 
+;;; ---------- 새 판 알림 (2026-12-24) ----------
+;;; 파일이 없거나 오류가 나도 ED 시작을 막지 않는다
+(defun ed:version-load (/ f r)
+  (setq f (ed:join-path ed:*root* "Core/ED_VERSION.lsp"))
+  (if (findfile f)
+    (progn
+      (setq r (vl-catch-all-apply 'load (list f)))
+      (if (not (vl-catch-all-error-p r)) (setq r (vl-catch-all-apply 'ed:ver:startup nil)))
+      (if (vl-catch-all-error-p r)
+        (prompt (strcat "\n[ED Tools] 새 판 알림을 쓸 수 없습니다: " (vl-catch-all-error-message r))))))
+  nil
+)
+
 (defun ed:core-init ()
   (ed:reload-registry)
   (ed:startup-load)
   (prompt (strcat "\n[ED CAD Tools " ed:*version* "] " (ed:summary) "  기능 선택: ED_TOOLS"))
   (ed:autostart-check)
+  (ed:version-load)
   (princ)
 )
 
@@ -423,6 +438,7 @@
   (prompt (strcat "\nLISPSYS: " ls (if (= ls "1") "  (정상)" "  ※ 1이 아니면 한글 리습이 깨질 수 있습니다")))
   (prompt (strcat "\n설치 경로: " ed:*root*))
   (prompt (strcat "\n등록: " (ed:summary)))
+  (if c:ED_VERSION (prompt (strcat "\n새 판 알림: " (if (ed:ver:on-p) "켜짐" "꺼짐") " (바꾸기: ED_VERSION)")))
   (prompt "\n--- 등록된 기능 (명령 | 버전 | 배포 | 유형 | 상태 | 파일) ---")
   (foreach r ed:*registry*
     (prompt (strcat "\n" (nth 4 r) " | v" (nth 6 r) " | " (ed:distribution-label (nth 5 r))

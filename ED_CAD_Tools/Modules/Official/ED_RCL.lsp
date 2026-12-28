@@ -3,13 +3,13 @@
 ;;;@분류      Utility
 ;;;@명령      ED_RCL
 ;;;@유형      A
-;;;@버전      0.1.2
-;;;@기준버전  0.1.1
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 확인 2026-12-10)
+;;;@버전      0.1.3
+;;;@기준버전  0.1.2
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판·BricsCAD·ZWCAD·GstarCAD (자동 시험 RCL)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.2 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.1 ZWCAD 에서 되게: initcommandversion 함수가 없어 감싸도 오류로 멈춤 → 함수가 있을 때만 부름. ZWCAD 의 REVCLOUD 는 LISP 에서 직사각형·다각형·자유형 키워드를 받지 않음 → ZWCAD 일 때만 REVCLOUDCREATEMODE 로 방식을 정함 (AutoCAD·LT·BricsCAD·GstarCAD 동작 그대로, 관리자 요청 '다른 CAD 에도 넣는다' 2026-12-10)
+;;;@변경      0.1.3 대화창 [취소] 단추를 [종료] 로 바꿈 (동작 같음, 관리자 요청 2026-12-25) / 0.1.2 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.1 ZWCAD 에서 되게: initcommandversion 함수가 없어 감싸도 오류로 멈춤 → 함수가 있을 때만 부름. ZWCAD 의 REVCLOUD 는 LISP 에서 직사각형·다각형·자유형 키워드를 받지 않음 → ZWCAD 일 때만 REVCLOUDCREATEMODE 로 방식을 정함 (AutoCAD·LT·BricsCAD·GstarCAD 동작 그대로, 관리자 요청 '다른 CAD 에도 넣는다' 2026-12-10)
 ;;;            0.1.0 처음 만듦 - CAD REVCLOUD(구름형 리비전)를 대화창으로: 그리기 방식(직사각형·다각형·자유형·객체 변환)·호 길이(용지 mm × LTSCALE)·스타일(보통·캘리그래피)·레이어(기본 RCL, 도면 레이어 목록·객체에서 가져오기). 새로 만드는 레이어는 색 81번·출력 안 함, 이미 있는 레이어는 그대로. 계속 그리기 (관리자 요청 2026-12-10)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
@@ -403,7 +403,7 @@
     "  : text { key = \"msg\"; width = 60; }"
     "  : row { fixed_width = true; alignment = centered;"
     "    : button { key = \"accept\"; label = \"그리기 시작\"; is_default = true; width = 14; }"
-    "    : button { key = \"cancel\"; label = \"취소\"; is_cancel = true; width = 10; }"
+    "    : button { key = \"cancel\"; label = \"종료\"; is_cancel = true; width = 10; }"
     "  }"
     "}"))
 

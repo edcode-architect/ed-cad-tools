@@ -3,19 +3,21 @@
 ;;;@분류      Modify
 ;;;@명령      ED_BT
 ;;;@유형      A
-;;;@버전      0.1.13
-;;;@기준버전  0.1.12
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-11-18 '지금 모두 올림' — 자동 시험 통과, 화면은 쓰면서 확인)
+;;;@버전      0.1.14
+;;;@기준버전  0.1.13
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 G4)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.13 화면 글자 정리 ('고름' → '선택') (2026-12-24) / 0.1.12 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.11 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.10 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.9 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.8 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.7 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.6 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.1.5 기능 이름만 바꿈 - '여러 선 두 점 사이 끊기' → '선 묶음 구간 끊기' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.4 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.3 명령 실행 공통(CMD) 블록 갱신 — ED_BP 0.1.4와 같은 수정 (이 명령의 동작은 바뀌지 않음)
+;;;@변경      0.1.14 기준선으로 끊기(B) 더함 - 시작점 질문에서 B → 기준선을 선택하면 선택한 선을 기준선과 만나는 자리마다 한 점에서 끊음 (기준선은 여러 개, 끊지 않음) (관리자 요청 2026-12-24) / 0.1.13 화면 글자 정리 ('고름' → '선택') (2026-12-24) / 0.1.12 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.11 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 → 이 파일의 1곳을 ed:c1:cmd-s 로 부름 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.10 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.9 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.8 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.7 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.6 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.1.5 기능 이름만 바꿈 - '여러 선 두 점 사이 끊기' → '선 묶음 구간 끊기' (다른 도구 명령 제목과 겹치지 않게, 명령·동작 같음, 관리자 2026-11-09) / 0.1.4 문구만 바꿈 - 화면 문구 '고르다' → '선택' 꼴 (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.1.3 명령 실행 공통(CMD) 블록 갱신 — ED_BP 0.1.4와 같은 수정 (이 명령의 동작은 바뀌지 않음)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
 ;;; 고른 선들을 두 점 사이에서 한꺼번에 끊습니다. 같은 선택으로 여러 자리를 계속 끊을 수 있습니다.
 ;;; 사용법 : ED_BT → 선 선택 → 시작점 → 끝점 → (계속 두 점) … Enter = 다음 선택. 작업 전 빈 Enter = 설정
 ;;; 동작   : 두 점에서 각 선에 가장 가까운 점(선은 수선의 발) 사이를 BREAK. 끊어 생긴 조각도 다음 끊기 대상
+;;; 기준선 : 시작점 질문에서 B → 기준선 선택(여러 개) = 선택한 선을 기준선과 만나는 자리마다 한 점에서 끊음 (틈 없음)
+;;;          기준선은 그대로. 끝이 기준선에 닿기만 한 선은 끊지 않음
 ;;; 연결선 : 켜면 끊은 자리 양쪽을 연결 레이어(예: 벽선)의 가장 바깥 두 선끼리 이음 (기본 끔).
 ;;;          연결 레이어는 처음 이을 때 선 하나를 찍어 정하고 기억 (설정 W로 다시 고름). 끊긴 선이 한 레이어뿐이면 그 레이어
 ;;; 기억   : 연결선, 제외 레이어 (기본 *CEN*,*CNTL*)
@@ -403,6 +405,9 @@
 ;;;   jlay : 연결선을 그을 선의 레이어 (처음 한 번 골라 기억, 설정 W 로 다시 고름)
 (setq ed:BT:*defaults* '(("join" . "0") ("excl" . "*CEN*,*CNTL*") ("jlay" . "")))
 (setq ed:BT:*filter* '((0 . "LINE,ARC,LWPOLYLINE,SPLINE")))
+;;; 기준선으로 쓰는 객체 · 만난 점이 선의 끝에서 이보다 가까우면 끊지 않음 (도면 단위)
+(setq ed:BT:*base-filter* '((0 . "LINE,ARC,CIRCLE,ELLIPSE,LWPOLYLINE,POLYLINE,SPLINE,XLINE,RAY")))
+(setq ed:BT:*on-tol* 1e-4)
 (setq ed:BT:*hl* nil)
 
 (defun ed:BT:yes-p (cfg key) (= (ed:c1:cfg-get cfg key) "1"))
@@ -434,6 +439,47 @@
   (list (reverse done) new fail)
 )
 
+;;; ---------- 기준선으로 끊기 (0.1.14) ----------
+;;; 객체 a·b 가 만나는 점 목록 (월드, 늘리지 않음)
+(defun ed:BT:meets (a b / r out)
+  (setq r (vl-catch-all-apply 'vlax-invoke (list (ed:BT:obj a) 'IntersectWith (ed:BT:obj b) acExtendNone)))
+  (if (and (not (vl-catch-all-error-p r)) (listp r))
+    (while (cddr r) (setq out (cons (list (car r) (cadr r) (caddr r)) out) r (cdddr r))))
+  (reverse out)
+)
+;;; 점 p 가 곡선 e 위에 있고 두 끝이 아닌가
+(defun ed:BT:inside-p (e p / q)
+  (and (setq q (vlax-curve-getClosestPointTo e p))
+       (< (distance p q) ed:BT:*on-tol*)
+       (> (distance p (vlax-curve-getStartPoint e)) ed:BT:*on-tol*)
+       (> (distance p (vlax-curve-getEndPoint e)) ed:BT:*on-tol*))
+)
+;;; 선택 세트 → 객체 목록 (잠긴 레이어도 기준선으로 씀 — 바꾸지 않으므로)
+(defun ed:BT:base-list (ss / i out)
+  (if ss (progn (setq i (sslength ss)) (while (> i 0) (setq i (1- i) out (cons (ssname ss i) out)))))
+  out
+)
+;;; 목록의 선을 기준선들과 만나는 점마다 끊기 → (끊은자리수 새목록 실패수 만난선수)
+(defun ed:BT:cut-base (lst bases / ps pts hit e0 n fail new met)
+  (setq n 0 fail 0 met 0)
+  (foreach e lst
+    (if (and (entget e) (not (member e bases)))
+      (progn
+        (setq pts nil ps (list e))
+        (foreach b bases (setq pts (append pts (ed:BT:meets e b))))
+        (setq pts (vl-remove-if-not '(lambda (p) (ed:BT:inside-p e p)) pts))
+        (if pts (setq met (1+ met)))
+        (foreach p pts
+          ;; 앞에서 끊어 생긴 조각 가운데 이 점이 든 것 (이미 끊긴 자리면 없음)
+          (setq hit (vl-some '(lambda (x) (if (ed:BT:inside-p x p) x)) ps))
+          (if hit
+            (progn
+              (setq e0 (entlast))
+              (if (and (ed:BT:brk hit p nil) (setq hit (ed:BT:after e0)))
+                (setq ps (append ps hit) new (append new hit) n (1+ n))
+                (setq fail (1+ fail)))))))))
+  (list n new fail met)
+)
 ;;; 연결선 — 끊긴 선 가운데 '연결 레이어'의 선들만 골라, 벽 두께 방향으로 가장 바깥 두 선의
 ;;; 끊은 점끼리 잇습니다 (양쪽 2개).
 ;;;  0.1.0: 시작점에서의 거리로 바깥 선을 골라 비대칭 (관리자 CAD 시험)
@@ -522,8 +568,25 @@
             (ed:BT:hl lst T)
             (setq ed:BT:*hl* lst)
             ;; 같은 선택으로 여러 자리를 계속 끊음 — Enter 면 다음 선택
-            (while (setq p1 (getpoint "\n끊기 시작점 지정 (Enter = 다음 선택): "))
-              (setq p2 (getpoint p1 "\n끊기 끝점 지정: "))
+            (while (progn (initget "B") (setq p1 (getpoint "\n끊기 시작점 지정 또는 [기준선으로 끊기(B)] (Enter = 다음 선택): ")))
+              (if (= p1 "B")
+                (progn
+                  ;; 0.1.14 기준선과 만나는 자리마다 한 점에서 끊음
+                  (ed:c1:say "  기준선 선택 (여러 개 가능, Enter = 선택 끝)")
+                  (setq p2 nil res (ed:BT:base-list (ssget ed:BT:*base-filter*)))
+                  (if res
+                    (progn
+                      (ed:BT:hl lst nil)
+                      (setq res (ed:BT:cut-base lst res)
+                            done (+ done (car res)) fail (+ fail (caddr res))
+                            lst (append (vl-remove-if-not 'entget lst) (cadr res)))
+                      (if (> (car res) 0) (setq worked T))
+                      (ed:c1:say (if (> (cadddr res) 0)
+                                   (strcat "  → 선 " (itoa (cadddr res)) "개를 기준선과 만나는 " (itoa (car res)) "자리에서 끊음")
+                                   "  → 기준선과 만나는 선이 없습니다."))
+                      (setq ed:BT:*hl* lst)
+                      (ed:BT:hl lst T))))
+                (setq p2 (getpoint p1 "\n끊기 끝점 지정: ")))
               (if p2
                 (progn
                   (ed:BT:hl lst nil)

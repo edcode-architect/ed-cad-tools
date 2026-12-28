@@ -3,13 +3,13 @@
 ;;;@분류      Dimension
 ;;;@명령      ED_LED
 ;;;@유형      A
-;;;@버전      0.1.8
-;;;@기준버전  0.1.7
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-11-24)
+;;;@버전      0.1.10
+;;;@기준버전  0.1.9
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 자동 시험 통과·관리자 승인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.1.8 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.7 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.5 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 머리말만 — @상태 CAD 실행 검증, @분류 Dimension (치수 묶음, 동작 같음, 관리자 2026-11-24) / 0.1.1 화살표 모양을 CAD 치수 스타일 목록과 같은 20가지로 (닫힌 공백·닫힘·기울기·열기·원점 표시기 1·2·직각·공백 점·작은 공백 점·상자·채워진 상자·데이텀 삼각형 2종·적분 더함, 모양마다 크기 기억, 관리자 2026-11-24) / 0.1.0 최초 — 1번 점 → 2번 점 → 직교 켜고 길이(또는 끝점) → 명령창에 문자 → 끝. 지시선(LEADER) + 문자(TEXT, 왼→오른 중간 왼쪽 / 오른→왼 중간 오른쪽, 지시선 끝에). 설정 대화창(화살표 모양·모양별 크기·치수 축척·문자 높이·폭·스타일·레이어)은 첫 점 빈 Enter (관리자 2026-11-24)
+;;;@변경      0.1.10 대화창의 문자 높이 안내 글이 창보다 길어 끝이 잘려 보였음 → 두 줄로 나눔 (그리는 동작 같음, 관리자 요청 2026-12-25) / 0.1.9 대화창 [취소] 단추를 [닫기] 로 바꿈 (동작 같음, 관리자 요청 2026-12-25) / 0.1.8 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.1.7 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.1.6 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.1.5 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.1.4 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.1.3 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.1.2 머리말만 — @상태 CAD 실행 검증, @분류 Dimension (치수 묶음, 동작 같음, 관리자 2026-11-24) / 0.1.1 화살표 모양을 CAD 치수 스타일 목록과 같은 20가지로 (닫힌 공백·닫힘·기울기·열기·원점 표시기 1·2·직각·공백 점·작은 공백 점·상자·채워진 상자·데이텀 삼각형 2종·적분 더함, 모양마다 크기 기억, 관리자 2026-11-24) / 0.1.0 최초 — 1번 점 → 2번 점 → 직교 켜고 길이(또는 끝점) → 명령창에 문자 → 끝. 지시선(LEADER) + 문자(TEXT, 왼→오른 중간 왼쪽 / 오른→왼 중간 오른쪽, 지시선 끝에). 설정 대화창(화살표 모양·모양별 크기·치수 축척·문자 높이·폭·스타일·레이어)은 첫 점 빈 Enter (관리자 2026-11-24)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -359,7 +359,7 @@
 )
 
 ;;; ---------- 대화창 ----------
-;;;  첫 점에서 빈 Enter 로 엶. [확인] = 기억하고 1번 점으로 / [취소] = 그대로 1번 점으로
+;;;  첫 점에서 빈 Enter 로 엶. [확인] = 기억하고 1번 점으로 / [닫기] = 그대로 1번 점으로
 (setq ed:LED:*dcl*
   '("ed_led : dialog {"
     "  label = \"지시선 문자 설정 (ED_LED)\";"
@@ -378,6 +378,7 @@
     "    }"
     "    : popup_list { key = \"style\"; label = \"문자 스타일\"; width = 40; fixed_width = true; }"
     "    : text { key = \"tht\"; width = 52; }"
+    "    : text { key = \"tht2\"; width = 52; }"
     "  }"
     "  : boxed_column { label = \"레이어 (비우면 현재 레이어, 도면에 없으면 만듦)\";"
     "    : row { fixed_width = true; alignment = left;"
@@ -388,7 +389,7 @@
     "  : text { key = \"msg\"; width = 60; }"
     "  : row { fixed_width = true; alignment = centered;"
     "    : button { key = \"accept\"; label = \"확인\"; is_default = true; width = 12; }"
-    "    : button { key = \"cancel\"; label = \"취소\"; is_cancel = true; width = 10; }"
+    "    : button { key = \"cancel\"; label = \"닫기\"; is_cancel = true; width = 10; }"
     "  }"
     "}"))
 
@@ -445,7 +446,8 @@
   (set_tile "asz" (ed:c1:cfg-get cfg (ed:LED:asz-key cur)))
   (mode_tile "asz" (if (= cur "none") 1 0))
   (foreach x '("dsc" "th" "tw" "tlay" "llay") (set_tile x (ed:c1:cfg-get cfg x)))
-  (set_tile "tht" "치수 축척을 바꾸면 문자 높이도 같은 비율로 바뀝니다 (100 → 50 : 175 → 87.5)")
+  (set_tile "tht" "치수 축척을 바꾸면 문자 높이도 같은 비율로 바뀝니다")
+  (set_tile "tht2" "예: 치수 축척 100 → 50 이면 문자 높이 175 → 87.5")
   (set_tile "msg" "")
   (ed:LED:dlg-aszt)
   (action_tile "arrow" "(ed:LED:dlg-arrow)")

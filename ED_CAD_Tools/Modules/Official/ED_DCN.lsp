@@ -3,13 +3,13 @@
 ;;;@분류      Dimension
 ;;;@명령      ED_DCN
 ;;;@유형      A
-;;;@버전      0.3.7
-;;;@기준버전  0.3.6
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-11-18 '지금 모두 올림' — 자동 시험 통과, 화면은 쓰면서 확인)
+;;;@버전      0.3.8
+;;;@기준버전  0.3.7
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 SMK)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.3.7 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.3.6 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.5 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.3.4 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.1 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.0 안쪽 줄(I) 간격을 묻지 않고 바로 '메인 치수 축척 × 4' 캐드 거리로 (축척 100 → 400), [간격(G)] 으로 캐드에서 잰 거리(두 점도 됨)로 바꿈 - 바꾼 값은 이번 명령에서만 쓰고 기억하지 않음, 다음 실행은 늘 × 4 (관리자 2026-11-08 Q1) / 0.2.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.2.0 안쪽 줄(I) 추가 — 메인 치수 안쪽 줄에 서브 연속 치수, 기준 치수 바꾸기(E) 이름 정리
+;;;@변경      0.3.8 기준 없이 점 찍기(P) 더함 - 점만 찍어 연속 치수와 그 바깥 전체 치수를 함께 그림 (가로·세로·점 방향, 전체 치수 끄기, 간격). 치수 모양·축척·레이어는 가장 가까운 기존 치수와 같게, 축척(S)으로 바꿈 (도면 기본 축척 1 로 그려 글자가 보이지 않던 것을 고침, 관리자 확인 2026-12-25). 기준 치수는 하나씩 클릭 (창 선택은 받지 않음) (관리자 요청 2026-12-24) / 0.3.7 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.3.6 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.5 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.3.4 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.3 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.2 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.1 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.0 안쪽 줄(I) 간격을 묻지 않고 바로 '메인 치수 축척 × 4' 캐드 거리로 (축척 100 → 400), [간격(G)] 으로 캐드에서 잰 거리(두 점도 됨)로 바꿈 - 바꾼 값은 이번 명령에서만 쓰고 기억하지 않음, 다음 실행은 늘 × 4 (관리자 2026-11-08 Q1) / 0.2.1 문구만 바꿈 - @상태 '관리자 확인' → '관리자 확인' (동작 같음, 검증 1단계 Q2·Q3, 관리자 2026-11-06) / 0.2.0 안쪽 줄(I) 추가 — 메인 치수 안쪽 줄에 서브 연속 치수, 기준 치수 바꾸기(E) 이름 정리
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
@@ -23,6 +23,12 @@
 ;;;                      간격 처음 값 = 메인 치수 축척 × 4 (캐드 거리 — 축척 100 이면 400). 묻지 않고 바로 시작점
 ;;;                      [간격(G)] 캐드에서 잰 거리로 입력(두 점 찍기도 됨) — 이번 명령 안에서만 축척 배수(거리 ÷ 축척)로
 ;;;                      이어 씀(다른 축척 치수에도 같은 비율). 기억하지 않음 — 다음 실행은 늘 × 4. 메인의 스타일·축척을 그대로
+;;;          [기준 없이 점 찍기(P)] 첫 물음에서 P → 점을 차례로 찍고 Enter → 치수선 위치 = 연속 치수 + 바깥 전체 치수.
+;;;                      방향은 점이 퍼진 쪽으로 정함 — 위치 물음에서 가로(H)·세로(V)·점 방향(A) 으로 바꿈
+;;;                      전체 치수(T) 켜고 끄기, 간격(G) 연속 치수선 ~ 전체 치수선 (처음 값 = 치수 축척 × 4). 이번 실행에만
+;;;                      보조선 길이는 모두 같게 (첫 점의 줄).
+;;;                      모양(스타일·축척·레이어·객체별 재지정)은 첫 점에서 가장 가까운 회전 치수와 같게 — 잠긴·꺼진·동결 레이어와
+;;;                      주석 치수는 빼고 찾음. 따를 치수가 없으면 지금 스타일·레이어에 축척은 DIMSCALE (1 이면 100). 축척(S) 으로 바꿈
 ;;; 대상   : 선형(회전·수평·수직)·정렬 치수. 새 치수는 연관 없이 만듦
 ;;; 되돌리기: U 한 번으로 이번 실행 전체
 ;;;
@@ -489,8 +495,148 @@
       (progn (entdel nd) nil)))
 )
 
+;;; ---------- 기준 없이 점 찍기 (0.3.8) ----------
+;;; 각도 → 0 이상 π 미만
+(defun ed:DCN:norm-a (a)
+  (while (< a 0.0) (setq a (+ a pi)))
+  (while (>= a (- pi 1e-9)) (setq a (- a pi)))
+  a
+)
+;;; 찍은 점들(사용자 좌표)이 퍼진 쪽: "H" 가로 / "V" 세로
+(defun ed:DCN:spread (pts / xs ys)
+  (setq xs (mapcar 'car pts) ys (mapcar 'cadr pts))
+  (if (>= (- (apply 'max xs) (apply 'min xs)) (- (apply 'max ys) (apply 'min ys))) "H" "V")
+)
+;;; 방향 hv 의 월드 각도. "A" = 첫 점 → 마지막 점
+(defun ed:DCN:free-ang (pts hv / v)
+  (setq v (cond ((= hv "H") '(1.0 0.0 0.0)) ((= hv "V") '(0.0 1.0 0.0))
+                (T (mapcar '- (last pts) (car pts)))))
+  (ed:DCN:norm-a (angle '(0.0 0.0 0.0) (trans v 1 0 T)))
+)
+;;; 진행값 차례로 정리하고 같은 자리는 하나만 (월드 점 → 진행값 목록)
+(defun ed:DCN:stops (wpts a / out)
+  (foreach s (vl-sort (mapcar '(lambda (p) (ed:DCN:along p a)) wpts) '<)
+    (if (or (null out) (> (- s (car out)) ed:DCN:*tol*)) (setq out (cons s out))))
+  (reverse out)
+)
+;;; 회전 치수 하나: 진행값 s1 → s2, 원점 줄 co, 치수선 줄 cl → 새 치수 / nil
+;;;  각도를 두 점으로 넘겨 도면의 각도 기준(ANGBASE·ANGDIR)과 관계없게 함
+(defun ed:DCN:make-new (s1 s2 co cl a / e0 q)
+  (setq e0 (entlast) q (mapcar '(lambda (x) (trans (ed:DCN:pt (car x) (cadr x) a) 0 1))
+                               (list (list s1 co) (list s2 co) (list s1 cl) (list s2 cl) (list (/ (+ s1 s2) 2.0) cl))))
+  (vl-catch-all-apply 'ed:c1:cmd-s (list (list "_.DIMLINEAR" (car q) (cadr q) "_R" (nth 2 q) (nth 3 q) (nth 4 q))))
+  (if (and (not (eq e0 (entlast))) (= (cdr (assoc 0 (entget (entlast)))) "DIMENSION")) (entlast))
+)
+;;; 레이어가 꺼졌거나 동결되었는가
+(defun ed:DCN:hid-p (ly / l)
+  (if (setq l (tblsearch "LAYER" ly)) (or (< (cdr (assoc 62 l)) 0) (= 1 (logand 1 (cdr (assoc 70 l))))))
+)
+;;; 월드 점 p 에서 가장 가까운, 모양을 따를 수 있는 회전 치수 → 객체 / nil
+(defun ed:DCN:near (p / ss i e d m best bd)
+  (setq ss (ssget "_X" (list '(0 . "DIMENSION") (cons 410 (if (= (getvar "CVPORT") 1) (getvar "CTAB") "Model")))) i 0)
+  (repeat (if ss (sslength ss) 0)
+    (setq e (ssname ss i) i (1+ i) d (entget e))
+    (if (and (= 0 (logand 7 (cdr (assoc 70 d)))) (equal (cond ((cdr (assoc 210 d))) ('(0.0 0.0 1.0))) '(0.0 0.0 1.0) 1e-6))
+      (progn
+        (setq m (apply 'min (mapcar '(lambda (c / q) (setq q (cdr (assoc c d))) (distance (list (car q) (cadr q)) (list (car p) (cadr p)))) '(10 13 14))))
+        (if (and (or (null bd) (< m bd)) (null (ed:DCN:check e)) (not (ed:DCN:hid-p (cdr (assoc 8 d))))) (setq best e bd m)))))
+  best
+)
+;;; 따를 치수가 없을 때의 치수 축척: DIMSCALE, 그 값이 1(또는 주석 0)이면 100. 문자가 이미 실제 크기(50 이상)면 1
+(defun ed:DCN:def-scale (/ s)
+  (setq s (getvar "DIMSCALE"))
+  (cond ((and (> s 0.0) (not (equal s 1.0 1e-9))) s) ((>= (getvar "DIMTXT") 50.0) 1.0) (T 100.0))
+)
+;;; 치수 하나: tpl 이 있으면 그 치수를 복사해 자리·방향만 바꿈, 없으면 새로 만듦. 축척은 k → 새 치수 / nil
+(defun ed:DCN:make-like (tpl k s1 s2 co cl a / nd)
+  (if tpl
+    (if (setq nd (ed:DCN:copy tpl))
+      (if (ed:DCN:setpts nd (list (cons 50 a) (cons 52 0.0) (cons 53 0.0) (cons 13 (ed:DCN:pt s1 co a)) (cons 14 (ed:DCN:pt s2 co a)) (cons 10 (ed:DCN:pt s2 cl a))))
+        (progn (ed:DCN:vput (ed:DCN:obj nd) 'TextOverride "") (ed:DCN:finish (list nd)))
+        (progn (entdel nd) (setq nd nil))))
+    (setq nd (ed:DCN:make-new s1 s2 co cl a)))
+  (if (and nd (not (equal (ed:DCN:scale nd) k 1e-9))) (ed:DCN:vput (ed:DCN:obj nd) 'ScaleFactor k))
+  nd
+)
+;;; 점들 → 연속 치수 + 전체 치수 → (만든수 실패수). loc = 치수선 위치 (월드), g = 전체 치수 간격 / nil(전체 치수 없음)
+(defun ed:DCN:free-draw (wpts a loc g tpl k / st co cl sd n nf s os da)
+  (setq st (ed:DCN:stops wpts a) co (ed:DCN:across (car wpts) a) cl (ed:DCN:across loc a)
+        sd (if (>= cl co) 1.0 -1.0) n 0 nf 0 s st os (getvar "OSMODE") da (getvar "DIMASSOC"))
+  (setvar "OSMODE" 0)
+  (setvar "DIMASSOC" 1)   ; 연관 없이
+  (while (cdr s)
+    (if (ed:DCN:make-like tpl k (car s) (cadr s) co cl a) (setq n (1+ n)) (setq nf (1+ nf)))
+    (setq s (cdr s)))
+  (if (and g (> (length st) 2))
+    (if (ed:DCN:make-like tpl k (car st) (last st) co (+ cl (* sd g)) a) (setq n (1+ n)) (setq nf (1+ nf))))
+  (setvar "OSMODE" os)
+  (setvar "DIMASSOC" da)
+  (list n nf)
+)
+;;; 어떤 모양으로 그리는지 한 줄
+(defun ed:DCN:say-like (tpl k / d f)
+  (if tpl
+    (progn
+      (setq d (entget tpl) f (ed:DCN:vget (ed:DCN:obj tpl) 'LinearScaleFactor))
+      (ed:c1:say (strcat "  치수 모양: 가장 가까운 치수와 같게 (스타일 " (cdr (assoc 3 d)) ", 축척 " (ed:DCN:fmt k) ", 레이어 " (cdr (assoc 8 d))
+                         (if (and (numberp f) (not (equal f 1.0 1e-9))) (strcat ", 측정 배율 " (rtos f 2 4)) "") ")")))
+    (ed:c1:say (strcat "  따를 치수가 없어 지금 치수 스타일로 그립니다 (" (getvar "DIMSTYLE") ", 축척 " (ed:DCN:fmt k) ")")))
+)
+;;; 점 찍기 → 위치 → 그리기. opt = (방향|nil 전체치수? 간격|nil 축척|nil) → ((만든수 실패수) opt). 간격·축척은 직접 넣은 것만 이어 씀
+(defun ed:DCN:free (opt / pts p go hv tot gm km g k tpl loc r wp a)
+  (setq go T tot (cadr opt) gm (caddr opt) km (cadddr opt) r '(0 0))
+  (while go
+    (if pts (initget "U"))
+    (setq p (if pts
+              (getpoint (car pts) (strcat "\n다음 점 지정 (" (itoa (length pts)) "개 찍음) 또는 [한 점 취소(U)] <점 끝, 치수선 위치로>: "))
+              (getpoint "\n치수를 넣을 첫 점 지정 <그만>: ")))
+    (cond ((null p) (setq go nil))
+          ((= p "U") (setq pts (cdr pts)))
+          (T (setq pts (cons p pts)))))
+  (setq pts (reverse pts))
+  (if (< (length pts) 2)
+    (if pts (ed:c1:say "  → 점이 둘 이상 있어야 합니다."))
+    (progn
+      (setq hv (ed:DCN:spread pts) wp (mapcar 'ed:DCN:wcs pts) tpl (ed:DCN:near (car wp)) go T
+            k (cond (km) (tpl (ed:DCN:scale tpl)) (T (ed:DCN:def-scale))))
+      (ed:DCN:say-like tpl k)
+      (while go
+        (setq g (cond (gm) (T (* ed:DCN:*gapk* k))))
+        (initget "H V A T G S")
+        (setq loc (getpoint (last pts)
+                    (strcat "\n치수선 위치 지정 [가로(H)/세로(V)/점 방향(A)/전체 치수 켜고 끄기(T)/간격(G)/치수 축척(S)] — "
+                            (cond ((= hv "H") "가로") ((= hv "V") "세로") (T "점 방향")) ", 축척 " (ed:DCN:fmt k)
+                            (if tot (strcat ", 전체 치수 켬, 간격 " (ed:DCN:fmt g)) ", 전체 치수 끔") " <그만>: ")))
+        (cond
+          ((null loc) (setq go nil) (ed:c1:say "  → 치수선 위치를 지정하지 않아 그리지 않았습니다."))
+          ((member loc '("H" "V" "A")) (setq hv loc))
+          ((= loc "T") (setq tot (not tot)))
+          ((= loc "G")
+            (initget 6)
+            (if (setq p (getdist (strcat "\n연속 치수선에서 전체 치수선까지 간격 (캐드 거리) <" (ed:DCN:fmt g) ">: "))) (setq gm p)))
+          ((= loc "S")
+            (initget 6)
+            (if (setq p (getreal (strcat "\n치수 축척 <" (ed:DCN:fmt k) ">: "))) (setq k p km p)))
+          (T
+            (setq go nil a (ed:DCN:free-ang pts hv))
+            (if (cdr (ed:DCN:stops wp a))
+              (progn
+                (setq r (ed:DCN:free-draw wp a (ed:DCN:wcs loc) (if tot g) tpl k))
+                (ed:c1:say (strcat "  → 치수 " (itoa (car r)) "개" (if (and tot (> (length (ed:DCN:stops wp a)) 2)) " (전체 치수 포함)" "")))
+                (if (and (> (car r) 0) (ed:DCN:hid-p (setq p (cdr (assoc 8 (entget (entlast)))))))
+                  (ed:c1:say (strcat "  ※ 치수 레이어 " p " 가 꺼져 있거나 동결되어 보이지 않습니다."))))
+              (ed:c1:say "  → 이 방향으로는 점이 모두 같은 자리입니다.")))))))
+  (list r (list nil tot gm km))
+)
+;;; 기준 치수 클릭 → (치수 점) / "P" / 'empty / nil
+(defun ed:DCN:pick-base (/ r)
+  (setvar "ERRNO" 0)
+  (initget "P")
+  (setq r (entsel "\n[ED_DCN] 이어 갈 기준 치수 선택 (이어 갈 쪽 끝 가까이) 또는 [기준 없이 점 찍기(P)] <끝>: "))
+  (cond (r r) ((= (getvar "ERRNO") 7) 'empty))
+)
 ;;; ---------- 명령 ----------
-(defun c:ED_DCN (/ *error* st cfg run ss base r d a ip s13 s14 endk cur cE go q n nf k)
+(defun c:ED_DCN (/ *error* st cfg run ss base r d a ip s13 s14 endk cur cE go q n nf k opt)
   (defun *error* (msg)
     (ed:DCN:hl ed:DCN:*hl* nil)
     (setq ed:DCN:*hl* nil)
@@ -498,27 +644,30 @@
     (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_DCN] 오류: " msg)))
     (princ))
   (setq cfg (ed:DCN:load))
-  (setq st (ed:c1:begin '("CMDECHO")))
+  (setq st (ed:c1:begin '("CMDECHO" "OSMODE" "DIMASSOC")))
   (setvar "CMDECHO" 0)
-  (setq run T n 0 nf 0)
+  (setq run T n 0 nf 0 opt (list nil T nil nil))
   (ed:c1:say "[ED_DCN] 연속 치수 — 기준 치수의 이어 갈 쪽 가까이를 클릭 → 점을 찍을 때마다 같은 보조선 길이로 이어 그림")
   (ed:c1:say (strcat "         [안쪽 줄(I)] 메인 치수에서 축척 × " (ed:DCN:fmt (ed:DCN:num cfg "gapk" ed:DCN:*gapk*))
                      " (축척 100 → " (ed:DCN:fmt (* 100.0 (ed:DCN:num cfg "gapk" ed:DCN:*gapk*))) ") 안쪽 줄에 찍은 점으로 서브 치수"))
   (while run
-    (ed:c1:say "[ED_DCN] 기준 치수 선택 — 이어 갈 쪽 끝 가까이 클릭 (빈 Enter = 끝)")
-    (setq ss (ssget "_:S" ed:DCN:*filter*))
-    (if (null ss)
-      (setq run nil)
-      (progn
-        (setq base (ssname ss 0))
+    (setq ss (ed:DCN:pick-base))
+    (cond
+      ((null ss) (setq run nil))
+      ((eq ss 'empty) (ed:c1:say "  → 빈 곳입니다. 치수를 클릭하세요."))
+      ((= ss "P")
+        (setq r (ed:DCN:free opt) opt (cadr r) n (+ n (car (car r))) nf (+ nf (cadr (car r)))))
+      ((/= (cdr (assoc 0 (entget (car ss)))) "DIMENSION") (ed:c1:say "  → 치수가 아닙니다."))
+      (T
+        (setq base (car ss))
         (if (setq r (ed:DCN:check base))
           (ed:c1:say (strcat "  기준으로 쓸 수 없는 치수입니다 ("
                              (cond ((eq r 'skip) "잠긴 레이어") ((eq r 'anno) "주석 치수") (T "선형·정렬 아님")) ")"))
           (progn
-            (setq d (entget base) a (ed:DCN:dir d) ip (ed:DCN:pickpt ss)
+            (setq d (entget base) a (ed:DCN:dir d) ip (trans (cadr ss) 1 0)
                   s13 (ed:DCN:along (cdr (assoc 13 d)) a)
                   s14 (ed:DCN:along (cdr (assoc 14 d)) a))
-            ;; 클릭한 쪽 원점에서 이어 감 (창 선택이면 원점 2 쪽)
+            ;; 클릭한 쪽 원점에서 이어 감
             (setq endk (if (and ip (< (abs (- (ed:DCN:along ip a) s13)) (abs (- (ed:DCN:along ip a) s14)))) 13 14)
                   cur (cdr (assoc endk d))
                   cE (ed:DCN:across cur a)

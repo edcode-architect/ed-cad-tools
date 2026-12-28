@@ -1,5 +1,5 @@
 ﻿# ==========================================================================
-# ED CAD Tools 0.1.9 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
+# ED CAD Tools 0.1.10 - 설치·제거 (Windows, AutoCAD·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD 공용) (UTF-8 BOM, ED CAD TOOLS License 1.0)
 #  설치.bat / 제거.bat 이 부른다. 직접 실행하지 않아도 된다.
 #
 #  설치가 하는 일
@@ -25,7 +25,8 @@
 #      파일이 없으면 만들고, 사용자가 쓰던 내용은 그대로 둠. 예전에 손으로 넣은 ED 파일(구간 표시 없음)은 바꿈
 #   ③: 메뉴는 자동 시작 구간이 설치 뒤 처음 한 번 ED_MENU_PENDING 을 적어 ED_BOOTSTRAP 이 넣음 (설치마다 표시값이 달라 다시 설치하면 다시 한 번)
 #   ④: 단축키 규칙은 AutoCAD 와 같음. 다만 HK(한글 명령 해석)는 넣지 않음 — 대안 CAD 에서는 ED 가 HK 를 등록하지 않음 (Core 0.1.6)
-#  제거가 하는 일: 위 등록을 빼고, 사용자 기능은 문서 폴더에 옮겨 둔 뒤 설치 폴더를 지운다.
+#   5) 새 판 알림: 물어본 뒤 %APPDATA%\ED_CAD_Tools\update\notify.txt 에 1(켜짐)·0(꺼짐). 확인은 CAD 쪽 Core\ED_VERSION.lsp 가 함
+#  제거가 하는 일: 위 등록과 새 판 알림 기록을 빼고, 사용자 기능은 문서 폴더에 옮겨 둔 뒤 설치 폴더를 지운다.
 #  하지 않는 일: 관리자 권한, HKLM·주 메뉴 파일 수정, 단축키 파일의 ED 구간 밖 수정, 자동 시작 파일의 ED 구간 밖 수정,
 #               CAD 가 켜져 있을 때 설정 바꾸기, 대안 CAD 가 기억한 ED 설정(getenv) 지우기
 #  결정: Docs/DECISIONS.md [11-09] 설치 파일, [12-04] AutoCAD·AutoCAD LT 공용, [12-09] BricsCAD·[12-10] ZWCAD·GstarCAD 공용
@@ -46,7 +47,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ED_VERSION = '0.1.9'
+$ED_VERSION = '0.1.10'
 # 시험이 -RegRoot(LT 가짜 설정)만 넘기면 실제 AutoCAD·대안 CAD 설정은 건드리지 않음
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('RegRootAcad')) { $RegRootAcad = '' }
 if ($PSBoundParameters.ContainsKey('RegRoot') -and -not $PSBoundParameters.ContainsKey('AltRoot')) { $AltRoot = '' }
@@ -737,6 +738,23 @@ function Do-Install {
     }
   }
 
+  # ---------- 5) 새 판 알림 (동의한 경우에만 켬. 처음에는 Enter = 아니오, 다시 설치할 때는 Enter = 지금 설정 그대로) ----------
+  $updDir = Join-Path $DataDir 'update'
+  $updFile = Join-Path $updDir 'notify.txt'
+  $updOn = (Test-Path -LiteralPath $updFile) -and ([IO.File]::ReadAllText($updFile).Trim() -eq '1')
+  Say ''
+  Say '[ED 설치] ⑥ 새 판이 나오면 CAD 를 켤 때 알림 창으로 알려 드릴까요?'
+  Say '           - 하루 한 번 GitHub 배포 페이지에서 최신 판 번호만 확인합니다. 이름·PC 정보·도면은 보내지 않습니다.'
+  Say '           - 접속에 필요한 IP 주소는 GitHub 에 전달됩니다. 자동으로 내려받거나 설치하지 않습니다.'
+  Say '           - 나중에 언제든 바꿀 수 있습니다 (CAD 명령 ED_VERSION).'
+  $updOn = Ask-YN '           알림을 켤까요?' $(if ($updOn) { 'Y' } else { 'N' })
+  try {
+    Ensure-Dir $updDir
+    [IO.File]::WriteAllText($updFile, $(if ($updOn) { "1`r`n" } else { "0`r`n" }), [Text.Encoding]::ASCII)
+    if ($updOn) { Good '[ED 설치] ⑥ 새 판 알림을 켰습니다.' }
+    else { Say '[ED 설치] ⑥ 새 판 알림: 켜지 않았습니다. ED 는 스스로 인터넷에 연결하지 않습니다.' }
+  } catch { Warn "[ED 설치] ⑥ 새 판 알림 설정을 저장하지 못했습니다 (알림 꺼짐): $($_.Exception.Message)" }
+
   ($record | ConvertTo-Json -Depth 8) | Out-File -LiteralPath (Join-Path $setupDir 'install_record.json') -Encoding utf8
 
   Say ''
@@ -813,6 +831,10 @@ function Do-Uninstall {
     if (Test-Path -LiteralPath $sd) { Remove-Item -LiteralPath $sd -Recurse -Force }
     Good '[ED 제거] ② ED 설정을 지웠습니다.'
   } else { Say '[ED 제거] ② ED 설정은 남겨 두었습니다 (다시 설치하면 그대로 씁니다).' }
+
+  # 새 판 알림 동의와 확인 기록은 늘 지움 (다시 설치하면 다시 물음)
+  $ud = Join-Path $DataDir 'update'
+  if (Test-Path -LiteralPath $ud) { Remove-Item -LiteralPath $ud -Recurse -Force -ErrorAction SilentlyContinue }
 
   # 3) 사용자 기능은 문서 폴더로
   $c = Join-Path $dst 'Modules\Community'

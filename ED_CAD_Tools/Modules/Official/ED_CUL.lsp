@@ -3,20 +3,22 @@
 ;;;@분류      Utility
 ;;;@명령      ED_CUL
 ;;;@유형      A
-;;;@버전      0.3.13
-;;;@기준버전  0.3.12
-;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 승인 2026-12-09 '구현 완료 부분은 실행한 것으로 한다' — 자동 시험 통과, 화면은 쓰면서 확인)
+;;;@버전      0.3.14
+;;;@기준버전  0.3.13
+;;;@상태      CAD 실행 검증 (LT 2027 한글판, 관리자 화면 확인 2026-12-25)
 ;;;@시험CAD   AutoCAD LT 2027 한글판 (자동 시험 CUL)
 ;;;@수정자    ED CAD Tools 관리자
 ;;;@AI        Claude
-;;;@변경      0.3.13 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.3.12 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.11 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.3.10 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.9 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-12-09 '구현 완료 부분은 실행한 것으로 한다') / 0.3.8 대화창의 [기존 문자 고치기 <] 는 고친 뒤 대화창으로 돌아옴 - 여러 문자를 이어 고치고 [닫기] 로 끝, 고친 문자가 값 목록에 있으면 그 값을 다시 읽음 ([새 문자 쓰기 <] 는 전처럼 쓰고 끝) · 대화창 '하나씩 선택' 버튼을 '순서대로 선택' 으로 (관리자 2026-12-09) / 0.3.7 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.6 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-26 '확인했음. 올린다.') / 0.3.4 식 안의 [ ] { } 를 ( ) 와 같은 괄호로 읽음 - 전에는 단위로 읽어 고친 문자에 ]} 가 붙고 [1+2]x3 을 7 로 셈, 짝이 안 맞으면 식 잘못 · 대화창 '값 선택' 버튼을 '문자 선택' 으로 (관리자 2026-11-26) / 0.3.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.2 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.3.1 주석·안내 문구만 바꿈 - 다른 도구 이름 빼기, 꺼짐·동결 안내 다시 씀 (동작 같음, 관리자 2026-11-09) / 0.3.0 검증 결함 고침 - 식 값은 반올림 전 값으로 검산·계산(10/3 = 3.333, 100/3 × 3 = 100), \X 는 공백, 쌓은 분수·필드·여러 줄·이름 숫자(CH2400) 문자는 고치지 않음, 숨은 속성 뺌, 여러 값 중 식 문자 알림 (관리자 2026-11-06) / 0.2.2 단위 규칙 하나로 - 단위 없는 값은 단위 있는 값을 따름, 둘 다 단위가 있고 다르면 단위 다름 (합·차·평균·식·고치기, 관리자 2026-11-06 14:52)
+;;;@변경      0.3.14 여러 문자에 같은 식(F) 더함 - 선택한 문자마다 자기 숫자에 같은 식(/3.3, *1.1, (값+100)*2 등)을 계산해 제자리에서 바꿈, 소수 자리·단위를 정하고 바꾸기 전에 미리 보임 (관리자 요청 2026-12-24) / 0.3.13 공통 구역 설정 저장(ed:c1:cfg-save) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 '창'처럼 CP949 바이트가 우연히 올바른 UTF-8 이 되는 글자가 다음에 다른 글자로 읽혔음 ('창1' → 'â1', 깨진 글자 표시가 없어 12-10 의 다시 읽기도 걸리지 않음) → BricsCAD 일 때만 ADODB.Stream 으로 UTF-8(BOM 없음)로 씀, 공통 구역에 ed:c1:u8-save 를 더함 (AutoCAD·LT·ZWCAD·GstarCAD 동작 같음, 관리자 승인 · 대안 CAD 2026-12-22) / 0.3.12 파일 열기 - GstarCAD 는 open 에 인코딩 인자를 주면 '인수가 너무 많음' 으로 멈춰 ED 를 불러오지 못했음 → 공통 구역에 ed:c1:open 을 더해 GstarCAD 일 때만 인코딩 없이 엶 · 대화창 파일도 GstarCAD 는 인코딩 없이 · 공통 구역에 ed:c1:cmd-s 를 더함 - GstarCAD 는 (vl-catch-all-apply 'command-s …) 꼴을 '잘못된 기능' 으로 거부해 CAD 명령을 쓰는 기능이 멈췄음 (AutoCAD·LT·ZWCAD·BricsCAD 동작 같음, 관리자 요청 · 대안 CAD 2026-12-10) / 0.3.11 공통 구역 설정 읽기(ed:c1:cfg-load) - BricsCAD 는 설정 파일을 "utf8" 을 주어도 CP949 로 써서 LT·ZWCAD 에서 한글이 깨진 글자(U+FFFD)로 읽히고 그대로 다시 저장되었음 → 깨진 글자가 보이면 인코딩 없이 다시 읽음 (UTF-8 파일은 동작 같음, 관리자 승인 · 대안 CAD 2026-12-10) / 0.3.10 공통 구역 대화창 파일 쓰기(ed:c1:dcl-write) - ZWCAD 는 대화창 파일을 한글 ANSI(CP949)로만 읽어 UTF-8 로 쓴 대화창이 깨지거나 열리지 않았음 → ZWCAD 일 때만 인코딩 없이 씀 (AutoCAD·LT·BricsCAD 동작 같음, 관리자 승인 · 대안 CAD 시험 2026-12-09) / 0.3.9 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-12-09 '구현 완료 부분은 실행한 것으로 한다') / 0.3.8 대화창의 [기존 문자 고치기 <] 는 고친 뒤 대화창으로 돌아옴 - 여러 문자를 이어 고치고 [닫기] 로 끝, 고친 문자가 값 목록에 있으면 그 값을 다시 읽음 ([새 문자 쓰기 <] 는 전처럼 쓰고 끝) · 대화창 '하나씩 선택' 버튼을 '순서대로 선택' 으로 (관리자 2026-12-09) / 0.3.7 주석·변경 기록의 사무소 호칭을 '관리자'로 바꿈 (동작 같음, 공개 준비 2026-12-04) / 0.3.6 라이선스 표시만 바꿈 - ED CAD TOOLS License 1.0 (동작 같음, 운영 정책 v1.0 2026-12-04) / 0.3.5 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-26 '확인했음. 올린다.') / 0.3.4 식 안의 [ ] { } 를 ( ) 와 같은 괄호로 읽음 - 전에는 단위로 읽어 고친 문자에 ]} 가 붙고 [1+2]x3 을 7 로 셈, 짝이 안 맞으면 식 잘못 · 대화창 '값 선택' 버튼을 '문자 선택' 으로 (관리자 2026-11-26) / 0.3.3 @상태만 CAD 실행 검증으로 (동작 같음, 관리자 2026-11-18 '지금 모두 올림') / 0.3.2 주석만 바꿈 - 관리자 PC 경로를 '관리자 기록·도구'로 (동작 같음, 관리자 2026-11-09) / 0.3.1 주석·안내 문구만 바꿈 - 다른 도구 이름 빼기, 꺼짐·동결 안내 다시 씀 (동작 같음, 관리자 2026-11-09) / 0.3.0 검증 결함 고침 - 식 값은 반올림 전 값으로 검산·계산(10/3 = 3.333, 100/3 × 3 = 100), \X 는 공백, 쌓은 분수·필드·여러 줄·이름 숫자(CH2400) 문자는 고치지 않음, 숨은 속성 뺌, 여러 값 중 식 문자 알림 (관리자 2026-11-06) / 0.2.2 단위 규칙 하나로 - 단위 없는 값은 단위 있는 값을 따름, 둘 다 단위가 있고 다르면 단위 다름 (합·차·평균·식·고치기, 관리자 2026-11-06 14:52)
 ;;;@인코딩    UTF-8
 ;;;@라이선스  ED CAD TOOLS License 1.0 - Copyright (c) 2026 강진호 (ED CODE)
 ;;;
 ;;; 선택한 문자·치수의 숫자를 읽어 합·차·평균·곱·나누기를 하고, 결과를 새 문자로 쓰거나 기존 문자의 숫자를 바꿉니다.
-;;; 사용법 : ED_CUL → 연산 [합(S)/차(M)/평균(A)/곱(P)/나누기(D)/대화창(L)] <합>
+;;; 사용법 : ED_CUL → 연산 [합(S)/차(M)/평균(A)/곱(P)/나누기(D)/여러 문자에 같은 식(F)/대화창(L)] <합>
 ;;;          합·평균 = 창 선택 가능 / 차·곱·나누기 = 하나씩 클릭 (차 = 첫 값 - 나머지, 곱·나누기 = 두 값)
 ;;;          → 계산식 → 쓸 위치 클릭 = 새 문자 (Enter 도 새 문자) 또는 [새 문자(T)/기존 문자 고치기(E)/끝(X)]
+;;; 같은 식: F = 여러 문자 선택 → 식 (/3.3 · *1.1 · (값+100)*2 — '값' 또는 V 자리에 문자마다 자기 숫자) → 소수 자리 → 단위
+;;;          → 미리 보기 확인 → 문자마다 제자리에서 바꿈. 숫자가 하나인 문자만 (식 문자·치수·필드·잠긴 레이어는 그대로)
 ;;; 대화창 : 값 목록(문자 선택 = 창 선택 · 순서대로 선택 = 클릭한 순서 · 순서 바꾸기·빼기) · 산출식 직접 고치기 · 소수 자리 · 쉼표 · 단위 → 새 문자 쓰기 = 쓰고 끝,
 ;;;          기존 문자 고치기 = 고친 뒤 대화창으로 돌아옴 (이어 고치기, [닫기] = 끝)
 ;;; 읽기   : 숫자 하나 = 그 숫자. 숫자 앞 글자는 무시, 숫자 뒤 글자 = 단위. 1,200 = 1200
@@ -259,6 +261,8 @@
 (setq ed:CUL:*sub1s* '("auto" "2" "3" "4" "5" "6"))
 (setq ed:CUL:*sub1* "auto")       ; 1 미만 자리 - 명령 시작 때 설정 파일에서 읽음
 (setq ed:CUL:*dhl* nil)           ; 대화창에서 강조한 객체 (ESC 때 *error* 가 풂)
+(setq ed:CUL:*fu* nil)            ; 여러 문자에 같은 식(F)에서 바꿀 단위 (nil = 그대로)
+(setq ed:CUL:*prev-max* 5)        ; 같은 식(F) 미리 보기 줄 수
 
 ;;; ---------- 글자 나누기 (ED_TN 방식) ----------
 ;;; 결과: ((종류 . 글자) ...)  CH=보이는 글자, SP=공백, BR=줄바꿈, CODE=서식 코드
@@ -1232,6 +1236,13 @@
               (T (setq go nil))))
       (setq u0 (ed:CUL:join (ed:CUL:sub v us ue)))
       (cond
+        ;; 0.3.14 여러 문자에 같은 식: 단위를 정한 글자로 바꿈 ("" = 단위 빼기)
+        ((and ed:CUL:*fu* (/= u0 ed:CUL:*fu*))
+          (list 'OK (strcat (ed:CUL:join (ed:CUL:sub raw 0 a)) res
+                            (if (and (> ue us) (/= ed:CUL:*fu* "")) (ed:CUL:join (ed:CUL:sub raw b (cdr (nth us v2)))) "")
+                            (ed:CUL:outs ed:CUL:*fu*)
+                            (ed:CUL:join (ed:CUL:sub raw (if (> ue us) (1+ (cdr (nth (1- ue) v2))) b) (length raw))))
+                u0 'SET))
         ;; 단위를 건드리지 않음: 결과 단위 없음 · 같은 단위
         ((or (= unit "") (= u0 unit))
           (list 'OK (strcat (ed:CUL:join (ed:CUL:sub raw 0 a)) res (ed:CUL:join (ed:CUL:sub raw b (length raw))))
@@ -1296,6 +1307,90 @@
   done
 )
 
+;;; ---------- 여러 문자에 같은 식 (0.3.14) ----------
+;;; 입력한 식 → '값' 이 든 식 / nil (값 자리가 없음). 연산 기호로 시작하면 앞에 '값' 을 붙임 (/3.3 → 값/3.3)
+(defun ed:CUL:fx-norm (f)
+  (setq f (ed:CUL:repl (ed:CUL:repl (vl-string-trim " " f) "V" "값") "v" "값"))
+  (if (and (/= f "") (member (substr f 1 1) '("+" "-" "*" "/" "x" "X" "×" "÷"))) (setq f (strcat "값" f)))
+  (if (vl-string-search "값" f) f)
+)
+;;; 식 f 의 '값' 자리에 숫자 val 을 넣어 계산 → 기록 (상태 OK 면 rawv 로 값)
+(defun ed:CUL:fx-calc (f val) (ed:CUL:read-x (ed:CUL:vis (ed:CUL:repl f "값" (strcat "(" val ")")) nil)))
+;;; 식이 잘못된 이유 / nil
+(defun ed:CUL:fx-err (r)
+  (cond ((eq (car r) 'EXZERO) "0 으로 나눕니다")
+        ((not (eq (car r) 'OK)) "식을 읽을 수 없습니다 (예: /3.3, *1.1, (값+100)*2)")
+        ((/= (caddr r) "") (strcat "식에 '" (caddr r) "' 글자가 있습니다 — 단위는 뒤에서 따로 정합니다")))
+)
+;;; 고칠 수 있는 기록인가: 문자 종류 · 숫자 하나 · 필드 아님
+(defun ed:CUL:fx-ok-p (r)
+  (and (eq (car r) 'OK) (member (nth 8 r) '(TEXT MTEXT ATT ML)) (null (ed:CUL:iget r 'EX)) (not (ed:CUL:field-p (nth 9 r))))
+)
+;;; 기록 하나 → (객체 새글자 전 뒤) / nil. dec = 소수 자리 (nil 자동), fu = 바꿀 단위 (nil 그대로)
+(defun ed:CUL:fx-one (r f dec fu / e o s mt x rp)
+  (setq e (nth 9 r) o (ed:CUL:obj e) s (vl-catch-all-apply 'vla-get-TextString (list o))
+        mt (ed:CUL:mt-p (cdr (assoc 0 (entget e))) o) x (ed:CUL:fx-calc f (cadr r)))
+  (if (and (= (type s) 'STR) (null (ed:CUL:fx-err x)))
+    (progn
+      (setq ed:CUL:*fu* fu
+            rp (ed:CUL:replace s mt (ed:CUL:fmt (ed:CUL:rawv x) (if dec dec (nth 5 x)) (nth 4 r)) "")
+            ed:CUL:*fu* nil)
+      (if (eq (car rp) 'OK) (list e (cadr rp) (ed:CUL:vstr s mt) (ed:CUL:vstr (cadr rp) mt)))))
+)
+;;; 바꾸기 → T / nil
+(defun ed:CUL:fx-put (it / own)
+  (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-put-TextString (list (ed:CUL:obj (car it)) (cadr it))))
+    nil
+    (progn
+      (if (= (cdr (assoc 0 (entget (car it)))) "ATTRIB")
+        (if (setq own (cdr (assoc 330 (entget (car it))))) (vl-catch-all-apply 'vla-Update (list (ed:CUL:obj own)))))
+      T))
+)
+;;; 식 묻기 → 식 / nil(그만)
+(defun ed:CUL:fx-ask (val / s f go why)
+  (setq go T)
+  (while go
+    (setq s (getstring T "\n[ED_CUL] 식 입력 — '값' 또는 V 자리에 문자마다 자기 숫자 (예: /3.3, *1.1, (값+100)*2) <그만>: ") f nil)
+    (cond
+      ((= (vl-string-trim " " s) "") (setq go nil))
+      ((null (setq f (ed:CUL:fx-norm s))) (ed:c1:say "  → 식에 '값' 자리가 없습니다 (예: /3.3 또는 값/3.3)."))
+      ((setq why (ed:CUL:fx-err (ed:CUL:fx-calc f val))) (ed:c1:say (strcat "  → " why ".")))
+      (T (setq go nil))))
+  f
+)
+;;; 실행 → 바꾼 수
+(defun ed:CUL:fx-run (pre / got rs ng f dec u its bad k n kw)
+  (setq got (ed:CUL:get-ss pre) n 0)
+  (if got (ed:CUL:skipped got))
+  (setq rs (vl-remove-if-not 'ed:CUL:fx-ok-p (car got)) ng (- (length (car got)) (length rs)))
+  (if (> ng 0) (ed:c1:say (strcat "  → 숫자가 하나가 아니거나 고칠 수 없는 것(치수·필드) " (itoa ng) "개는 그대로 둡니다.")))
+  (cond
+    ((null rs) (if got (ed:c1:say "[ED_CUL] 바꿀 문자가 없습니다.")))
+    ((null (setq f (ed:CUL:fx-ask (cadr (car rs))))) (ed:c1:say "[ED_CUL] 바꾸지 않았습니다."))
+    (T
+      (initget 4)
+      (setq dec (getint "\n소수 자리 (0~6) <자동>: "))
+      (if (and dec (> dec 6)) (setq dec 6))
+      (setq u (vl-string-trim " " (getstring "\n단위 — 새 단위 입력, - = 단위 빼기 <그대로>: "))
+            u (cond ((= u "") nil) ((= u "-") "") (T u)) bad 0)
+      (foreach r rs (if (setq k (ed:CUL:fx-one r f dec u)) (setq its (cons k its)) (setq bad (1+ bad))))
+      (setq its (reverse its) k 0)
+      (if (> bad 0) (ed:c1:say (strcat "  → 계산할 수 없는 문자 " (itoa bad) "개는 그대로 둡니다.")))
+      (foreach it its
+        (if (< k ed:CUL:*prev-max*) (ed:c1:say (strcat "  " (nth 2 it) "  →  " (nth 3 it))))
+        (setq k (1+ k)))
+      (if (> k ed:CUL:*prev-max*) (ed:c1:say (strcat "  … 외 " (itoa (- k ed:CUL:*prev-max*)) "개")))
+      (if its
+        (progn
+          (initget "Y N")
+          (setq kw (getkword (strcat "\n문자 " (itoa k) "개를 바꿀까요? [바꾸기(Y)/취소(N)] <바꾸기>: ")))
+          (if (= kw "N")
+            (ed:c1:say "[ED_CUL] 바꾸지 않았습니다.")
+            (progn
+              (foreach it its (if (ed:CUL:fx-put it) (setq n (1+ n)) (setq bad (1+ bad))))
+              (ed:c1:say (strcat "[ED_CUL 같은 식] " f " — 바꿈 " (itoa n) "개" (if (> bad 0) (strcat ", 못 바꿈 " (itoa bad) "개") "")))))))))
+  n
+)
 ;;; ---------- 대화창 (0.2.0 - 관리자 Q4) ----------
 ;;; 창 안에서는 값만 읽고 도면은 고치지 않음 (지침 대화창 철칙). 도면 찍기·쓰기 버튼은 창을 닫고(done_dialog) 한 뒤 다시 엶
 (setq ed:CUL:*dcl*
@@ -1626,7 +1721,7 @@
 (defun c:ED_CUL (/ *error* ust hl pre kw op got recs res txt run wrote sm dk)
   (defun *error* (msg)
     (ed:CUL:unhi hl)
-    (setq ed:CUL:*dhl* (ed:CUL:unhi ed:CUL:*dhl*))
+    (setq ed:CUL:*dhl* (ed:CUL:unhi ed:CUL:*dhl*) ed:CUL:*fu* nil)
     (setq ust (ed:c1:end ust))
     (if (not (ed:c1:cancel-p msg)) (ed:c1:say (strcat "[ED_CUL] 오류: " msg)))
     (princ))
@@ -1638,12 +1733,13 @@
   (setvar "DIMZIN" 0)   ; rtos 가 소수 끝의 0 을 지우지 않게 (끝나면 원래대로)
   (ed:CUL:load-sub1)    ; 1 미만 자리 (0.2.1)
   ;; ① 연산 (L = 대화창, 0.2.0)
-  (initget "S M A P D L")
-  (setq kw (getkword "\n[ED_CUL 계산기] 연산 [합(S)/차(M)/평균(A)/곱(P)/나누기(D)/대화창(L)] <합>: ")
-        op (cdr (assoc (cond (kw) ("S")) '(("S" . SUM) ("M" . DIF) ("A" . AVG) ("P" . MUL) ("D" . DIV) ("L" . DLG)))))
-  (if (eq op 'DLG)
-    (ed:CUL:dlg-run pre)
-    (progn
+  (initget "S M A P D F L")
+  (setq kw (getkword "\n[ED_CUL 계산기] 연산 [합(S)/차(M)/평균(A)/곱(P)/나누기(D)/여러 문자에 같은 식(F)/대화창(L)] <합>: ")
+        op (cdr (assoc (cond (kw) ("S")) '(("S" . SUM) ("M" . DIF) ("A" . AVG) ("P" . MUL) ("D" . DIV) ("F" . FX) ("L" . DLG)))))
+  (cond
+    ((eq op 'DLG) (ed:CUL:dlg-run pre))
+    ((eq op 'FX) (ed:CUL:fx-run pre))
+    (T
       ;; ② 값 선택
       (if (member op '(SUM AVG))
         (setq got (ed:CUL:get-ss pre))
