@@ -1,10 +1,11 @@
 # ED CAD TOOLS
 
-AutoCAD LT·AutoCAD·BricsCAD·ZWCAD·GstarCAD 에서 쓰는 건축 도면 작업 보조 LISP 도구 모음입니다.
+ED CAD TOOLS는 건축사가 직접 개발한 무료 건축설계 리습(LISP)으로, AutoCAD(오토캐드)·AutoCAD LT·BricsCAD·ZWCAD·GstarCAD에서 사용하는 건축 도면 작업 및 CAD 자동화 도구 모음입니다.
+도면 일괄 출력, 도면번호 자동 입력, 도곽 배치, 건축 도면 작성과 검토 등 반복적인 작업을 지원합니다.
 **Free to Use · Source Available** — 무료로 쓰고, LISP 원본 소스를 보고 고칠 수 있습니다.
 
 - 판: **0.1.10** · 기능 160개 · 단축키 177개
-- 운영: ED CODE · <https://www.edcode.kr>
+- 운영: ED CODE · <https://www.edcode.kr> · [무료 건축설계 리습 다운로드 및 기능 안내](https://www.edcode.kr/ed-cad-tools)
 - 라이선스: ED CAD TOOLS License 1.0 — 전문 [LICENSE.txt](LICENSE.txt)
 
 ## 지원 CAD
