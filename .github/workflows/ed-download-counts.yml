@@ -2,12 +2,8 @@ name: ED CAD Tools download counts
 on:
   workflow_dispatch:
   schedule:
-    - cron: '12,42 * * * *'
-  push:
-    branches: [main]
-    paths: ['.github/workflows/ed-download-counts.yml']
-  release:
-    types: [published, edited]
+    # 08:12 and 20:12 Asia/Seoul. Other refreshes require workflow_dispatch.
+    - cron: '12 11,23 * * *'
 permissions:
   contents: write
 concurrency:
